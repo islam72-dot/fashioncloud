@@ -153,9 +153,9 @@
       </button>
     </div>
 
-    <!-- KPI + CPA LEAD & CPA MSG + BUDGET ADS -->
+    <!-- KPI + CPA LEAD & CPA MSG (CONFIRMÉ & LIVRÉ) + BUDGET ADS -->
     <div id="header-kpi-wrapper">
-      <div class="max-w-xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
+      <div class="max-w-xl mx-auto grid grid-cols-2 gap-2 mt-3">
         <div class="bg-navyCard border border-white/15 rounded-2xl p-2.5 text-center flex flex-col justify-center">
           <span class="text-[10px] text-slate-300 uppercase tracking-wider block">Colis NOEST</span>
           <span id="stat-count" class="font-sans text-xl font-extrabold text-white tabular-nums mt-0.5 leading-tight">0</span>
@@ -165,7 +165,7 @@
         <div class="bg-navyCard border border-white/15 rounded-2xl p-2.5 text-center flex flex-col justify-center">
           <span class="text-[10px] text-slate-300 uppercase tracking-wider block">Livr&eacute;s</span>
           <span id="stat-delivered" class="font-sans text-xl font-extrabold text-emerald-300 tabular-nums mt-0.5 leading-tight">0</span>
-          <span id="stat-delivered-rate" class="font-sans text-[10px] font-medium text-slate-300 tabular-nums mt-0.5">0% taux</span>
+          <span id="stat-delivered-sub" class="font-sans text-[10px] font-medium text-slate-300 tabular-nums mt-0.5">0% • 0 L / 0 M</span>
         </div>
 
         <div class="bg-navyCard border border-white/15 rounded-2xl p-2.5 text-center flex flex-col justify-center">
@@ -174,12 +174,22 @@
           <span id="stat-gross-sub" class="font-sans text-[10px] text-slate-300 tabular-nums mt-0.5">CA: 0 DA</span>
         </div>
 
-        <!-- CPA Lead + CPA Msg -->
+        <!-- CPA Lead & Msg : Confirmé ET Livré -->
         <div class="bg-navyCard border border-orangeGlow/45 rounded-2xl p-2 text-center flex flex-col justify-center">
-          <span class="text-[10px] text-orangeLight uppercase tracking-wider font-bold block">CPA Lead &amp; Msg</span>
-          <div class="text-[11px] font-extrabold text-white tabular-nums mt-0.5 leading-snug">
-            <div>Lead: <span id="stat-cpa-lead" class="text-orangeGlow">0 DA</span></div>
-            <div>Msg: <span id="stat-cpa-msg" class="text-orangeLight">0 DA</span></div>
+          <span class="text-[10px] text-orangeLight uppercase tracking-wider font-bold block">CPA (Conf / Livr&eacute;)</span>
+          <div class="text-[10px] font-extrabold text-white tabular-nums mt-1 space-y-0.5 leading-tight">
+            <div>
+              <span class="text-slate-300">Lead:</span>
+              <span id="stat-cpa-lead" class="text-orangeGlow">0 DA</span>
+              <span class="text-slate-400">/</span>
+              <span id="stat-cpa-lead-deliv" class="text-emerald-300">0 DA</span>
+            </div>
+            <div>
+              <span class="text-slate-300">Msg:</span>
+              <span id="stat-cpa-msg" class="text-orangeLight">0 DA</span>
+              <span class="text-slate-400">/</span>
+              <span id="stat-cpa-msg-deliv" class="text-emerald-300">0 DA</span>
+            </div>
           </div>
         </div>
       </div>
@@ -356,7 +366,7 @@
       </button>
     </div>
 
-    <!-- Filtres par Produit Fashion Cloud -->
+    <!-- Filtres par Produit Fashion Cloud (Noms propres uniquement) -->
     <div id="product-filters-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pt-0.5 border-t border-navyDeep/10"></div>
 
     <!-- Filtres par État NOEST -->
@@ -409,7 +419,7 @@
   <script>
     const ORDERS_STORAGE_KEY = 'fc_noest_excel_orders_v1';
     const META_STORAGE_KEY = 'fc_noest_excel_meta_v1';
-    const ADS_REPORT_STORAGE_KEY = 'fc_meta_ads_report_v2';
+    const ADS_REPORT_STORAGE_KEY = 'fc_meta_ads_report_v3';
 
     const RATE_STORAGE_KEY = 'fc_ads_rate_da_v1';
     const ADS_TOTAL_KEY = 'fc_ads_total_usd_v1';
@@ -421,19 +431,20 @@
     const MSGS_AGENTS = ['Mouna', 'Mimi'];
     const ALL_AGENTS = [...LEADS_AGENTS, ...MSGS_AGENTS];
 
+    // Catalogue Produits Fashion Cloud (Noms propres uniquement)
     const PRODUCT_CATALOG = [
-      { key: 'all', label: 'Tous les produits', keywords: [] },
-      { key: 'hijab_arqa', label: 'Hijab arqa', keywords: ['arqa'] },
-      { key: 'hijab_rosa_large', label: 'Hijab rosa / large', keywords: ['rosa', 'large'] },
-      { key: 'jupe', label: 'Jupe', keywords: ['jupe'] },
-      { key: 'ensemble_maram', label: 'Ensemble maram / jupe w pull', keywords: ['maram', 'jupe w pull', 'jupe et pull'] },
-      { key: 'ensemble_affaf', label: 'Ensemble affaf / afaf', keywords: ['affaf', 'afaf'] },
-      { key: 'pantalon', label: 'Pantalon', keywords: ['pantalon'] },
-      { key: 'p_pantalon', label: 'P pantalon', keywords: ['p pantalon', 'ppantalon'] },
-      { key: 'pull_sans_manche', label: 'Pull sans manche', keywords: ['pull sans manche', 'pull sans manches'] },
-      { key: 'robe_sans_manche', label: 'Robe sans manche', keywords: ['robe sans manche', 'robe sans manches'] },
-      { key: 'ensemble_sidra', label: 'Ensemble sidra', keywords: ['sidra', 'cydra'] },
-      { key: 'hijab_chta', label: 'Hijab chta', keywords: ['chta'] }
+      { key: 'all', label: 'Tous les produits' },
+      { key: 'hijab_arqa', label: 'Hijab arqa' },
+      { key: 'hijab_large', label: 'Hijab large' },
+      { key: 'hijab_chta', label: 'Hijab chta' },
+      { key: 'jupe', label: 'Jupe' },
+      { key: 'ensemble_maram', label: 'Ensemble maram' },
+      { key: 'ensemble_affaf', label: 'Ensemble affaf' },
+      { key: 'pantalon', label: 'Pantalon' },
+      { key: 'p_pantalon', label: 'P pantalon' },
+      { key: 'pull_sans_manche', label: 'Pull sans manche' },
+      { key: 'robe_sans_manche', label: 'Robe sans manche' },
+      { key: 'ensemble_sidra', label: 'Ensemble sidra' }
     ];
 
     let allOrders = [];
@@ -474,32 +485,52 @@
         .trim();
     }
 
+    // Classification précise selon tes règles Fashion Cloud
     function detectProductKeyFromText(text) {
       const blob = normalizeText(text);
       if (!blob) return 'other';
-      if (/\bp\s*pantalon\b/.test(blob) || blob.includes('ppantalon')) return 'p_pantalon';
 
-      for (const spec of PRODUCT_CATALOG) {
-        if (spec.key === 'all' || spec.key === 'p_pantalon') continue;
-        if (spec.keywords.some(kw => blob.includes(normalizeText(kw)))) {
-          return spec.key;
-        }
+      // 1. P pantalon vs Pantalon
+      if (/\bp\s*pantalon\b/.test(blob) || blob.includes('ppantalon')) return 'p_pantalon';
+      if (blob.includes('pantalon')) return 'pantalon';
+
+      // 2. Pull sans manche / Robe sans manche (avant Jupe/Pull)
+      if (/pull\s+sans\s+manche/.test(blob)) return 'pull_sans_manche';
+      if (/robe\s+sans\s+manche/.test(blob)) return 'robe_sans_manche';
+
+      // 3. Ensemble affaf / afaf
+      if (blob.includes('affaf') || blob.includes('afaf')) return 'ensemble_affaf';
+
+      // 4. Ensemble sidra / cydra
+      if (blob.includes('sidra') || blob.includes('cydra')) return 'ensemble_sidra';
+
+      // 5. Ensemble maram OU (jupe + pull ensemble dans le même texte)
+      const hasJupe = /\bjupes?\b/.test(blob);
+      const hasPull = /\bpulls?\b/.test(blob);
+      if (blob.includes('maram') || (hasJupe && hasPull)) {
+        return 'ensemble_maram';
       }
+
+      // 6. Jupe seule (sans pull)
+      if (hasJupe) return 'jupe';
+
+      // 7. Hijabs : Chta -> Large/Rosa -> Arqa / Simple / Hijab sans nom
+      const hasHijabWord = /\bhi?djab\b/.test(blob);
+      if (blob.includes('chta')) return 'hijab_chta';
+      if (blob.includes('large') || blob.includes('rosa')) return 'hijab_large';
+      if (blob.includes('arqa') || blob.includes('simple')) return 'hijab_arqa';
+      // Si "hijab" ou "hidjab" est écrit seul sans précision (et pas "sample") -> Hijab arqa
+      if (hasHijabWord && !blob.includes('sample')) {
+        return 'hijab_arqa';
+      }
+
       return 'other';
     }
 
     function orderMatchesProduct(order, prodKey) {
       if (prodKey === 'all') return true;
-      const spec = PRODUCT_CATALOG.find(p => p.key === prodKey);
-      if (!spec || !spec.keywords.length) return true;
-      const blob = normalizeText(`${order.product || ''} ${order.reference || ''}`);
-
-      if (prodKey === 'pantalon') {
-        const hasPantalon = blob.includes('pantalon');
-        const isPPantalon = /\bp\s*pantalon\b/.test(blob);
-        return hasPantalon && !isPPantalon;
-      }
-      return spec.keywords.some(kw => blob.includes(normalizeText(kw)));
+      const detected = detectProductKeyFromText(`${order.product || ''} ${order.reference || ''}`);
+      return detected === prodKey;
     }
 
     function detectAgentInfo(order) {
@@ -681,7 +712,7 @@
       reader.readAsArrayBuffer(file);
     }
 
-    // ==================== 2. PARSING PDF / EXCEL META ADS MANAGER (CORRIGÉ) ====================
+    // ==================== 2. PARSING PDF / EXCEL META ADS MANAGER ====================
     async function handleAdsFileUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -716,10 +747,8 @@
       }
     }
 
-    // Extrait UNIQUEMENT le nombre décimal collé à "$US" (évite de fusionner Couverture et Impressions !)
     function extractStrictDollarValue(str) {
       if (!str) return null;
-      // Cherche un nombre décimal (ex: "42,35 $US" ou "5.19 $US") précédé d'un espace ou début de chaîne
       const matches = [...String(str).matchAll(/(?:^|\s)(\d{1,5}[.,]\d{2})\s*\$US/g)];
       if (matches.length === 0) return null;
       const last = matches[matches.length - 1];
@@ -754,7 +783,6 @@
         pagesLines.push(lines);
       }
 
-      // Page 1 : Période et Total global du compte
       const p1Text = (pagesLines[0] || []).join('\n');
       let periodLabel = fileName;
       const periodMatch = p1Text.match(/([A-Za-z]+\s+\d{1,2},\s*\d{4}\s*[-–]\s*[A-Za-z]+\s+\d{1,2},\s*\d{4})/);
@@ -768,7 +796,6 @@
 
       const items = [];
 
-      // Pages 2..N : 1 page par campagne avec ses "Ensembles de publicités"
       for (let p = 1; p < pagesLines.length; p++) {
         const lines = pagesLines[p];
         const fullPageNorm = normalizeText(lines.join(' '));
@@ -776,7 +803,6 @@
         const campaignName = (lines[0] || '').trim();
         if (!campaignName || fullPageNorm.startsWith("vue d'ensemble")) continue;
 
-        // Détection fiable du canal sur toute la page (même si "Conversations par messages démarrées" est coupé sur 3 lignes)
         const isMsgCampaign =
           (fullPageNorm.includes('conversation') && fullPageNorm.includes('message')) ||
           fullPageNorm.includes('msg');
@@ -796,12 +822,10 @@
             const normL = normalizeText(line);
             if (normL.startsWith('nom ') || normL === 'nom' || normL.includes('cout par resultat')) return;
 
-            // Vérifier si la ligne se termine par un montant en $US (ex: "... 37,16 $US")
             const endDollarMatch = line.match(/(?:^|\s)(\d{1,5}[.,]\d{2})\s*\$US\s*$/);
             if (endDollarMatch) {
               const spendVal = parseFloat(endDollarMatch[1].replace(',', '.')) || 0;
               const beforeSpend = line.slice(0, endDollarMatch.index).trim();
-              // Retirer les colonnes chiffrées (Résultats, Coût/résultat, Couverture, Impressions) pour garder le nom propre
               const namePart = beforeSpend
                 .replace(/\s+\d[\d\s.,]*(\$US)?(\s+\d[\d\s.,]*)*\s*$/, '')
                 .trim();
@@ -827,7 +851,6 @@
                 });
               }
             } else {
-              // Ignorer les lignes purement numériques
               if (!/^[\d\s.,$US]+$/i.test(line.trim())) {
                 bufferName.push(line.trim());
               }
@@ -838,7 +861,6 @@
         if (parsedAdSetsForThisCampaign.length > 0) {
           items.push(...parsedAdSetsForThisCampaign);
         } else {
-          // Fallback au niveau Campagne si aucun ensemble trouvé
           const idxCamp = lines.findIndex(l => normalizeText(l) === 'campagne');
           const endCamp = idxAdSets !== -1 ? idxAdSets : lines.length;
           if (idxCamp !== -1) {
@@ -948,7 +970,6 @@
         const raw = localStorage.getItem(ADS_REPORT_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          // Ignorer si ancienne donnée corrompue (> 50 000 $)
           if (parsed && parsed.totalUsd < 50000) {
             adsReportData = parsed;
           }
@@ -960,6 +981,7 @@
       adsReportData = null;
       try {
         localStorage.removeItem(ADS_REPORT_STORAGE_KEY);
+        localStorage.removeItem('fc_meta_ads_report_v2');
         localStorage.removeItem('fc_meta_ads_report_v1');
       } catch (e) {}
       document.getElementById('ads-total-input').value = '';
@@ -1322,17 +1344,25 @@
 
       const leadsOrders = prodFiltered.filter(o => detectAgentInfo(o).team === 'Leads FB');
       const msgsOrders = prodFiltered.filter(o => detectAgentInfo(o).team === 'Messages');
-      const deliveredOrders = prodFiltered.filter(o => getStatusCategory(o.status) === 'livree');
 
-      const cpaLead = leadsOrders.length > 0 ? Math.round(leadDa / leadsOrders.length) : 0;
-      const cpaMsg = msgsOrders.length > 0 ? Math.round(msgDa / msgsOrders.length) : 0;
+      const deliveredOrders = prodFiltered.filter(o => getStatusCategory(o.status) === 'livree');
+      const deliveredLeads = deliveredOrders.filter(o => detectAgentInfo(o).team === 'Leads FB');
+      const deliveredMsgs = deliveredOrders.filter(o => detectAgentInfo(o).team === 'Messages');
+
+      // CPA Confirmé (tous les colis confirmés)
+      const cpaLeadConf = leadsOrders.length > 0 ? Math.round(leadDa / leadsOrders.length) : 0;
+      const cpaMsgConf = msgsOrders.length > 0 ? Math.round(msgDa / msgsOrders.length) : 0;
+
+      // CPA Livré (uniquement les colis livrés)
+      const cpaLeadDeliv = deliveredLeads.length > 0 ? Math.round(leadDa / deliveredLeads.length) : 0;
+      const cpaMsgDeliv = deliveredMsgs.length > 0 ? Math.round(msgDa / deliveredMsgs.length) : 0;
 
       let grossCA = 0;
       let netProfit = 0;
       deliveredOrders.forEach(o => {
         const sale = Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.shippingFee) || 0));
         const team = detectAgentInfo(o).team;
-        const cpaUnit = team === 'Leads FB' ? cpaLead : (team === 'Messages' ? cpaMsg : 0);
+        const cpaUnit = team === 'Leads FB' ? cpaLeadDeliv : (team === 'Messages' ? cpaMsgDeliv : 0);
         grossCA += sale;
         netProfit += (sale - unitCost - cpaUnit);
       });
@@ -1340,14 +1370,17 @@
       document.getElementById('stat-count').textContent = prodFiltered.length;
       document.getElementById('stat-sub-teams').textContent = `${leadsOrders.length} Leads • ${msgsOrders.length} Msg`;
       document.getElementById('stat-delivered').textContent = deliveredOrders.length;
-      document.getElementById('stat-delivered-rate').textContent = `${prodFiltered.length > 0 ? Math.round((deliveredOrders.length / prodFiltered.length) * 100) : 0}% taux`;
+      document.getElementById('stat-delivered-sub').textContent = `${prodFiltered.length > 0 ? Math.round((deliveredOrders.length / prodFiltered.length) * 100) : 0}% • ${deliveredLeads.length} L / ${deliveredMsgs.length} M`;
       document.getElementById('stat-net-profit').textContent = formatDA(netProfit);
       document.getElementById('stat-gross-sub').textContent = `CA: ${formatDA(grossCA)}`;
-      document.getElementById('stat-cpa-lead').textContent = formatDA(cpaLead);
-      document.getElementById('stat-cpa-msg').textContent = formatDA(cpaMsg);
+
+      document.getElementById('stat-cpa-lead').textContent = formatDA(cpaLeadConf);
+      document.getElementById('stat-cpa-lead-deliv').textContent = formatDA(cpaLeadDeliv);
+      document.getElementById('stat-cpa-msg').textContent = formatDA(cpaMsgConf);
+      document.getElementById('stat-cpa-msg-deliv').textContent = formatDA(cpaMsgDeliv);
 
       if (isStats) {
-        renderStatsView(prodFiltered, leadDa, msgDa, totalDa, cpaLead, cpaMsg, grossCA, netProfit);
+        renderStatsView(prodFiltered, leadDa, msgDa, totalDa, cpaLeadConf, cpaMsgConf, cpaLeadDeliv, cpaMsgDeliv, deliveredLeads.length, deliveredMsgs.length, grossCA, netProfit);
         return;
       }
 
@@ -1450,7 +1483,7 @@
       }).join('');
     }
 
-    function renderStatsView(ordersList, leadDa, msgDa, totalDa, cpaLead, cpaMsg, grossCA, netProfit) {
+    function renderStatsView(ordersList, leadDa, msgDa, totalDa, cpaLeadConf, cpaMsgConf, cpaLeadDeliv, cpaMsgDeliv, delivLeadCount, delivMsgCount, grossCA, netProfit) {
       const container = document.getElementById('stats-page');
       const deliveredCount = ordersList.filter(o => getStatusCategory(o.status) === 'livree').length;
       const retourCount = ordersList.filter(o => getStatusCategory(o.status) === 'retour').length;
@@ -1514,30 +1547,28 @@
           <div>
             <span class="text-[10px] uppercase tracking-[0.22em] text-orangeLight font-bold block">B&eacute;n&eacute;fice Net (${fileMeta.periodLabel || 'Fichier'})</span>
             <span class="text-3xl font-extrabold text-emerald-300 tabular-nums mt-1 block">${formatDA(netProfit)}</span>
-            <span class="text-xs text-slate-300 mt-0.5 block">${deliveredCount} livr&eacute;s • ${retourCount} retours</span>
+            <span class="text-xs text-slate-300 mt-0.5 block">${deliveredCount} livr&eacute;s (${delivLeadCount} Leads • ${delivMsgCount} Msg) • ${retourCount} retours</span>
           </div>
-          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 text-center">
             <div>
               <span class="text-[10px] text-slate-400 uppercase block">CA Livr&eacute;s</span>
-              <span class="text-xs font-extrabold text-white tabular-nums">${formatDA(grossCA)}</span>
+              <span class="text-sm font-extrabold text-white tabular-nums">${formatDA(grossCA)}</span>
             </div>
-            <div class="border-x border-white/10">
+            <div class="border-l border-white/10">
               <span class="text-[10px] text-slate-400 uppercase block">Ads Total</span>
-              <span class="text-xs font-extrabold text-orangeLight tabular-nums">${formatDA(totalDa)}</span>
-            </div>
-            <div>
-              <span class="text-[10px] text-slate-400 uppercase block">CPA Lead / Msg</span>
-              <span class="text-xs font-extrabold text-white tabular-nums">${formatDA(cpaLead)} / ${formatDA(cpaMsg)}</span>
+              <span class="text-sm font-extrabold text-orangeLight tabular-nums">${formatDA(totalDa)}</span>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs">
-            <div class="rounded-xl bg-navyDeep p-2.5 border border-white/10">
-              <span class="text-[10px] text-slate-400 block">Budget &amp; CPA Lead</span>
-              <span class="font-bold text-white tabular-nums">${formatDA(leadDa)} &rarr; CPA ${formatDA(cpaLead)}</span>
+            <div class="rounded-xl bg-navyDeep p-2.5 border border-white/10 space-y-1">
+              <span class="text-[10px] text-slate-400 block font-bold uppercase">Lead FB (${formatDA(leadDa)})</span>
+              <div class="text-[11px] text-white font-bold tabular-nums">Confirm&eacute; : <span class="text-orangeGlow">${formatDA(cpaLeadConf)}</span></div>
+              <div class="text-[11px] text-white font-bold tabular-nums">Livr&eacute; : <span class="text-emerald-300">${formatDA(cpaLeadDeliv)}</span></div>
             </div>
-            <div class="rounded-xl bg-navyDeep p-2.5 border border-orangeGlow/30">
-              <span class="text-[10px] text-orangeLight block">Budget &amp; CPA Msg</span>
-              <span class="font-bold text-orangeLight tabular-nums">${formatDA(msgDa)} &rarr; CPA ${formatDA(cpaMsg)}</span>
+            <div class="rounded-xl bg-navyDeep p-2.5 border border-orangeGlow/30 space-y-1">
+              <span class="text-[10px] text-orangeLight block font-bold uppercase">Messages (${formatDA(msgDa)})</span>
+              <div class="text-[11px] text-white font-bold tabular-nums">Confirm&eacute; : <span class="text-orangeLight">${formatDA(cpaMsgConf)}</span></div>
+              <div class="text-[11px] text-white font-bold tabular-nums">Livr&eacute; : <span class="text-emerald-300">${formatDA(cpaMsgDeliv)}</span></div>
             </div>
           </div>
         </div>
