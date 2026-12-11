@@ -169,9 +169,9 @@
         </div>
 
         <div class="bg-navyCard border border-white/15 rounded-2xl p-2.5 text-center flex flex-col justify-center">
-          <span class="text-[10px] text-slate-300 uppercase tracking-wider block">B&eacute;n&eacute;fice Net</span>
+          <span class="text-[10px] text-slate-300 uppercase tracking-wider block">B&eacute;n&eacute;fice Net Auto</span>
           <span id="stat-net-profit" class="font-sans text-lg font-extrabold text-emerald-300 tabular-nums mt-0.5 leading-tight">0 DA</span>
-          <span id="stat-gross-sub" class="font-sans text-[10px] text-slate-300 tabular-nums mt-0.5">CA: 0 DA</span>
+          <span id="stat-gross-sub" class="font-sans text-[10px] text-slate-300 tabular-nums mt-0.5">CA: 0 DA • Co&ucirc;t: 0 DA</span>
         </div>
 
         <!-- CPA Lead & Msg : Confirmé ET Livré -->
@@ -266,9 +266,9 @@
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-xl w-full mx-auto px-4 pt-4 pb-24 space-y-2.5">
-    <!-- Barre de recherche + Ras el-mal rapide -->
-    <div id="search-delivered-bar" class="flex items-center gap-2">
-      <div class="relative flex-1 min-w-0">
+    <!-- Barre de recherche pleine largeur (Coût automatique par produit & quantité) -->
+    <div id="search-delivered-bar" class="w-full">
+      <div class="relative w-full">
         <input
           id="search-input"
           type="text"
@@ -279,20 +279,6 @@
         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
         </svg>
-      </div>
-
-      <div class="shrink-0 py-2 px-3 rounded-2xl bg-white border border-navyDeep/20 text-navyDeep font-bold text-xs shadow-sm flex items-center gap-1">
-        <span class="text-[10px] text-slate-500 uppercase">Co&ucirc;t/pc:</span>
-        <input
-          id="unit-cost-input"
-          type="number"
-          step="50"
-          min="0"
-          value="1200"
-          oninput="onUnitCostChange()"
-          class="w-14 text-right font-extrabold text-orangeGlow bg-transparent focus:outline-none tabular-nums"
-        />
-        <span class="text-[10px]">DA</span>
       </div>
     </div>
 
@@ -366,7 +352,7 @@
       </button>
     </div>
 
-    <!-- Filtres par Produit Fashion Cloud (Noms propres uniquement) -->
+    <!-- Filtres par Produit Fashion Cloud -->
     <div id="product-filters-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pt-0.5 border-t border-navyDeep/10"></div>
 
     <!-- Filtres par État NOEST -->
@@ -425,13 +411,21 @@
     const ADS_TOTAL_KEY = 'fc_ads_total_usd_v1';
     const ADS_LEAD_KEY = 'fc_ads_lead_usd_v1';
     const ADS_MSG_KEY = 'fc_ads_msg_usd_v1';
-    const UNIT_COST_KEY = 'fc_unit_cost_da_v1';
+
+    // Coûts de revient automatiques (DA)
+    const FIXED_ORDER_OVERHEAD_DA = 230; // 100 DA confirmation + 130 DA kra et charges par colis
+    const PRODUCT_UNIT_COSTS = {
+      hijab_arqa: 700,
+      hijab_large: 880,
+      jupe: 680,
+      ensemble_maram: 1080, // 680 DA jupe + 400 DA pull
+      ensemble_affaf: 1100
+    };
 
     const LEADS_AGENTS = ['Manel', 'Khouloud', 'Ahlem'];
     const MSGS_AGENTS = ['Mouna', 'Mimi'];
     const ALL_AGENTS = [...LEADS_AGENTS, ...MSGS_AGENTS];
 
-    // Catalogue Produits Fashion Cloud (Noms propres uniquement)
     const PRODUCT_CATALOG = [
       { key: 'all', label: 'Tous les produits' },
       { key: 'hijab_arqa', label: 'Hijab arqa' },
@@ -490,41 +484,98 @@
       const blob = normalizeText(text);
       if (!blob) return 'other';
 
-      // 1. P pantalon vs Pantalon
       if (/\bp\s*pantalon\b/.test(blob) || blob.includes('ppantalon')) return 'p_pantalon';
       if (blob.includes('pantalon')) return 'pantalon';
 
-      // 2. Pull sans manche / Robe sans manche (avant Jupe/Pull)
       if (/pull\s+sans\s+manche/.test(blob)) return 'pull_sans_manche';
       if (/robe\s+sans\s+manche/.test(blob)) return 'robe_sans_manche';
 
-      // 3. Ensemble affaf / afaf
       if (blob.includes('affaf') || blob.includes('afaf')) return 'ensemble_affaf';
-
-      // 4. Ensemble sidra / cydra
       if (blob.includes('sidra') || blob.includes('cydra')) return 'ensemble_sidra';
 
-      // 5. Ensemble maram OU (jupe + pull ensemble dans le même texte)
       const hasJupe = /\bjupes?\b/.test(blob);
       const hasPull = /\bpulls?\b/.test(blob);
       if (blob.includes('maram') || (hasJupe && hasPull)) {
         return 'ensemble_maram';
       }
 
-      // 6. Jupe seule (sans pull)
       if (hasJupe) return 'jupe';
 
-      // 7. Hijabs : Chta -> Large/Rosa -> Arqa / Simple / Hijab sans nom
       const hasHijabWord = /\bhi?djab\b/.test(blob);
       if (blob.includes('chta')) return 'hijab_chta';
       if (blob.includes('large') || blob.includes('rosa')) return 'hijab_large';
       if (blob.includes('arqa') || blob.includes('simple')) return 'hijab_arqa';
-      // Si "hijab" ou "hidjab" est écrit seul sans précision (et pas "sample") -> Hijab arqa
       if (hasHijabWord && !blob.includes('sample')) {
         return 'hijab_arqa';
       }
 
       return 'other';
+    }
+
+    // Extraction de quantité dans un segment texte (ex: "2 hijab arqa", "3x rosa", "jupe (2)")
+    function extractQuantityFromSegment(seg) {
+      const s = normalizeText(seg);
+      // 1. Nombre au début ou après séparateur : "2 hijab", "2x hijab", "2 * hijab"
+      const prefixMatch = s.match(/(?:^|[\s,+&/()-])(\d{1,2})\s*(?:x|\*|pcs?|pieces?|unites?)?\s+(?=[a-z])/);
+      if (prefixMatch) {
+        const q = parseInt(prefixMatch[1], 10);
+        if (q >= 1 && q <= 30) return q;
+      }
+      // 2. Nombre après le nom du produit : "hijab x2", "hijab * 2", "hijab (2)"
+      const suffixMatch = s.match(/(?:x|\*|\()\s*(\d{1,2})\s*\)?(?:\s|$)/);
+      if (suffixMatch) {
+        const q = parseInt(suffixMatch[1], 10);
+        if (q >= 1 && q <= 30) return q;
+      }
+      return 1;
+    }
+
+    // Calcul automatique du coût d'un colis : (Somme Qty * PrixUnitaire) + 230 DA fixe
+    function computeOrderProductionCost(order) {
+      const rawProd = String(order.product || '').trim();
+      const fallbackText = `${rawProd} ${order.reference || ''}`;
+
+      // Découper s'il y a plusieurs articles dans le même colis (ex: "2 hijab arqa + 1 jupe")
+      const segments = rawProd ? rawProd.split(/\s*(?:\+|,|&|\bet\b|\bavec\b|\bw\b)\s*/i).filter(Boolean) : [];
+
+      let itemsCost = 0;
+      let detailsParts = [];
+
+      // Cas spécial : "jupe + pull" = 1 Ensemble maram (1080 DA)
+      const fullKey = detectProductKeyFromText(fallbackText);
+      const isMaramCombo = fullKey === 'ensemble_maram' && !normalizeText(rawProd).includes('maram');
+
+      if (isMaramCombo || segments.length <= 1) {
+        const pKey = fullKey;
+        const unitCost = PRODUCT_UNIT_COSTS[pKey] || 0;
+        const qty = extractQuantityFromSegment(rawProd || fallbackText);
+        itemsCost = unitCost * qty;
+        if (unitCost > 0) {
+          detailsParts.push(`${qty}×${unitCost}`);
+        }
+      } else {
+        segments.forEach(seg => {
+          const pKey = detectProductKeyFromText(seg);
+          const unitCost = PRODUCT_UNIT_COSTS[pKey] || 0;
+          const qty = extractQuantityFromSegment(seg);
+          itemsCost += unitCost * qty;
+          if (unitCost > 0) {
+            detailsParts.push(`${qty}×${unitCost}`);
+          }
+        });
+      }
+
+      const totalOrderCost = itemsCost + FIXED_ORDER_OVERHEAD_DA;
+      const formulaLabel = detailsParts.length > 0
+        ? `${detailsParts.join(' + ')} + ${FIXED_ORDER_OVERHEAD_DA} = ${formatDA(totalOrderCost)}`
+        : `${FIXED_ORDER_OVERHEAD_DA} DA fixe`;
+
+      return {
+        itemsCost,
+        overhead: FIXED_ORDER_OVERHEAD_DA,
+        totalOrderCost,
+        formulaLabel
+      };
     }
 
     function orderMatchesProduct(order, prodKey) {
@@ -1073,8 +1124,6 @@
         if (ld !== null && Number(ld) < 50000) document.getElementById('ads-lead-input').value = ld;
         const mg = localStorage.getItem(ADS_MSG_KEY);
         if (mg !== null && Number(mg) < 50000) document.getElementById('ads-msg-input').value = mg;
-        const uc = localStorage.getItem(UNIT_COST_KEY);
-        if (uc) document.getElementById('unit-cost-input').value = uc;
       } catch (e) {}
     }
 
@@ -1084,13 +1133,6 @@
         localStorage.setItem(ADS_LEAD_KEY, document.getElementById('ads-lead-input').value);
         localStorage.setItem(ADS_MSG_KEY, document.getElementById('ads-msg-input').value);
         localStorage.setItem(RATE_STORAGE_KEY, document.getElementById('ads-rate-input').value);
-      } catch (e) {}
-      renderOrders();
-    }
-
-    function onUnitCostChange() {
-      try {
-        localStorage.setItem(UNIT_COST_KEY, document.getElementById('unit-cost-input').value);
       } catch (e) {}
       renderOrders();
     }
@@ -1337,7 +1379,6 @@
       const prodFiltered = agentFiltered.filter(o => orderMatchesProduct(o, currentProductFilter));
 
       const { leadDa, msgDa, totalDa, modeLabel } = computeBudgetsDA();
-      const unitCost = Number(document.getElementById('unit-cost-input').value) || 0;
 
       document.getElementById('ads-total-da').textContent = formatDA(totalDa);
       document.getElementById('ads-split-mode-badge').textContent = modeLabel;
@@ -1358,13 +1399,18 @@
       const cpaMsgDeliv = deliveredMsgs.length > 0 ? Math.round(msgDa / deliveredMsgs.length) : 0;
 
       let grossCA = 0;
+      let totalProdAndFixedCost = 0;
       let netProfit = 0;
+
       deliveredOrders.forEach(o => {
         const sale = Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.shippingFee) || 0));
         const team = detectAgentInfo(o).team;
         const cpaUnit = team === 'Leads FB' ? cpaLeadDeliv : (team === 'Messages' ? cpaMsgDeliv : 0);
+        const { totalOrderCost } = computeOrderProductionCost(o);
+
         grossCA += sale;
-        netProfit += (sale - unitCost - cpaUnit);
+        totalProdAndFixedCost += totalOrderCost;
+        netProfit += (sale - totalOrderCost - cpaUnit);
       });
 
       document.getElementById('stat-count').textContent = prodFiltered.length;
@@ -1372,7 +1418,7 @@
       document.getElementById('stat-delivered').textContent = deliveredOrders.length;
       document.getElementById('stat-delivered-sub').textContent = `${prodFiltered.length > 0 ? Math.round((deliveredOrders.length / prodFiltered.length) * 100) : 0}% • ${deliveredLeads.length} L / ${deliveredMsgs.length} M`;
       document.getElementById('stat-net-profit').textContent = formatDA(netProfit);
-      document.getElementById('stat-gross-sub').textContent = `CA: ${formatDA(grossCA)}`;
+      document.getElementById('stat-gross-sub').textContent = `CA: ${formatDA(grossCA)} • Coût: ${formatDA(totalProdAndFixedCost)}`;
 
       document.getElementById('stat-cpa-lead').textContent = formatDA(cpaLeadConf);
       document.getElementById('stat-cpa-lead-deliv').textContent = formatDA(cpaLeadDeliv);
@@ -1380,7 +1426,21 @@
       document.getElementById('stat-cpa-msg-deliv').textContent = formatDA(cpaMsgDeliv);
 
       if (isStats) {
-        renderStatsView(prodFiltered, leadDa, msgDa, totalDa, cpaLeadConf, cpaMsgConf, cpaLeadDeliv, cpaMsgDeliv, deliveredLeads.length, deliveredMsgs.length, grossCA, netProfit);
+        renderStatsView(
+          prodFiltered,
+          leadDa,
+          msgDa,
+          totalDa,
+          cpaLeadConf,
+          cpaMsgConf,
+          cpaLeadDeliv,
+          cpaMsgDeliv,
+          deliveredLeads.length,
+          deliveredMsgs.length,
+          grossCA,
+          totalProdAndFixedCost,
+          netProfit
+        );
         return;
       }
 
@@ -1436,6 +1496,7 @@
 
       container.innerHTML = finalOrders.map(o => {
         const agent = detectAgentInfo(o);
+        const costInfo = computeOrderProductionCost(o);
         const phoneClean = String(o.phone || '').split(',')[0].replace(/\D/g, '');
         const agentBadge = agent.team === 'Leads FB'
           ? `<span class="px-2.5 py-0.5 rounded-full bg-navyDeep text-white text-[10px] font-extrabold tracking-wide">${agent.name} • Lead FB</span>`
@@ -1469,7 +1530,12 @@
             </div>
 
             <div class="bg-iceBg rounded-2xl p-3 text-xs border border-navyDeep/10 space-y-1">
-              <p class="font-bold text-navyDeep">${o.product || 'Article Fashion Cloud'}</p>
+              <div class="flex items-center justify-between gap-2">
+                <p class="font-bold text-navyDeep">${o.product || 'Article Fashion Cloud'}</p>
+                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-white text-slate-700 border border-navyDeep/15 shrink-0">
+                  Co&ucirc;t: ${costInfo.formulaLabel}
+                </span>
+              </div>
               ${o.remarque ? `<p class="text-[11px] text-slate-500">Remarque : <span class="font-semibold text-slate-700">${o.remarque}</span></p>` : ''}
             </div>
 
@@ -1483,7 +1549,21 @@
       }).join('');
     }
 
-    function renderStatsView(ordersList, leadDa, msgDa, totalDa, cpaLeadConf, cpaMsgConf, cpaLeadDeliv, cpaMsgDeliv, delivLeadCount, delivMsgCount, grossCA, netProfit) {
+    function renderStatsView(
+      ordersList,
+      leadDa,
+      msgDa,
+      totalDa,
+      cpaLeadConf,
+      cpaMsgConf,
+      cpaLeadDeliv,
+      cpaMsgDeliv,
+      delivLeadCount,
+      delivMsgCount,
+      grossCA,
+      totalProdAndFixedCost,
+      netProfit
+    ) {
       const container = document.getElementById('stats-page');
       const deliveredCount = ordersList.filter(o => getStatusCategory(o.status) === 'livree').length;
       const retourCount = ordersList.filter(o => getStatusCategory(o.status) === 'retour').length;
@@ -1545,18 +1625,22 @@
       container.innerHTML = `
         <div class="rounded-3xl bg-navyCard border border-orangeGlow/45 p-5 shadow-2xl space-y-4">
           <div>
-            <span class="text-[10px] uppercase tracking-[0.22em] text-orangeLight font-bold block">B&eacute;n&eacute;fice Net (${fileMeta.periodLabel || 'Fichier'})</span>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-orangeLight font-bold block">B&eacute;n&eacute;fice Net Auto (${fileMeta.periodLabel || 'Fichier'})</span>
             <span class="text-3xl font-extrabold text-emerald-300 tabular-nums mt-1 block">${formatDA(netProfit)}</span>
             <span class="text-xs text-slate-300 mt-0.5 block">${deliveredCount} livr&eacute;s (${delivLeadCount} Leads • ${delivMsgCount} Msg) • ${retourCount} retours</span>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-white/10 text-center">
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
             <div>
               <span class="text-[10px] text-slate-400 uppercase block">CA Livr&eacute;s</span>
-              <span class="text-sm font-extrabold text-white tabular-nums">${formatDA(grossCA)}</span>
+              <span class="text-xs font-extrabold text-white tabular-nums">${formatDA(grossCA)}</span>
             </div>
-            <div class="border-l border-white/10">
+            <div class="border-x border-white/10">
+              <span class="text-[10px] text-slate-400 uppercase block">Co&ucirc;t Prod + 230</span>
+              <span class="text-xs font-extrabold text-rose-300 tabular-nums">${formatDA(totalProdAndFixedCost)}</span>
+            </div>
+            <div>
               <span class="text-[10px] text-slate-400 uppercase block">Ads Total</span>
-              <span class="text-sm font-extrabold text-orangeLight tabular-nums">${formatDA(totalDa)}</span>
+              <span class="text-xs font-extrabold text-orangeLight tabular-nums">${formatDA(totalDa)}</span>
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs">
