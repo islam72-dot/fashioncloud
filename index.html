@@ -13,9 +13,7 @@
   <meta name="theme-color" content="#0B1628" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS pour Excel (.xlsx, .xls, .csv) NOEST & Ads -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- PDF.js pour lire les rapports PDF de Meta Ads Manager -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
@@ -224,7 +222,7 @@
           </div>
         </div>
 
-        <!-- Lead ($) et Msg ($) séparés (remplis auto par PDF Ads selon le produit sélectionné ou manuels) -->
+        <!-- Lead ($) et Msg ($) séparés -->
         <div class="grid grid-cols-2 gap-2">
           <div class="flex items-center justify-between gap-1 bg-navyDeep/60 px-2 py-1 rounded-lg border border-dashed border-orangeGlow/35">
             <label for="ads-lead-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Lead $:</label>
@@ -358,7 +356,7 @@
       </button>
     </div>
 
-    <!-- Filtres par Produit Fashion Cloud (Met à jour automatiquement le budget Ads par produit !) -->
+    <!-- Filtres par Produit Fashion Cloud -->
     <div id="product-filters-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pt-0.5 border-t border-navyDeep/10"></div>
 
     <!-- Filtres par État NOEST -->
@@ -411,7 +409,7 @@
   <script>
     const ORDERS_STORAGE_KEY = 'fc_noest_excel_orders_v1';
     const META_STORAGE_KEY = 'fc_noest_excel_meta_v1';
-    const ADS_REPORT_STORAGE_KEY = 'fc_meta_ads_report_v1';
+    const ADS_REPORT_STORAGE_KEY = 'fc_meta_ads_report_v2';
 
     const RATE_STORAGE_KEY = 'fc_ads_rate_da_v1';
     const ADS_TOTAL_KEY = 'fc_ads_total_usd_v1';
@@ -423,7 +421,6 @@
     const MSGS_AGENTS = ['Mouna', 'Mimi'];
     const ALL_AGENTS = [...LEADS_AGENTS, ...MSGS_AGENTS];
 
-    // Catalogue Produits Fashion Cloud
     const PRODUCT_CATALOG = [
       { key: 'all', label: 'Tous les produits', keywords: [] },
       { key: 'hijab_arqa', label: 'Hijab arqa', keywords: ['arqa'] },
@@ -441,7 +438,6 @@
 
     let allOrders = [];
     let fileMeta = { fileName: '', periodLabel: '', minDateStr: '', maxDateStr: '' };
-    // Données extraites du PDF / Excel Meta Ads : { fileName, periodLabel, totalUsd, items: [{ name, campaignName, spendUsd, channel, productKey }] }
     let adsReportData = null;
 
     let currentView = 'orders';
@@ -478,16 +474,11 @@
         .trim();
     }
 
-    // Détection produit pour une commande OU pour une campagne / ensemble de publicités Meta Ads
     function detectProductKeyFromText(text) {
       const blob = normalizeText(text);
       if (!blob) return 'other';
-
-      // Vérifier P pantalon avant Pantalon
       if (/\bp\s*pantalon\b/.test(blob) || blob.includes('ppantalon')) return 'p_pantalon';
 
-      // Cas spécial dans tes campagnes Meta : "CBO - Vêtements (Ensemble+Jupe)" au niveau campagne contient les deux,
-      // mais au niveau Ensemble de publicités on a "Ensemble - Ensemble Afaf" et "Ensemble - Jupe Li"
       for (const spec of PRODUCT_CATALOG) {
         if (spec.key === 'all' || spec.key === 'p_pantalon') continue;
         if (spec.keywords.some(kw => blob.includes(normalizeText(kw)))) {
@@ -508,7 +499,6 @@
         const isPPantalon = /\bp\s*pantalon\b/.test(blob);
         return hasPantalon && !isPPantalon;
       }
-
       return spec.keywords.some(kw => blob.includes(normalizeText(kw)));
     }
 
@@ -537,7 +527,6 @@
       for (const name of MSGS_AGENTS) {
         if (blob.includes(name.toLowerCase())) return { name, team: 'Messages' };
       }
-
       return { name: 'Non assignée', team: 'Autre' };
     }
 
@@ -692,7 +681,7 @@
       reader.readAsArrayBuffer(file);
     }
 
-    // ==================== 2. PARSING PDF / EXCEL META ADS MANAGER ====================
+    // ==================== 2. PARSING PDF / EXCEL META ADS MANAGER (CORRIGÉ) ====================
     async function handleAdsFileUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -708,7 +697,6 @@
           }
           adsReportData = parsed;
         } else {
-          // Support aussi Excel/CSV Meta Ads si jamais exporté en tableur
           const arrayBuffer = await file.arrayBuffer();
           const parsed = parseMetaAdsSpreadsheet(arrayBuffer, file.name);
           if (!parsed || parsed.items.length === 0) {
@@ -728,7 +716,17 @@
       }
     }
 
-    // Parseur dédié aux rapports PDF de Meta Ads Manager (Page 1 résumé + Pages 2..N détail par campagne et ensemble de publicités)
+    // Extrait UNIQUEMENT le nombre décimal collé à "$US" (évite de fusionner Couverture et Impressions !)
+    function extractStrictDollarValue(str) {
+      if (!str) return null;
+      // Cherche un nombre décimal (ex: "42,35 $US" ou "5.19 $US") précédé d'un espace ou début de chaîne
+      const matches = [...String(str).matchAll(/(?:^|\s)(\d{1,5}[.,]\d{2})\s*\$US/g)];
+      if (matches.length === 0) return null;
+      const last = matches[matches.length - 1];
+      const val = parseFloat(last[1].replace(',', '.'));
+      return isNaN(val) ? null : val;
+    }
+
     async function parseMetaAdsPdf(arrayBuffer, fileName) {
       if (!window.pdfjsLib) {
         throw new Error('Bibliothèque PDF.js non chargée. Vérifiez la connexion internet.');
@@ -740,7 +738,6 @@
       for (let p = 1; p <= pdf.numPages; p++) {
         const page = await pdf.getPage(p);
         const content = await page.getTextContent();
-        // Reconstituer les lignes par coordonnée Y
         const rowsMap = {};
         content.items.forEach(item => {
           const str = (item.str || '').trim();
@@ -757,36 +754,34 @@
         pagesLines.push(lines);
       }
 
-      // Extraire la période depuis la page 1 (ex: "Dec 9, 2026 - Dec 11, 2026")
+      // Page 1 : Période et Total global du compte
       const p1Text = (pagesLines[0] || []).join('\n');
       let periodLabel = fileName;
       const periodMatch = p1Text.match(/([A-Za-z]+\s+\d{1,2},\s*\d{4}\s*[-–]\s*[A-Za-z]+\s+\d{1,2},\s*\d{4})/);
       if (periodMatch) periodLabel = periodMatch[1];
 
-      // Total compte page 1 (ex: "221,78 $US Montant dépensé")
       let accountTotalUsd = 0;
-      const accMatch = p1Text.match(/(\d[\d\s]*[.,]\d{2})\s*\$US\s*Montant d[ée]pens[ée]/i);
+      const accMatch = p1Text.match(/(?:^|\s)(\d{1,6}[.,]\d{2})\s*\$US\s*Montant d[ée]pens[ée]/im);
       if (accMatch) {
-        accountTotalUsd = parseFloat(accMatch[1].replace(/\s+/g, '').replace(',', '.')) || 0;
+        accountTotalUsd = parseFloat(accMatch[1].replace(',', '.')) || 0;
       }
 
       const items = [];
 
-      // Parcourir les pages de détail (Pages 2..numPages) qui contiennent chacune UNE campagne et ses "Ensembles de publicités"
+      // Pages 2..N : 1 page par campagne avec ses "Ensembles de publicités"
       for (let p = 1; p < pagesLines.length; p++) {
         const lines = pagesLines[p];
-        const fullPageStr = lines.join('\n');
-        const fullPageNorm = normalizeText(fullPageStr);
+        const fullPageNorm = normalizeText(lines.join(' '));
 
-        // Titre de la campagne (1ère ligne de la page de détail)
         const campaignName = (lines[0] || '').trim();
-        if (!campaignName || fullPageNorm.startsWith('vue d\'ensemble')) continue;
+        if (!campaignName || fullPageNorm.startsWith("vue d'ensemble")) continue;
 
-        // Déterminer le canal (Messages vs Leads)
-        const isMsgCampaign = fullPageNorm.includes('conversations par messages') || fullPageNorm.includes('conversation par messages');
+        // Détection fiable du canal sur toute la page (même si "Conversations par messages démarrées" est coupé sur 3 lignes)
+        const isMsgCampaign =
+          (fullPageNorm.includes('conversation') && fullPageNorm.includes('message')) ||
+          fullPageNorm.includes('msg');
         const channel = isMsgCampaign ? 'Messages' : 'Leads FB';
 
-        // Isoler la section "Ensembles de publicités" jusqu'à "Publicités"
         const idxAdSets = lines.findIndex(l => normalizeText(l).startsWith('ensembles de publicites'));
         const idxAds = lines.findIndex((l, idx) => idx > idxAdSets && normalizeText(l).startsWith('publicites'));
 
@@ -796,23 +791,29 @@
           const endIdx = idxAds !== -1 ? idxAds : lines.length;
           const adSetSection = lines.slice(idxAdSets + 1, endIdx);
 
-          // Dans cette section, chaque ligne finissant par "XX,XX $US" correspond à un Ensemble de publicités
           let bufferName = [];
           adSetSection.forEach(line => {
             const normL = normalizeText(line);
             if (normL.startsWith('nom ') || normL === 'nom' || normL.includes('cout par resultat')) return;
 
-            const spendMatch = line.match(/(\d[\d\s]*[.,]\d{2})\s*\$US\s*$/);
-            if (spendMatch) {
-              const spendVal = parseFloat(spendMatch[1].replace(/\s+/g, '').replace(',', '.')) || 0;
-              // Nettoyer le nom de l'ensemble avant les chiffres de résultats/couverture
-              const beforeSpend = line.slice(0, spendMatch.index).trim();
-              const namePart = beforeSpend.replace(/\s+\d[\d\s.,]*(\$US)?(\s+\d[\d\s.,]*)*\s*$/, '').trim();
-              const fullAdSetName = [...bufferName, namePart].filter(Boolean).join(' ').replace(/^:\s*/, '').trim();
+            // Vérifier si la ligne se termine par un montant en $US (ex: "... 37,16 $US")
+            const endDollarMatch = line.match(/(?:^|\s)(\d{1,5}[.,]\d{2})\s*\$US\s*$/);
+            if (endDollarMatch) {
+              const spendVal = parseFloat(endDollarMatch[1].replace(',', '.')) || 0;
+              const beforeSpend = line.slice(0, endDollarMatch.index).trim();
+              // Retirer les colonnes chiffrées (Résultats, Coût/résultat, Couverture, Impressions) pour garder le nom propre
+              const namePart = beforeSpend
+                .replace(/\s+\d[\d\s.,]*(\$US)?(\s+\d[\d\s.,]*)*\s*$/, '')
+                .trim();
+
+              const fullAdSetName = [...bufferName, namePart]
+                .filter(Boolean)
+                .join(' ')
+                .replace(/^:\s*/, '')
+                .trim();
               bufferName = [];
 
-              if (spendVal > 0) {
-                // On détecte le produit sur l'ensemble de publicités EN PRIORITÉ, sinon sur le nom de la campagne
+              if (spendVal > 0 && spendVal < 50000) {
                 let prodKey = detectProductKeyFromText(fullAdSetName);
                 if (prodKey === 'other') {
                   prodKey = detectProductKeyFromText(campaignName);
@@ -820,14 +821,14 @@
                 parsedAdSetsForThisCampaign.push({
                   name: fullAdSetName || campaignName,
                   campaignName,
-                  spendUsd: spendVal,
+                  spendUsd: Number(spendVal.toFixed(2)),
                   channel,
                   productKey: prodKey
                 });
               }
             } else {
-              // Ligne de texte appartenant au nom de l'ensemble de publicités
-              if (!/^\d[\d\s.,]*$/.test(line.trim())) {
+              // Ignorer les lignes purement numériques
+              if (!/^[\d\s.,$US]+$/i.test(line.trim())) {
                 bufferName.push(line.trim());
               }
             }
@@ -837,18 +838,17 @@
         if (parsedAdSetsForThisCampaign.length > 0) {
           items.push(...parsedAdSetsForThisCampaign);
         } else {
-          // Fallback : lire la section "Campagne" de cette page
+          // Fallback au niveau Campagne si aucun ensemble trouvé
           const idxCamp = lines.findIndex(l => normalizeText(l) === 'campagne');
           const endCamp = idxAdSets !== -1 ? idxAdSets : lines.length;
           if (idxCamp !== -1) {
             const campSection = lines.slice(idxCamp + 1, endCamp).join(' ');
-            const spendMatch = campSection.match(/(\d[\d\s]*[.,]\d{2})\s*\$US/);
-            const spendVal = spendMatch ? (parseFloat(spendMatch[1].replace(/\s+/g, '').replace(',', '.')) || 0) : 0;
-            if (spendVal > 0) {
+            const spendVal = extractStrictDollarValue(campSection);
+            if (spendVal && spendVal > 0 && spendVal < 50000) {
               items.push({
                 name: campaignName,
                 campaignName,
-                spendUsd: spendVal,
+                spendUsd: Number(spendVal.toFixed(2)),
                 channel,
                 productKey: detectProductKeyFromText(campaignName)
               });
@@ -857,11 +857,11 @@
         }
       }
 
-      const sumParsed = items.reduce((acc, it) => acc + it.spendUsd, 0);
+      const sumParsed = Number(items.reduce((acc, it) => acc + it.spendUsd, 0).toFixed(2));
       return {
         fileName,
         periodLabel,
-        totalUsd: Number((sumParsed > 0 ? sumParsed : accountTotalUsd).toFixed(2)),
+        totalUsd: sumParsed > 0 ? sumParsed : accountTotalUsd,
         items
       };
     }
@@ -890,7 +890,7 @@
         items.push({
           name: adSetName || campName,
           campaignName: campName,
-          spendUsd,
+          spendUsd: Number(spendUsd.toFixed(2)),
           channel: isMsg ? 'Messages' : 'Leads FB',
           productKey: prodKey
         });
@@ -900,7 +900,6 @@
       return { fileName, periodLabel: fileName, totalUsd, items };
     }
 
-    // Calcule et injecte automatiquement Total ($), Lead ($), et Msg ($) selon le produit sélectionné !
     function applyAdsReportForCurrentProduct() {
       if (!adsReportData || !Array.isArray(adsReportData.items)) return;
 
@@ -932,8 +931,10 @@
         return;
       }
       banner.classList.remove('hidden');
+      const lTot = adsReportData.items.filter(i => i.channel === 'Leads FB').reduce((s, i) => s + i.spendUsd, 0);
+      const mTot = adsReportData.items.filter(i => i.channel === 'Messages').reduce((s, i) => s + i.spendUsd, 0);
       document.getElementById('detected-ads-period').textContent = `${adsReportData.periodLabel} (${adsReportData.totalUsd.toFixed(2)} $US)`;
-      document.getElementById('detected-ads-summary').textContent = `• ${adsReportData.items.length} ensembles`;
+      document.getElementById('detected-ads-summary').textContent = `• Lead: ${lTot.toFixed(2)}$ | Msg: ${mTot.toFixed(2)}$`;
     }
 
     function saveAdsReportToStorage() {
@@ -945,13 +946,22 @@
     function loadAdsReportFromStorage() {
       try {
         const raw = localStorage.getItem(ADS_REPORT_STORAGE_KEY);
-        if (raw) adsReportData = JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          // Ignorer si ancienne donnée corrompue (> 50 000 $)
+          if (parsed && parsed.totalUsd < 50000) {
+            adsReportData = parsed;
+          }
+        }
       } catch (e) {}
     }
 
     function clearSavedAdsData() {
       adsReportData = null;
-      try { localStorage.removeItem(ADS_REPORT_STORAGE_KEY); } catch (e) {}
+      try {
+        localStorage.removeItem(ADS_REPORT_STORAGE_KEY);
+        localStorage.removeItem('fc_meta_ads_report_v1');
+      } catch (e) {}
       document.getElementById('ads-total-input').value = '';
       document.getElementById('ads-lead-input').value = '';
       document.getElementById('ads-msg-input').value = '';
@@ -1036,11 +1046,11 @@
         const r = localStorage.getItem(RATE_STORAGE_KEY);
         if (r) document.getElementById('ads-rate-input').value = r;
         const tot = localStorage.getItem(ADS_TOTAL_KEY);
-        if (tot !== null) document.getElementById('ads-total-input').value = tot;
+        if (tot !== null && Number(tot) < 50000) document.getElementById('ads-total-input').value = tot;
         const ld = localStorage.getItem(ADS_LEAD_KEY);
-        if (ld !== null) document.getElementById('ads-lead-input').value = ld;
+        if (ld !== null && Number(ld) < 50000) document.getElementById('ads-lead-input').value = ld;
         const mg = localStorage.getItem(ADS_MSG_KEY);
-        if (mg !== null) document.getElementById('ads-msg-input').value = mg;
+        if (mg !== null && Number(mg) < 50000) document.getElementById('ads-msg-input').value = mg;
         const uc = localStorage.getItem(UNIT_COST_KEY);
         if (uc) document.getElementById('unit-cost-input').value = uc;
       } catch (e) {}
@@ -1156,7 +1166,6 @@
 
     function setProductFilter(prodKey) {
       currentProductFilter = prodKey;
-      // Si un rapport PDF Ads est chargé, mettre à jour automatiquement le budget Ads de CE produit !
       if (adsReportData) {
         applyAdsReportForCurrentProduct();
       }
@@ -1228,7 +1237,6 @@
           : baseOrders.filter(o => orderMatchesProduct(o, p.key)).length;
         const active = currentProductFilter === p.key;
 
-        // Afficher aussi le montant Ads ($) détecté pour ce produit si un PDF Ads est chargé
         let adsBadge = '';
         if (adsReportData && p.key !== 'all') {
           const prodSpend = adsReportData.items
@@ -1473,7 +1481,6 @@
         `;
       }).join('');
 
-      // Détail des dépenses Meta Ads par produit si un PDF Ads est chargé
       let adsBreakdownHTML = '';
       if (adsReportData && Array.isArray(adsReportData.items) && adsReportData.items.length > 0) {
         const rowsHTML = PRODUCT_CATALOG.filter(p => p.key !== 'all').map(p => {
