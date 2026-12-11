@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FASHION CLOUD • Admin NOEST</title>
+  <title>FASHION CLOUD • Admin NOEST (Excel)</title>
 
   <link rel="apple-touch-icon" href="images/logo.png" />
   <link rel="icon" type="image/png" href="images/logo.png" />
@@ -13,6 +13,8 @@
   <meta name="theme-color" content="#0B1628" />
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Librairie SheetJS pour lire directement les fichiers Excel (.xlsx, .xls, .csv) de NOEST -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
@@ -59,7 +61,7 @@
   <!-- ==================== HEADER ==================== -->
   <header id="main-header" class="sticky top-0 z-30 bg-navyDeep text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-xl border-b border-orangeGlow/30 transition-all">
     <div class="max-w-xl mx-auto flex items-start justify-between gap-2">
-      <div class="flex items-center gap-3 pt-0.5">
+      <div class="flex items-center gap-3 pt-0.5 min-w-0">
         <div id="header-logo-box" class="w-11 h-11 rounded-2xl bg-orangeGlow/20 border border-orangeGlow/60 flex items-center justify-center overflow-hidden shrink-0 shadow">
           <img
             src="images/logo.png"
@@ -69,19 +71,28 @@
           />
           <span class="hidden w-full h-full items-center justify-center font-serif text-orangeLight text-xl font-bold">FC</span>
         </div>
-        <div>
-          <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.22em] text-orangeLight font-bold">FASHION CLOUD • DEPUIS 01/11</p>
+        <div class="min-w-0">
+          <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.16em] text-orangeLight font-bold truncate">
+            FASHION CLOUD • IMPORTEZ UN FICHIER EXCEL
+          </p>
           <h1 id="header-page-title" class="font-serif text-2xl font-bold leading-none tracking-tight">Suivi NOEST</h1>
         </div>
       </div>
 
-      <!-- Boutons Actualiser + Statistiques -->
+      <!-- Boutons Importer Excel + Statistiques -->
       <div class="flex flex-col gap-1.5 shrink-0">
-        <button id="refresh-btn" onclick="loadAllOrders()" class="px-3.5 py-2 rounded-2xl bg-orangeGlow hover:bg-orangeLight text-navyDeep font-extrabold text-xs shadow active:scale-95 transition flex items-center justify-center gap-1.5">
-          <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        <input
+          id="excel-file-input"
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          onchange="handleExcelUpload(event)"
+          class="hidden"
+        />
+        <button id="upload-btn" onclick="triggerExcelUpload()" class="px-3.5 py-2 rounded-2xl bg-orangeGlow hover:bg-orangeLight text-navyDeep font-extrabold text-xs shadow active:scale-95 transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
-          <span>Sync NOEST</span>
+          <span>Excel NOEST</span>
         </button>
 
         <button id="toggle-stats-btn" onclick="toggleStatsPage()" class="px-3.5 py-1.5 rounded-2xl bg-navyCard border border-orangeGlow/40 text-orangeLight hover:text-white font-bold text-xs shadow active:scale-95 transition flex items-center justify-center gap-1.5">
@@ -93,9 +104,24 @@
       </div>
     </div>
 
+    <!-- Bandeau Période détectée dans le fichier Excel -->
+    <div id="file-period-banner" class="hidden max-w-xl mx-auto mt-3 bg-navyCard/90 border border-orangeGlow/40 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <div class="truncate">
+          <span class="text-slate-300 text-[11px]">P&eacute;riode fichier : </span>
+          <strong id="detected-period-text" class="text-orangeLight font-extrabold">--</strong>
+          <span id="detected-file-name" class="block text-[10px] text-slate-400 truncate"></span>
+        </div>
+      </div>
+      <button onclick="clearSavedExcelData()" class="px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-200 border border-rose-400/30 text-[10px] font-bold shrink-0 hover:bg-rose-500/30">
+        Vider
+      </button>
+    </div>
+
     <!-- KPI + CPA LEAD & CPA MSG + BUDGET ADS -->
     <div id="header-kpi-wrapper">
-      <div class="max-w-xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+      <div class="max-w-xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
         <div class="bg-navyCard border border-white/15 rounded-2xl p-2.5 text-center flex flex-col justify-center">
           <span class="text-[10px] text-slate-300 uppercase tracking-wider block">Colis NOEST</span>
           <span id="stat-count" class="font-sans text-xl font-extrabold text-white tabular-nums mt-0.5 leading-tight">0</span>
@@ -128,7 +154,7 @@
       <div class="max-w-xl mx-auto mt-2.5 bg-navyCard border border-white/15 rounded-2xl px-3 py-2 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[11px] text-slate-200 font-semibold">Budget Ads (<span id="ads-period-label" class="text-orangeLight">Tout</span>) :</span>
+            <span class="text-[11px] text-slate-200 font-semibold">Budget Ads (<span id="ads-period-label" class="text-orangeLight">Fichier</span>) :</span>
             <span id="ads-split-mode-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-orangeGlow text-navyDeep font-extrabold">50/50 Auto</span>
           </div>
           <span id="ads-total-da" class="font-sans font-extrabold text-orangeLight text-xs tabular-nums">0 DA</span>
@@ -226,10 +252,10 @@
       </div>
     </div>
 
-    <!-- Filtres par Date (Par défaut "Tout" = depuis 01 Novembre jusqu'à aujourd'hui) -->
+    <!-- Filtres par Date (Par défaut "Tout" = toute la période du fichier Excel) -->
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
       <button onclick="setDateFilter('all')" id="filter-all" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-navyDeep text-white whitespace-nowrap transition">
-        Tout (01/11+)
+        Tout le fichier
       </button>
       <button onclick="setDateFilter('today')" id="filter-today" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-navyDeep/15 whitespace-nowrap transition">
         Aujourd'hui
@@ -256,7 +282,7 @@
       <div class="grid grid-cols-2 gap-2.5">
         <div>
           <label for="date-from" class="block text-[11px] font-bold text-navyDeep mb-1">Du (D&eacute;but)</label>
-          <input id="date-from" type="date" min="2026-11-01" class="w-full px-2.5 py-2 rounded-xl bg-iceBg border border-navyDeep/20 text-xs font-semibold text-slate-800 focus:outline-none focus:border-orangeGlow" />
+          <input id="date-from" type="date" class="w-full px-2.5 py-2 rounded-xl bg-iceBg border border-navyDeep/20 text-xs font-semibold text-slate-800 focus:outline-none focus:border-orangeGlow" />
         </div>
         <div>
           <label for="date-to" class="block text-[11px] font-bold text-navyDeep mb-1">Au (Fin)</label>
@@ -302,29 +328,27 @@
     <!-- Filtres par État NOEST -->
     <div id="status-filters-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 pt-0.5 border-t border-navyDeep/10">
       <button onclick="setStatusFilter('all')" id="status-filter-all" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-orangeGlow text-navyDeep whitespace-nowrap transition">
-        Tous les &eacute;tats
+        Tous les &eacute;tats (0)
       </button>
       <button onclick="setStatusFilter('preparation')" id="status-filter-preparation" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-slate-700 border border-slate-200 whitespace-nowrap transition">
-        En pr&eacute;paration
+        Pr&eacute;paration (0)
       </button>
       <button onclick="setStatusFilter('livraison')" id="status-filter-livraison" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-sky-800 border border-sky-200 whitespace-nowrap transition">
-        En livraison
+        En livraison (0)
       </button>
       <button onclick="setStatusFilter('livree')" id="status-filter-livree" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-emerald-800 border border-emerald-200 whitespace-nowrap transition">
-        Livr&eacute;e
+        Livr&eacute;e (0)
       </button>
       <button onclick="setStatusFilter('retour')" id="status-filter-retour" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-rose-700 border border-rose-200 whitespace-nowrap transition">
-        Retour
+        Retour (0)
       </button>
       <button onclick="setStatusFilter('annulee')" id="status-filter-annulee" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-rose-800 border border-rose-300 whitespace-nowrap transition">
-        Annul&eacute;e
+        Annul&eacute;e (0)
       </button>
     </div>
 
     <!-- Vue 1 : Liste des colis NOEST -->
-    <div id="orders-list" class="space-y-3 pt-1">
-      <div class="text-center py-12 text-slate-500 text-sm">Importation des colis NOEST depuis le 01 Novembre...</div>
-    </div>
+    <div id="orders-list" class="space-y-3 pt-1"></div>
 
     <!-- Vue 2 : Statistiques Bleu Nuit & Orange -->
     <div id="stats-page" class="hidden space-y-3.5 pt-1"></div>
@@ -349,8 +373,8 @@
   </nav>
 
   <script>
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxB7yxbHlWmzuvnh_fk2RQDW-2bnei_Zhvcz1BfPNvqWZK3JCiqwI6uG5vtC97VPQP2/exec';
-    const MIN_DATE_STR = '2026-11-01';
+    const ORDERS_STORAGE_KEY = 'fc_noest_excel_orders_v1';
+    const META_STORAGE_KEY = 'fc_noest_excel_meta_v1';
 
     const RATE_STORAGE_KEY = 'fc_ads_rate_da_v1';
     const ADS_TOTAL_KEY = 'fc_ads_total_usd_v1';
@@ -362,7 +386,7 @@
     const MSGS_AGENTS = ['Mouna', 'Mimi'];
     const ALL_AGENTS = [...LEADS_AGENTS, ...MSGS_AGENTS];
 
-    // Catalogue Produits Fashion Cloud (avec variantes)
+    // Catalogue Produits Fashion Cloud (adapté aux libellés exacts de l'export NOEST)
     const PRODUCT_CATALOG = [
       { key: 'all', label: 'Tous les produits', keywords: [] },
       { key: 'hijab_arqa', label: 'Hijab arqa', keywords: ['arqa'] },
@@ -379,7 +403,7 @@
     ];
 
     let allOrders = [];
-    let lastSyncDiag = null;
+    let fileMeta = { fileName: '', periodLabel: '', minDateStr: '', maxDateStr: '' };
     let currentView = 'orders';
     let currentDateFilter = 'all';
     let currentAgentFilter = 'all';
@@ -388,13 +412,11 @@
     let customStartStr = '';
     let customEndStr = '';
 
-    const PERIOD_LABELS = {
-      all: 'Tout (01/11+)',
-      today: "Aujourd'hui",
-      yesterday: 'Hier',
-      week: 'Cette semaine',
-      month: 'Ce mois'
-    };
+    function triggerExcelUpload() {
+      const inp = document.getElementById('excel-file-input');
+      inp.value = '';
+      inp.click();
+    }
 
     function formatDA(num) {
       const n = Math.round(Number(String(num).replace(/[^\d.-]/g, '')) || 0);
@@ -410,18 +432,36 @@
         .trim();
     }
 
+    // Détection précise des confirmatrices depuis Référence (Mimii, Mimiii, Mouna, Manel, Khouloud, Ahlem) et Remarque (Mi, Mon, M, K, A)
     function detectAgentInfo(order) {
-      const blob = normalizeText(`${order.confirmatrice || ''} ${order.reference || ''} ${order.product || ''}`);
+      const refClean = normalizeText(order.reference || '');
+      const remClean = normalizeText(order.remarque || '');
+      const prodClean = normalizeText(order.product || '');
+
+      // 1. Vérifier d'abord la Référence (ex: Mimii, Mimiii, Mouna, Manel, Khouloud, Ahlem)
+      if (refClean.includes('mimi')) return { name: 'Mimi', team: 'Messages' };
+      if (refClean.includes('mouna')) return { name: 'Mouna', team: 'Messages' };
+      if (refClean.includes('manel')) return { name: 'Manel', team: 'Leads FB' };
+      if (refClean.includes('khouloud')) return { name: 'Khouloud', team: 'Leads FB' };
+      if (refClean.includes('ahlem')) return { name: 'Ahlem', team: 'Leads FB' };
+
+      // 2. Sinon vérifier les abréviations en début de Remarque (ex: "Mi", "Mon", "M", "K", "A")
+      const firstToken = remClean.split(/[\s.,;:!?-]+/)[0] || '';
+      if (firstToken === 'mi' || firstToken.startsWith('mimi')) return { name: 'Mimi', team: 'Messages' };
+      if (firstToken === 'mon' || firstToken.startsWith('mouna')) return { name: 'Mouna', team: 'Messages' };
+      if (firstToken === 'm' || firstToken.startsWith('manel')) return { name: 'Manel', team: 'Leads FB' };
+      if (firstToken === 'k' || firstToken.startsWith('khouloud')) return { name: 'Khouloud', team: 'Leads FB' };
+      if (firstToken === 'a' || firstToken.startsWith('ahlem')) return { name: 'Ahlem', team: 'Leads FB' };
+
+      // 3. Fallback global
+      const blob = `${refClean} ${remClean} ${prodClean}`;
       for (const name of LEADS_AGENTS) {
-        if (blob.includes(name.toLowerCase())) {
-          return { name, team: 'Leads FB' };
-        }
+        if (blob.includes(name.toLowerCase())) return { name, team: 'Leads FB' };
       }
       for (const name of MSGS_AGENTS) {
-        if (blob.includes(name.toLowerCase())) {
-          return { name, team: 'Messages' };
-        }
+        if (blob.includes(name.toLowerCase())) return { name, team: 'Messages' };
       }
+
       return { name: 'Non assignée', team: 'Autre' };
     }
 
@@ -440,35 +480,267 @@
       return spec.keywords.some(kw => blob.includes(normalizeText(kw)));
     }
 
+    // Catégorisation adaptée aux états exacts de l'export NOEST
     function getStatusCategory(statusRaw) {
       const s = normalizeText(statusRaw);
       if (s.includes('annul') || s.includes('refus') || s.includes('supprim')) return 'annulee';
+      // "Retour non reçu", "Retour prêt", "Retourné"
       if (s.includes('retour')) return 'retour';
+      // "Livré non payé", "Livré payé", "Livré"
       if (/\blivre(e|s)?\b/.test(s) || s.includes('encaiss')) return 'livree';
-      if (s.includes('livraison') || s.includes('route') || s.includes('bureau') || s.includes('expedi') || s.includes('ramass') || s.includes('transit')) return 'livraison';
+      // "En livraison", "En route", "Au bureau", "Expédié", "En transit"
+      if (s.includes('livraison') || s.includes('route') || s.includes('bureau') || s.includes('expedi') || s.includes('transit')) return 'livraison';
+      // "En traitement", "Ramassé", "En préparation"
       return 'preparation';
     }
 
-    function parseOrderDate(dateStr) {
-      if (!dateStr) return null;
-      const str = String(dateStr).trim();
-      const isoMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-      if (isoMatch) return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+    // Parse les dates au format NOEST (ex: "08-12-2026 16:51" ou "2026-12-08") ou numéro série Excel
+    function parseOrderDate(rawVal) {
+      if (!rawVal && rawVal !== 0) return null;
+
+      // Si Excel renvoie un nombre série (ex: 46364)
+      if (typeof rawVal === 'number' && rawVal > 20000) {
+        const utcDays = Math.floor(rawVal - 25569);
+        const utcVal = utcDays * 86400 * 1000;
+        const d = new Date(utcVal);
+        return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+      }
+
+      const str = String(rawVal).trim();
+      // Format JJ-MM-AAAA ou JJ/MM/AAAA (ex: 08-12-2026 16:51)
       const frMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-      if (frMatch) return new Date(Number(frMatch[3]), Number(frMatch[2]) - 1, Number(frMatch[1]));
+      if (frMatch) {
+        return new Date(Number(frMatch[3]), Number(frMatch[2]) - 1, Number(frMatch[1]));
+      }
+      // Format AAAA-MM-JJ
+      const isoMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (isoMatch) {
+        return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+      }
+
       const d = new Date(str);
-      if (!isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      if (!isNaN(d.getTime())) {
+        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      }
       return null;
     }
 
-    function isAfterOrEqualNovFirst(dateObj) {
-      if (!dateObj) return true;
-      const minObj = parseOrderDate(MIN_DATE_STR);
-      return dateObj.getTime() >= minObj.getTime();
+    function formatDateFr(dateObj) {
+      if (!dateObj) return '';
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function formatDateIso(dateObj) {
+      if (!dateObj) return '';
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getFullYear();
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function computeFilePeriodMeta(orders, fileName) {
+      const validDates = orders
+        .map(o => parseOrderDate(o.date))
+        .filter(d => d !== null)
+        .sort((a, b) => a.getTime() - b.getTime());
+
+      if (validDates.length === 0) {
+        return {
+          fileName: fileName || 'Export NOEST',
+          periodLabel: 'Dates non détectées',
+          minDateStr: '',
+          maxDateStr: ''
+        };
+      }
+
+      const minD = validDates[0];
+      const maxD = validDates[validDates.length - 1];
+      const minFr = formatDateFr(minD);
+      const maxFr = formatDateFr(maxD);
+      const periodLabel = minFr === maxFr ? `Le ${minFr}` : `Du ${minFr} au ${maxFr}`;
+
+      return {
+        fileName: fileName || 'Export NOEST',
+        periodLabel,
+        minDateStr: formatDateIso(minD),
+        maxDateStr: formatDateIso(maxD)
+      };
+    }
+
+    // Lecture et parsing du fichier Excel téléchargé depuis NOEST
+    function handleExcelUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+          if (!rows || rows.length === 0) {
+            alert('Le fichier Excel est vide.');
+            return;
+          }
+
+          const parsedOrders = [];
+          rows.forEach(row => {
+            // Normaliser les clés de colonnes pour tolérer les accents/espaces
+            const normRow = {};
+            Object.keys(row).forEach(k => {
+              normRow[normalizeText(k)] = row[k];
+            });
+
+            const tracking = String(normRow['tracking'] || normRow['code barre'] || '').trim();
+            const client = String(normRow['client'] || normRow['nom'] || '').trim();
+            if (!tracking && !client) return;
+
+            const reference = String(normRow['reference'] || '').trim();
+            const remarque = String(normRow['remarque'] || normRow['note'] || '').trim();
+            let phone = String(normRow['telephone'] || normRow['tel'] || '').trim();
+            if (phone && /^\d{9}$/.test(phone) && !phone.startsWith('0')) {
+              phone = '0' + phone;
+            }
+            const phone2 = String(normRow['telephone 2'] || '').trim();
+            if (phone2) phone = phone ? `${phone}, ${phone2}` : phone2;
+
+            const adresse = String(normRow['adresse'] || '').trim();
+            const commune = String(normRow['commune'] || '').trim();
+            const wilaya = String(normRow['wilaya'] || '').trim();
+            const produit = String(normRow['produit'] || '').trim();
+            const montant = Number(String(normRow['montant'] || 0).replace(/[^\d.-]/g, '')) || 0;
+            const montantRetenu = Number(String(normRow['montant retenu'] || 0).replace(/[^\d.-]/g, '')) || 0;
+            const status = String(normRow['status finale'] || normRow['statut'] || normRow['status'] || 'En traitement').trim();
+
+            // Priorité de date : Reçu par station de départ le -> Livré le -> Date création
+            const rawDate =
+              normRow['recu par station de depart le'] ||
+              normRow['date creation'] ||
+              normRow['created at'] ||
+              normRow['livre le'] ||
+              normRow['date'] ||
+              '';
+
+            const livreLe = String(normRow['livre le'] || '').trim();
+            const typePrestation = String(normRow['type de prestation'] || '').trim();
+
+            const tempOrder = {
+              date: String(rawDate).trim(),
+              livreLe,
+              tracking,
+              reference,
+              remarque,
+              customerName: client || 'Cliente',
+              phone,
+              address: adresse,
+              commune,
+              wilaya,
+              product: produit,
+              totalPrice: montant,
+              shippingFee: montantRetenu,
+              freeShipping: false,
+              typePrestation,
+              status
+            };
+
+            const agent = detectAgentInfo(tempOrder);
+            tempOrder.confirmatrice = agent.name;
+            tempOrder.equipe = agent.team;
+
+            parsedOrders.push(tempOrder);
+          });
+
+          if (parsedOrders.length === 0) {
+            alert('Aucune commande valide trouvée dans ce fichier Excel NOEST.');
+            return;
+          }
+
+          allOrders = parsedOrders;
+          fileMeta = computeFilePeriodMeta(allOrders, file.name);
+          currentDateFilter = 'all';
+
+          saveExcelStateToStorage();
+          updateHeaderPeriodUI();
+          updateDateButtonsUI();
+          renderOrders();
+        } catch (err) {
+          console.error(err);
+          alert('Erreur lors de la lecture du fichier Excel : ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function saveExcelStateToStorage() {
+      try {
+        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(allOrders));
+        localStorage.setItem(META_STORAGE_KEY, JSON.stringify(fileMeta));
+      } catch (e) {
+        console.warn('Stockage local plein:', e);
+      }
+    }
+
+    function loadExcelStateFromStorage() {
+      try {
+        const rawOrders = localStorage.getItem(ORDERS_STORAGE_KEY);
+        const rawMeta = localStorage.getItem(META_STORAGE_KEY);
+        if (rawOrders) {
+          const parsed = JSON.parse(rawOrders);
+          if (Array.isArray(parsed)) allOrders = parsed;
+        }
+        if (rawMeta) {
+          fileMeta = JSON.parse(rawMeta) || fileMeta;
+        }
+      } catch (e) {}
+    }
+
+    function clearSavedExcelData() {
+      allOrders = [];
+      fileMeta = { fileName: '', periodLabel: '', minDateStr: '', maxDateStr: '' };
+      try {
+        localStorage.removeItem(ORDERS_STORAGE_KEY);
+        localStorage.removeItem(META_STORAGE_KEY);
+      } catch (e) {}
+      updateHeaderPeriodUI();
+      renderOrders();
+    }
+
+    function updateHeaderPeriodUI() {
+      const sub = document.getElementById('header-subtitle');
+      const banner = document.getElementById('file-period-banner');
+      const periodText = document.getElementById('detected-period-text');
+      const fileText = document.getElementById('detected-file-name');
+      const adsLabel = document.getElementById('ads-period-label');
+      const filterAllBtn = document.getElementById('filter-all');
+
+      if (allOrders.length > 0 && fileMeta.periodLabel) {
+        sub.textContent = `FASHION CLOUD • ${fileMeta.periodLabel.toUpperCase()}`;
+        banner.classList.remove('hidden');
+        periodText.textContent = `${fileMeta.periodLabel} (${allOrders.length} colis)`;
+        fileText.textContent = fileMeta.fileName;
+        if (currentDateFilter === 'all') {
+          adsLabel.textContent = fileMeta.periodLabel;
+        }
+        if (filterAllBtn) {
+          filterAllBtn.textContent = `Tout (${fileMeta.periodLabel})`;
+        }
+        if (fileMeta.minDateStr) document.getElementById('date-from').value = fileMeta.minDateStr;
+        if (fileMeta.maxDateStr) document.getElementById('date-to').value = fileMeta.maxDateStr;
+      } else {
+        sub.textContent = 'FASHION CLOUD • IMPORTEZ UN FICHIER EXCEL';
+        banner.classList.add('hidden');
+        adsLabel.textContent = 'Fichier';
+        if (filterAllBtn) filterAllBtn.textContent = 'Tout le fichier';
+      }
     }
 
     function matchesDateFilter(dateObj, filter) {
-      if (!isAfterOrEqualNovFirst(dateObj)) return false;
       if (filter === 'all') return true;
       if (!dateObj) return false;
 
@@ -546,13 +818,11 @@
         modeLabel = 'Séparé';
       } else if (hasLeadCustom && !hasMsgCustom) {
         leadUsd = Math.max(0, Number(leadUsdRaw));
-        const rem = Math.max(0, (Number(totalUsdRaw) || 0) - leadUsd);
-        msgUsd = rem;
+        msgUsd = Math.max(0, (Number(totalUsdRaw) || 0) - leadUsd);
         modeLabel = 'Lead Fixe';
       } else if (!hasLeadCustom && hasMsgCustom) {
         msgUsd = Math.max(0, Number(msgUsdRaw));
-        const rem = Math.max(0, (Number(totalUsdRaw) || 0) - msgUsd);
-        leadUsd = rem;
+        leadUsd = Math.max(0, (Number(totalUsdRaw) || 0) - msgUsd);
         modeLabel = 'Msg Fixe';
       } else {
         const totalUsd = Math.max(0, Number(totalUsdRaw) || 0);
@@ -568,74 +838,17 @@
       return { leadDa, msgDa, totalDa, modeLabel };
     }
 
-    function fetchScriptJsonp(url) {
-      return new Promise((resolve, reject) => {
-        const cbName = 'fc_cb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        const sep = url.includes('?') ? '&' : '?';
-
-        const cleanup = () => {
-          if (script.parentNode) script.parentNode.removeChild(script);
-          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
-        };
-
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('Timeout Apps Script'));
-        }, 15000);
-
-        window[cbName] = (data) => {
-          clearTimeout(timer);
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = () => {
-          clearTimeout(timer);
-          cleanup();
-          reject(new Error('Erreur chargement script Apps Script'));
-        };
-
-        script.src = `${url}${sep}callback=${cbName}`;
-        document.body.appendChild(script);
-      });
-    }
-
-    async function loadAllOrders() {
-      const icon = document.getElementById('refresh-icon');
-      icon.classList.add('animate-spin');
-
-      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('http')) {
-        const targetUrl = `${GOOGLE_SCRIPT_URL}?action=sync&since=${MIN_DATE_STR}`;
-        try {
-          const data = await fetchScriptJsonp(targetUrl);
-          lastSyncDiag = data ? (data.syncInfo || { ok: data.ok, count: data.count, error: data.error }) : null;
-          if (data && Array.isArray(data.orders)) {
-            allOrders = data.orders.filter(o => isAfterOrEqualNovFirst(parseOrderDate(o.date)));
-          }
-        } catch (err) {
-          console.warn('JSONP failed, trying fetch:', err);
-          try {
-            const res = await fetch(targetUrl, { redirect: 'follow' });
-            const data = await res.json();
-            lastSyncDiag = data ? (data.syncInfo || { ok: data.ok, count: data.count, error: data.error }) : null;
-            if (data && Array.isArray(data.orders)) {
-              allOrders = data.orders.filter(o => isAfterOrEqualNovFirst(parseOrderDate(o.date)));
-            }
-          } catch (fetchErr) {
-            lastSyncDiag = { error: fetchErr.message };
-          }
-        }
-      }
-
-      renderOrders();
-      icon.classList.remove('animate-spin');
-    }
-
     function setDateFilter(filter) {
       currentDateFilter = filter;
       document.getElementById('custom-calendar-panel').classList.add('hidden');
-      document.getElementById('ads-period-label').textContent = PERIOD_LABELS[filter] || 'Tout (01/11+)';
+      const labels = {
+        all: fileMeta.periodLabel || 'Fichier',
+        today: "Aujourd'hui",
+        yesterday: 'Hier',
+        week: 'Cette semaine',
+        month: 'Ce mois'
+      };
+      document.getElementById('ads-period-label').textContent = labels[filter] || 'Fichier';
       updateDateButtonsUI();
       renderOrders();
     }
@@ -644,8 +857,12 @@
       const panel = document.getElementById('custom-calendar-panel');
       panel.classList.toggle('hidden');
       const todayIso = new Date().toISOString().slice(0, 10);
-      if (!document.getElementById('date-from').value) document.getElementById('date-from').value = MIN_DATE_STR;
-      if (!document.getElementById('date-to').value) document.getElementById('date-to').value = todayIso;
+      if (!document.getElementById('date-from').value) {
+        document.getElementById('date-from').value = fileMeta.minDateStr || todayIso;
+      }
+      if (!document.getElementById('date-to').value) {
+        document.getElementById('date-to').value = fileMeta.maxDateStr || todayIso;
+      }
     }
 
     function applyCustomDateRange() {
@@ -732,7 +949,7 @@
 
     function getStatusBadgeHTML(statusRaw) {
       const cat = getStatusCategory(statusRaw);
-      const label = statusRaw || 'En cours';
+      const label = statusRaw || 'En traitement';
       if (cat === 'livree') {
         return `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 text-[11px] font-extrabold">${label}</span>`;
       }
@@ -777,7 +994,7 @@
       const periodOrders = allOrders.filter(o => {
         if (!matchesDateFilter(parseOrderDate(o.date), currentDateFilter)) return false;
         if (!q) return true;
-        const blob = normalizeText(`${o.tracking} ${o.reference} ${o.confirmatrice} ${o.customerName} ${o.phone} ${o.wilaya} ${o.product} ${o.status}`);
+        const blob = normalizeText(`${o.tracking} ${o.reference} ${o.remarque} ${o.confirmatrice} ${o.customerName} ${o.phone} ${o.wilaya} ${o.commune} ${o.product} ${o.status}`);
         return blob.includes(q);
       });
 
@@ -839,7 +1056,7 @@
       let grossCA = 0;
       let netProfit = 0;
       deliveredOrders.forEach(o => {
-        const sale = Math.max(0, (Number(o.totalPrice) || 0) - (o.freeShipping ? (Number(o.shippingFee) || 0) : 0));
+        const sale = Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.shippingFee) || 0));
         const team = detectAgentInfo(o).team;
         const cpaUnit = team === 'Leads FB' ? cpaLead : (team === 'Messages' ? cpaMsg : 0);
         grossCA += sale;
@@ -885,11 +1102,28 @@
       const finalOrders = prodFiltered.filter(o => currentStatusFilter === 'all' || getStatusCategory(o.status) === currentStatusFilter);
       const container = document.getElementById('orders-list');
 
+      if (allOrders.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-7 text-center border-2 border-dashed border-orangeGlow/50 space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-orangeGlow/15 text-orangeGlow flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-serif text-xl font-bold text-navyDeep">Aucun fichier Excel charg&eacute;</h3>
+              <p class="text-xs text-slate-500 mt-1">T&eacute;l&eacute;chargez l'export Excel depuis votre compte NOEST puis importez-le ici.</p>
+            </div>
+            <button onclick="triggerExcelUpload()" class="px-5 py-2.5 rounded-2xl bg-orangeGlow text-navyDeep font-extrabold text-xs shadow active:scale-95 transition">
+              Choisir le fichier Excel (.xlsx)
+            </button>
+          </div>
+        `;
+        return;
+      }
+
       if (finalOrders.length === 0) {
-        const diagText = lastSyncDiag
-          ? `<pre class="mt-3 text-left text-[10px] bg-navyDeep text-orangeLight p-2.5 rounded-xl overflow-x-auto">${JSON.stringify(lastSyncDiag, null, 2)}</pre>`
-          : '';
-        container.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center border border-navyDeep/15 text-slate-600 text-sm">Aucun colis NOEST pour ce filtre.${diagText}</div>`;
+        container.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center border border-navyDeep/15 text-slate-600 text-sm">Aucun colis NOEST pour ce filtre.</div>`;
         return;
       }
 
@@ -915,7 +1149,10 @@
 
             <div class="flex items-center justify-between text-[11px] text-slate-400">
               <span>${o.date || ''}</span>
-              ${o.reference ? `<span class="font-mono text-navyDeep/80 font-semibold">Ref: ${o.reference}</span>` : ''}
+              <div class="flex items-center gap-2">
+                ${o.typePrestation ? `<span class="text-slate-500 font-semibold">${o.typePrestation}</span>` : ''}
+                ${o.reference ? `<span class="font-mono text-navyDeep/80 font-semibold">Ref: ${o.reference}</span>` : ''}
+              </div>
             </div>
 
             <div>
@@ -924,8 +1161,9 @@
               <p class="text-xs font-mono font-semibold text-navyDeep mt-0.5">${o.phone}</p>
             </div>
 
-            <div class="bg-iceBg rounded-2xl p-3 text-xs border border-navyDeep/10">
+            <div class="bg-iceBg rounded-2xl p-3 text-xs border border-navyDeep/10 space-y-1">
               <p class="font-bold text-navyDeep">${o.product || 'Article Fashion Cloud'}</p>
+              ${o.remarque ? `<p class="text-[11px] text-slate-500">Remarque : <span class="font-semibold text-slate-700">${o.remarque}</span></p>` : ''}
             </div>
 
             <div class="grid grid-cols-3 gap-2 pt-1">
@@ -972,7 +1210,7 @@
       container.innerHTML = `
         <div class="rounded-3xl bg-navyCard border border-orangeGlow/45 p-5 shadow-2xl space-y-4">
           <div>
-            <span class="text-[10px] uppercase tracking-[0.22em] text-orangeLight font-bold block">B&eacute;n&eacute;fice Net (Colis Livr&eacute;s)</span>
+            <span class="text-[10px] uppercase tracking-[0.22em] text-orangeLight font-bold block">B&eacute;n&eacute;fice Net (${fileMeta.periodLabel || 'Fichier'})</span>
             <span class="text-3xl font-extrabold text-emerald-300 tabular-nums mt-1 block">${formatDA(netProfit)}</span>
             <span class="text-xs text-slate-300 mt-0.5 block">${deliveredCount} livr&eacute;s • ${retourCount} retours</span>
           </div>
@@ -1014,7 +1252,9 @@
 
     window.onload = function () {
       loadSavedInputs();
-      loadAllOrders();
+      loadExcelStateFromStorage();
+      updateHeaderPeriodUI();
+      renderOrders();
     };
   </script>
 </body>
