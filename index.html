@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FASHION CLOUD • Admin</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0A0A0A" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0A0A',
+            charcoal: '#141414',
+            graphite: '#1F1F1F',
+            silver: '#A3A3A3',
+            alabaster: '#F5F5F5'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F5F5F5;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+      transition: background-color 0.25s ease;
+    }
+    body.stats-theme {
+      background-color: #070707;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body id="app-body" class="font-sans text-neutral-900 min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header id="main-header" class="sticky top-0 z-30 bg-obsidian text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-xl border-b border-white/10 transition-all">
+    <div class="max-w-xl mx-auto flex items-start justify-between gap-2">
+      <div class="flex items-center gap-3 pt-0.5">
+        <div id="header-logo-box" class="w-10 h-10 rounded-2xl bg-white text-obsidian flex items-center justify-center font-serif text-xl font-bold shadow">
+          FC
+        </div>
+        <div>
+          <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.25em] text-neutral-400 font-semibold">FASHION CLOUD</p>
+          <h1 id="header-page-title" class="font-serif text-2xl font-bold leading-none tracking-tight">Suivi NOEST</h1>
+        </div>
+      </div>
+
+      <!-- Boutons Actualiser + Statistiques -->
+      <div class="flex flex-col gap-1.5 shrink-0">
+        <button id="refresh-btn" onclick="loadAllOrders()" class="px-3.5 py-2 rounded-2xl bg-white text-obsidian font-extrabold text-xs shadow active:scale-95 transition flex items-center justify-center gap-1.5">
+          <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Sync NOEST</span>
+        </button>
+
+        <button id="toggle-stats-btn" onclick="toggleStatsPage()" class="px-3.5 py-1.5 rounded-2xl bg-graphite border border-white/25 text-white hover:bg-white/10 font-bold text-xs shadow active:scale-95 transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-neutral-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span>Statistiques</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- KPI + SAISIE BUDGET ADS -->
+    <div id="header-kpi-wrapper">
+      <div class="max-w-xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
+        <div class="bg-charcoal border border-white/15 rounded-2xl p-2.5 text-center flex flex-col justify-center">
+          <span class="text-[10px] text-neutral-400 uppercase tracking-wider block">Colis NOEST</span>
+          <span id="stat-count" class="font-sans text-xl font-extrabold text-white tabular-nums mt-0.5 leading-tight">0</span>
+          <span id="stat-sub-teams" class="font-sans text-[10px] font-medium text-neutral-300 tabular-nums mt-0.5">0 Leads • 0 Msg</span>
+        </div>
+
+        <div class="bg-charcoal border border-white/15 rounded-2xl p-2.5 text-center flex flex-col justify-center">
+          <span class="text-[10px] text-neutral-400 uppercase tracking-wider block">Livr&eacute;s</span>
+          <span id="stat-delivered" class="font-sans text-xl font-extrabold text-white tabular-nums mt-0.5 leading-tight">0</span>
+          <span id="stat-delivered-rate" class="font-sans text-[10px] font-medium text-neutral-400 tabular-nums mt-0.5">0% taux</span>
+        </div>
+
+        <div class="bg-charcoal border border-white/15 rounded-2xl p-2.5 text-center flex flex-col justify-center">
+          <span class="text-[10px] text-neutral-400 uppercase tracking-wider block">B&eacute;n&eacute;fice Net</span>
+          <span id="stat-net-profit" class="font-sans text-lg font-extrabold text-white tabular-nums mt-0.5 leading-tight">0 DA</span>
+          <span id="stat-gross-sub" class="font-sans text-[10px] text-neutral-400 tabular-nums mt-0.5">CA: 0 DA</span>
+        </div>
+
+        <div class="bg-charcoal border border-white/25 rounded-2xl p-2.5 text-center flex flex-col justify-center">
+          <span class="text-[10px] text-neutral-400 uppercase tracking-wider block">CPA Leads</span>
+          <span id="stat-cpa" class="font-sans text-lg font-extrabold text-white tabular-nums mt-0.5 leading-tight">0 DA</span>
+          <span class="font-sans text-[10px] text-neutral-400 mt-0.5">Manel/Khouloud/Ahlem</span>
+        </div>
+      </div>
+
+      <!-- Barre Saisie Budget Ads Manuel (En attendant Token Meta) -->
+      <div class="max-w-xl mx-auto mt-2.5 bg-charcoal border border-white/15 rounded-2xl px-3 py-2 space-y-1.5 text-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-neutral-300 font-medium">Budget Ads (<span id="ads-period-label">Aujourd'hui</span>) :</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-white text-obsidian font-extrabold">Saisie Manuel</span>
+          </div>
+          <span id="ads-total-da" class="font-sans font-extrabold text-white text-xs tabular-nums">0 DA</span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/10">
+          <div class="flex items-center gap-1.5">
+            <label for="ads-spend-input" class="text-[11px] text-neutral-300">Spend ($) :</label>
+            <input
+              id="ads-spend-input"
+              type="number"
+              step="0.5"
+              min="0"
+              placeholder="0.00"
+              oninput="onManualAdsChange()"
+              class="w-20 px-2 py-1 rounded-lg bg-obsidian border border-white/30 text-white text-center font-sans font-bold text-xs tabular-nums focus:outline-none focus:border-white"
+            />
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <label for="ads-rate-input" class="text-[11px] text-neutral-300">Change (DA) :</label>
+            <input
+              id="ads-rate-input"
+              type="number"
+              step="0.5"
+              min="1"
+              value="245"
+              oninput="onManualAdsChange()"
+              class="w-16 px-2 py-1 rounded-lg bg-obsidian border border-white/30 text-white text-center font-sans font-bold text-xs tabular-nums focus:outline-none focus:border-white"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 max-w-xl w-full mx-auto px-4 pt-4 pb-24 space-y-2.5">
+    <!-- Barre de recherche + Ras el-mal rapide -->
+    <div id="search-delivered-bar" class="flex items-center gap-2">
+      <div class="relative flex-1 min-w-0">
+        <input
+          id="search-input"
+          type="text"
+          oninput="renderOrders()"
+          placeholder="Rechercher tracking, nom, t&eacute;l, ref..."
+          class="w-full pl-9 pr-3 py-2.5 rounded-2xl bg-white border border-neutral-300 text-xs sm:text-sm shadow-sm focus:outline-none focus:border-obsidian"
+        />
+        <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+      </div>
+
+      <div class="shrink-0 py-2 px-3 rounded-2xl bg-white border border-neutral-300 text-obsidian font-bold text-xs shadow-sm flex items-center gap-1.5">
+        <span class="text-[10px] text-neutral-500 uppercase">Co&ucirc;t/pc:</span>
+        <input
+          id="unit-cost-input"
+          type="number"
+          step="50"
+          min="0"
+          value="1200"
+          oninput="onUnitCostChange()"
+          class="w-14 text-right font-extrabold text-obsidian bg-transparent focus:outline-none tabular-nums"
+        />
+        <span class="text-[10px]">DA</span>
+      </div>
+    </div>
+
+    <!-- Filtres par Date -->
+    <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+      <button onclick="setDateFilter('today')" id="filter-today" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-obsidian text-white whitespace-nowrap transition">
+        Aujourd'hui
+      </button>
+      <button onclick="setDateFilter('yesterday')" id="filter-yesterday" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-neutral-700 border border-neutral-300 whitespace-nowrap transition">
+        Hier
+      </button>
+      <button onclick="setDateFilter('week')" id="filter-week" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-neutral-700 border border-neutral-300 whitespace-nowrap transition">
+        Cette semaine
+      </button>
+      <button onclick="setDateFilter('month')" id="filter-month" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-neutral-700 border border-neutral-300 whitespace-nowrap transition">
+        Ce mois
+      </button>
+      <button onclick="setDateFilter('all')" id="filter-all" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-neutral-700 border border-neutral-300 whitespace-nowrap transition">
+        Tout
+      </button>
+      <button onclick="toggleCustomCalendar()" id="filter-custom" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-obsidian border border-neutral-300 whitespace-nowrap transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Calendrier</span>
+      </button>
+    </div>
+
+    <!-- Panneau Calendrier Personnalisé -->
+    <div id="custom-calendar-panel" class="hidden bg-white rounded-2xl p-3 border border-neutral-300 shadow-sm space-y-2.5">
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="date-from" class="block text-[11px] font-bold text-obsidian mb-1">Du (D&eacute;but)</label>
+          <input id="date-from" type="date" class="w-full px-2.5 py-2 rounded-xl bg-alabaster border border-neutral-300 text-xs font-semibold text-neutral-800 focus:outline-none focus:border-obsidian" />
+        </div>
+        <div>
+          <label for="date-to" class="block text-[11px] font-bold text-obsidian mb-1">Au (Fin)</label>
+          <input id="date-to" type="date" class="w-full px-2.5 py-2 rounded-xl bg-alabaster border border-neutral-300 text-xs font-semibold text-neutral-800 focus:outline-none focus:border-obsidian" />
+        </div>
+      </div>
+      <button onclick="applyCustomDateRange()" class="w-full py-2.5 rounded-xl bg-obsidian text-white font-bold text-xs shadow-sm active:scale-[0.99] transition">
+        Appliquer cette p&eacute;riode
+      </button>
+    </div>
+
+    <!-- Filtres par Confirmatrice (Manel, Khouloud, Ahlem | Mouna, Mimi) -->
+    <div id="agent-filters-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <button onclick="setAgentFilter('all')" id="agent-filter-all" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-obsidian text-white whitespace-nowrap transition">
+        Toutes (0)
+      </button>
+      <button onclick="setAgentFilter('leads_team')" id="agent-filter-leads_team" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-obsidian border border-neutral-400 whitespace-nowrap transition">
+        Équipe Leads FB (0)
+      </button>
+      <button onclick="setAgentFilter('msgs_team')" id="agent-filter-msgs_team" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-neutral-700 border border-neutral-300 whitespace-nowrap transition">
+        Équipe Messages (0)
+      </button>
+      <button onclick="setAgentFilter('Manel')" id="agent-filter-Manel" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-800 border border-neutral-300 whitespace-nowrap transition">
+        Manel (0)
+      </button>
+      <button onclick="setAgentFilter('Khouloud')" id="agent-filter-Khouloud" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-800 border border-neutral-300 whitespace-nowrap transition">
+        Khouloud (0)
+      </button>
+      <button onclick="setAgentFilter('Ahlem')" id="agent-filter-Ahlem" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-800 border border-neutral-300 whitespace-nowrap transition">
+        Ahlem (0)
+      </button>
+      <button onclick="setAgentFilter('Mouna')" id="agent-filter-Mouna" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-700 border border-dashed border-neutral-400 whitespace-nowrap transition">
+        Mouna (0)
+      </button>
+      <button onclick="setAgentFilter('Mimi')" id="agent-filter-Mimi" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-700 border border-dashed border-neutral-400 whitespace-nowrap transition">
+        Mimi (0)
+      </button>
+    </div>
+
+    <!-- Filtres par État NOEST -->
+    <div id="status-filters-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 pt-0.5 border-t border-neutral-200">
+      <button onclick="setStatusFilter('all')" id="status-filter-all" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-obsidian text-white whitespace-nowrap transition">
+        Tous les &eacute;tats
+      </button>
+      <button onclick="setStatusFilter('preparation')" id="status-filter-preparation" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-700 border border-neutral-300 whitespace-nowrap transition">
+        En pr&eacute;paration
+      </button>
+      <button onclick="setStatusFilter('livraison')" id="status-filter-livraison" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-800 border border-neutral-300 whitespace-nowrap transition">
+        En livraison
+      </button>
+      <button onclick="setStatusFilter('livree')" id="status-filter-livree" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-obsidian border border-neutral-900 whitespace-nowrap transition">
+        Livr&eacute;e
+      </button>
+      <button onclick="setStatusFilter('retour')" id="status-filter-retour" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-600 border border-neutral-300 whitespace-nowrap transition">
+        Retour
+      </button>
+      <button onclick="setStatusFilter('annulee')" id="status-filter-annulee" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-500 border border-neutral-300 whitespace-nowrap transition">
+        Annul&eacute;e
+      </button>
+    </div>
+
+    <!-- Vue 1 : Liste des colis NOEST -->
+    <div id="orders-list" class="space-y-3 pt-1">
+      <div class="text-center py-12 text-neutral-500 text-sm">Synchronisation avec NOEST Express...</div>
+    </div>
+
+    <!-- Vue 2 : Statistiques Noir & Blanc Editorial -->
+    <div id="stats-page" class="hidden space-y-3.5 pt-1"></div>
+  </main>
+
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
+  <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-neutral-200 px-6 py-2.5 z-30 transition-colors">
+    <div class="max-w-xl mx-auto flex items-center justify-around text-xs">
+      <button id="nav-orders-btn" onclick="switchMainView('orders')" class="flex flex-col items-center gap-1 text-obsidian font-extrabold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+        <span>Colis NOEST</span>
+      </button>
+      <button id="nav-stats-btn" onclick="switchMainView('stats')" class="flex flex-col items-center gap-1 text-neutral-400 hover:text-obsidian font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span>Statistiques</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // COLLER ICI L'URL DE VOTRE GOOGLE APPS SCRIPT DEPLOYÉ
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxB7yxbHlWmzuvnh_fk2RQDW-2bnei_Zhvcz1BfPNvqWZK3JCiqwI6uG5vtC97VPQP2/exec';
+
+    const RATE_STORAGE_KEY = 'fc_ads_rate_da_v1';
+    const MANUAL_SPEND_KEY = 'fc_manual_ads_spend_v1';
+    const UNIT_COST_KEY = 'fc_unit_cost_da_v1';
+
+    const LEADS_AGENTS = ['Manel', 'Khouloud', 'Ahlem'];
+    const MSGS_AGENTS = ['Mouna', 'Mimi'];
+    const ALL_AGENTS = [...LEADS_AGENTS, ...MSGS_AGENTS];
+
+    let allOrders = [];
+    let currentView = 'orders';
+    let currentDateFilter = 'today';
+    let currentAgentFilter = 'all';
+    let currentStatusFilter = 'all';
+    let customStartStr = '';
+    let customEndStr = '';
+
+    const PERIOD_LABELS = {
+      today: "Aujourd'hui",
+      yesterday: 'Hier',
+      week: 'Cette semaine',
+      month: 'Ce mois',
+      all: 'Tout'
+    };
+
+    function formatDA(num) {
+      const n = Math.round(Number(String(num).replace(/[^\d.-]/g, '')) || 0);
+      return n.toLocaleString('fr-DZ') + ' DA';
+    }
+
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    function detectAgentInfo(order) {
+      const blob = normalizeText(`${order.confirmatrice || ''} ${order.reference || ''} ${order.product || ''}`);
+      for (const name of LEADS_AGENTS) {
+        if (blob.includes(name.toLowerCase())) {
+          return { name, team: 'Leads FB' };
+        }
+      }
+      for (const name of MSGS_AGENTS) {
+        if (blob.includes(name.toLowerCase())) {
+          return { name, team: 'Messages' };
+        }
+      }
+      return { name: 'Non assignée', team: 'Autre' };
+    }
+
+    function getStatusCategory(statusRaw) {
+      const s = normalizeText(statusRaw);
+      if (s.includes('annul') || s.includes('refus') || s.includes('supprim')) return 'annulee';
+      if (s.includes('retour')) return 'retour';
+      if (/\blivre(e|s)?\b/.test(s) || s.includes('encaiss')) return 'livree';
+      if (s.includes('livraison') || s.includes('route') || s.includes('bureau') || s.includes('expedi') || s.includes('ramass') || s.includes('transit')) return 'livraison';
+      return 'preparation';
+    }
+
+    function parseOrderDate(dateStr) {
+      if (!dateStr) return null;
+      const str = String(dateStr).trim();
+      const isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+      const frMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (frMatch) return new Date(Number(frMatch[3]), Number(frMatch[2]) - 1, Number(frMatch[1]));
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      return null;
+    }
+
+    function matchesDateFilter(dateObj, filter) {
+      if (filter === 'all') return true;
+      if (!dateObj) return false;
+
+      if (filter === 'custom') {
+        if (!customStartStr || !customEndStr) return true;
+        const s = parseOrderDate(customStartStr);
+        const e = parseOrderDate(customEndStr);
+        if (!s || !e) return true;
+        return dateObj.getTime() >= s.getTime() && dateObj.getTime() <= e.getTime();
+      }
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((today - dateObj) / (1000 * 60 * 60 * 24));
+
+      if (filter === 'today') return diffDays === 0;
+      if (filter === 'yesterday') return diffDays === 1;
+      if (filter === 'week') return diffDays >= 0 && diffDays <= 7;
+      if (filter === 'month') return dateObj.getMonth() === today.getMonth() && dateObj.getFullYear() === today.getFullYear();
+      return true;
+    }
+
+    function loadSavedInputs() {
+      try {
+        const savedRate = localStorage.getItem(RATE_STORAGE_KEY);
+        if (savedRate) document.getElementById('ads-rate-input').value = savedRate;
+
+        const savedSpend = localStorage.getItem(MANUAL_SPEND_KEY);
+        if (savedSpend) document.getElementById('ads-spend-input').value = savedSpend;
+
+        const savedCost = localStorage.getItem(UNIT_COST_KEY);
+        if (savedCost) document.getElementById('unit-cost-input').value = savedCost;
+      } catch (e) {}
+    }
+
+    function onManualAdsChange() {
+      const spend = document.getElementById('ads-spend-input').value;
+      const rate = document.getElementById('ads-rate-input').value;
+      try {
+        localStorage.setItem(MANUAL_SPEND_KEY, spend);
+        localStorage.setItem(RATE_STORAGE_KEY, rate);
+      } catch (e) {}
+      renderOrders();
+    }
+
+    function onUnitCostChange() {
+      const cost = document.getElementById('unit-cost-input').value;
+      try {
+        localStorage.setItem(UNIT_COST_KEY, cost);
+      } catch (e) {}
+      renderOrders();
+    }
+
+    async function loadAllOrders() {
+      const icon = document.getElementById('refresh-icon');
+      icon.classList.add('animate-spin');
+
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL.startsWith('http')) {
+        try {
+          const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=sync`);
+          const data = await res.json();
+          if (Array.isArray(data.orders)) {
+            allOrders = data.orders;
+          }
+        } catch (err) {
+          console.warn('Erreur sync NOEST:', err);
+        }
+      }
+
+      renderOrders();
+      icon.classList.remove('animate-spin');
+    }
+
+    function setDateFilter(filter) {
+      currentDateFilter = filter;
+      document.getElementById('custom-calendar-panel').classList.add('hidden');
+      document.getElementById('ads-period-label').textContent = PERIOD_LABELS[filter] || "Aujourd'hui";
+      updateDateButtonsUI();
+      renderOrders();
+    }
+
+    function toggleCustomCalendar() {
+      const panel = document.getElementById('custom-calendar-panel');
+      panel.classList.toggle('hidden');
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (!document.getElementById('date-from').value) document.getElementById('date-from').value = todayIso;
+      if (!document.getElementById('date-to').value) document.getElementById('date-to').value = todayIso;
+    }
+
+    function applyCustomDateRange() {
+      const f = document.getElementById('date-from').value;
+      const t = document.getElementById('date-to').value;
+      if (!f || !t || f > t) {
+        alert('Dates invalides.');
+        return;
+      }
+      customStartStr = f;
+      customEndStr = t;
+      currentDateFilter = 'custom';
+      document.getElementById('ads-period-label').textContent = `${f} → ${t}`;
+      updateDateButtonsUI();
+      renderOrders();
+    }
+
+    function updateDateButtonsUI() {
+      const isStats = currentView === 'stats';
+      ['today', 'yesterday', 'week', 'month', 'all', 'custom'].forEach(key => {
+        const btn = document.getElementById('filter-' + key);
+        if (!btn) return;
+        const active = currentDateFilter === key;
+        if (active) {
+          btn.className = isStats
+            ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-white text-obsidian whitespace-nowrap transition flex items-center gap-1.5'
+            : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-obsidian text-white whitespace-nowrap transition flex items-center gap-1.5';
+        } else {
+          btn.className = isStats
+            ? 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-charcoal text-neutral-300 border border-white/15 whitespace-nowrap transition flex items-center gap-1.5'
+            : 'px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-neutral-700 border border-neutral-300 whitespace-nowrap transition flex items-center gap-1.5';
+        }
+      });
+    }
+
+    function setAgentFilter(agentKey) {
+      currentAgentFilter = agentKey;
+      renderOrders();
+    }
+
+    function setStatusFilter(statusKey) {
+      currentStatusFilter = statusKey;
+      renderOrders();
+    }
+
+    function switchMainView(view) {
+      currentView = view;
+      const isStats = view === 'stats';
+      document.getElementById('app-body').classList.toggle('stats-theme', isStats);
+      document.getElementById('header-kpi-wrapper').classList.toggle('hidden', isStats);
+      document.getElementById('search-delivered-bar').classList.toggle('hidden', isStats);
+      document.getElementById('orders-list').classList.toggle('hidden', isStats);
+      document.getElementById('status-filters-bar').classList.toggle('hidden', isStats);
+      document.getElementById('stats-page').classList.toggle('hidden', !isStats);
+
+      document.getElementById('header-page-title').textContent = isStats ? 'Analytics & Équipe' : 'Suivi NOEST';
+      document.getElementById('toggle-stats-btn').innerHTML = isStats
+        ? `<span>&larr; Colis NOEST</span>`
+        : `<span>Statistiques</span>`;
+
+      document.getElementById('bottom-nav').className = isStats
+        ? 'fixed bottom-0 inset-x-0 bg-obsidian/95 backdrop-blur-md border-t border-white/15 px-6 py-2.5 z-30'
+        : 'fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-neutral-200 px-6 py-2.5 z-30';
+
+      document.getElementById('nav-orders-btn').className = !isStats
+        ? 'flex flex-col items-center gap-1 text-obsidian font-extrabold'
+        : 'flex flex-col items-center gap-1 text-neutral-500 font-medium';
+      document.getElementById('nav-stats-btn').className = isStats
+        ? 'flex flex-col items-center gap-1 text-white font-extrabold'
+        : 'flex flex-col items-center gap-1 text-neutral-400 font-medium';
+
+      updateDateButtonsUI();
+      renderOrders();
+    }
+
+    function toggleStatsPage() {
+      switchMainView(currentView === 'orders' ? 'stats' : 'orders');
+    }
+
+    function getStatusBadgeHTML(statusRaw) {
+      const cat = getStatusCategory(statusRaw);
+      const label = statusRaw || 'En cours';
+      if (cat === 'livree') {
+        return `<span class="px-2.5 py-0.5 rounded-full bg-obsidian text-white text-[11px] font-extrabold">${label}</span>`;
+      }
+      if (cat === 'livraison') {
+        return `<span class="px-2.5 py-0.5 rounded-full bg-neutral-200 text-obsidian border border-neutral-400 text-[11px] font-bold">${label}</span>`;
+      }
+      if (cat === 'retour' || cat === 'annulee') {
+        return `<span class="px-2.5 py-0.5 rounded-full bg-white text-neutral-500 border border-neutral-300 line-through text-[11px] font-semibold">${label}</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full bg-alabaster text-neutral-700 border border-neutral-300 text-[11px] font-semibold">${label}</span>`;
+    }
+
+    function renderOrders() {
+      const q = normalizeText(document.getElementById('search-input').value);
+      const isStats = currentView === 'stats';
+
+      // 1. Filtrer par date + recherche
+      const periodOrders = allOrders.filter(o => {
+        if (!matchesDateFilter(parseOrderDate(o.date), currentDateFilter)) return false;
+        if (!q) return true;
+        const blob = normalizeText(`${o.tracking} ${o.reference} ${o.confirmatrice} ${o.customerName} ${o.phone} ${o.wilaya} ${o.product} ${o.status}`);
+        return blob.includes(q);
+      });
+
+      // 2. Compteurs par confirmatrice
+      const agentCounts = { all: periodOrders.length, leads_team: 0, msgs_team: 0, Manel: 0, Khouloud: 0, Ahlem: 0, Mouna: 0, Mimi: 0 };
+      periodOrders.forEach(o => {
+        const info = detectAgentInfo(o);
+        if (info.team === 'Leads FB') agentCounts.leads_team++;
+        if (info.team === 'Messages') agentCounts.msgs_team++;
+        if (agentCounts[info.name] !== undefined) agentCounts[info.name]++;
+      });
+
+      const agentKeys = [
+        { key: 'all', label: `Toutes (${agentCounts.all})` },
+        { key: 'leads_team', label: `Leads FB (${agentCounts.leads_team})` },
+        { key: 'msgs_team', label: `Messages (${agentCounts.msgs_team})` },
+        ...ALL_AGENTS.map(a => ({ key: a, label: `${a} (${agentCounts[a]})` }))
+      ];
+
+      agentKeys.forEach(item => {
+        const btn = document.getElementById('agent-filter-' + item.key);
+        if (!btn) return;
+        btn.textContent = item.label;
+        const active = currentAgentFilter === item.key;
+        if (active) {
+          btn.className = isStats
+            ? 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-white text-obsidian whitespace-nowrap transition'
+            : 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-obsidian text-white whitespace-nowrap transition';
+        } else {
+          btn.className = isStats
+            ? 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-charcoal text-neutral-300 border border-white/15 whitespace-nowrap transition'
+            : 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-800 border border-neutral-300 whitespace-nowrap transition';
+        }
+      });
+
+      // 3. Filtrer par confirmatrice sélectionnée
+      const agentFiltered = periodOrders.filter(o => {
+        if (currentAgentFilter === 'all') return true;
+        const info = detectAgentInfo(o);
+        if (currentAgentFilter === 'leads_team') return info.team === 'Leads FB';
+        if (currentAgentFilter === 'msgs_team') return info.team === 'Messages';
+        return info.name === currentAgentFilter;
+      });
+
+      // 4. Calcul des KPIs
+      const spendUsd = Number(document.getElementById('ads-spend-input').value) || 0;
+      const rateDa = Number(document.getElementById('ads-rate-input').value) || 245;
+      const unitCost = Number(document.getElementById('unit-cost-input').value) || 0;
+      const spendDa = Math.round(spendUsd * rateDa);
+
+      document.getElementById('ads-total-da').textContent = formatDA(spendDa);
+
+      const leadsOrders = agentFiltered.filter(o => detectAgentInfo(o).team === 'Leads FB');
+      const msgsOrders = agentFiltered.filter(o => detectAgentInfo(o).team === 'Messages');
+      const deliveredOrders = agentFiltered.filter(o => getStatusCategory(o.status) === 'livree');
+
+      const cpaLeads = leadsOrders.length > 0 ? Math.round(spendDa / leadsOrders.length) : 0;
+
+      let grossCA = 0;
+      let netProfit = 0;
+      deliveredOrders.forEach(o => {
+        const sale = Math.max(0, (Number(o.totalPrice) || 0) - (o.freeShipping ? (Number(o.shippingFee) || 0) : 0));
+        const isLead = detectAgentInfo(o).team === 'Leads FB';
+        grossCA += sale;
+        netProfit += (sale - unitCost - (isLead ? cpaLeads : 0));
+      });
+      if (deliveredOrders.filter(o => detectAgentInfo(o).team === 'Leads FB').length === 0 && spendDa > 0) {
+        netProfit -= spendDa;
+      }
+
+      document.getElementById('stat-count').textContent = agentFiltered.length;
+      document.getElementById('stat-sub-teams').textContent = `${leadsOrders.length} Leads • ${msgsOrders.length} Msg`;
+      document.getElementById('stat-delivered').textContent = deliveredOrders.length;
+      document.getElementById('stat-delivered-rate').textContent = `${agentFiltered.length > 0 ? Math.round((deliveredOrders.length / agentFiltered.length) * 100) : 0}% taux`;
+      document.getElementById('stat-net-profit').textContent = formatDA(netProfit);
+      document.getElementById('stat-gross-sub').textContent = `CA: ${formatDA(grossCA)}`;
+      document.getElementById('stat-cpa').textContent = formatDA(cpaLeads);
+
+      if (isStats) {
+        renderStatsView(agentFiltered, spendDa, cpaLeads, unitCost, grossCA, netProfit);
+        return;
+      }
+
+      // 5. Filtrer par statut et afficher les cartes
+      const statusCounts = { all: agentFiltered.length, preparation: 0, livraison: 0, livree: 0, retour: 0, annulee: 0 };
+      agentFiltered.forEach(o => {
+        const c = getStatusCategory(o.status);
+        if (statusCounts[c] !== undefined) statusCounts[c]++;
+      });
+
+      [
+        { key: 'all', label: 'Tous' },
+        { key: 'preparation', label: 'Préparation' },
+        { key: 'livraison', label: 'En livraison' },
+        { key: 'livree', label: 'Livrée' },
+        { key: 'retour', label: 'Retour' },
+        { key: 'annulee', label: 'Annulée' }
+      ].forEach(s => {
+        const b = document.getElementById('status-filter-' + s.key);
+        if (!b) return;
+        b.textContent = `${s.label} (${statusCounts[s.key]})`;
+        b.className = currentStatusFilter === s.key
+          ? 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-obsidian text-white whitespace-nowrap transition'
+          : 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-neutral-700 border border-neutral-300 whitespace-nowrap transition';
+      });
+
+      const finalOrders = agentFiltered.filter(o => currentStatusFilter === 'all' || getStatusCategory(o.status) === currentStatusFilter);
+      const container = document.getElementById('orders-list');
+
+      if (finalOrders.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-3xl p-8 text-center border border-neutral-300 text-neutral-500 text-sm">Aucun colis NOEST pour ce filtre.</div>`;
+        return;
+      }
+
+      container.innerHTML = finalOrders.map(o => {
+        const agent = detectAgentInfo(o);
+        const phoneClean = String(o.phone || '').split(',')[0].replace(/\D/g, '');
+        const agentBadge = agent.team === 'Leads FB'
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-obsidian text-white text-[10px] font-extrabold tracking-wide">${agent.name} • Lead FB</span>`
+          : (agent.team === 'Messages'
+              ? `<span class="px-2.5 py-0.5 rounded-full bg-white text-obsidian border border-obsidian text-[10px] font-extrabold tracking-wide">${agent.name} • Msg</span>`
+              : `<span class="px-2.5 py-0.5 rounded-full bg-neutral-200 text-neutral-600 text-[10px] font-bold">Non assignée</span>`);
+
+        return `
+          <div class="bg-white rounded-3xl p-4 border border-neutral-300 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-neutral-900 text-white font-mono text-[11px] font-bold">${o.tracking}</span>
+                ${agentBadge}
+                ${getStatusBadgeHTML(o.status)}
+              </div>
+              <span class="text-base font-extrabold text-obsidian tabular-nums">${formatDA(o.totalPrice)}</span>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-neutral-500">
+              <span>${o.date || ''}</span>
+              ${o.reference ? `<span class="font-mono text-neutral-700">Ref: ${o.reference}</span>` : ''}
+            </div>
+
+            <div>
+              <h3 class="font-bold text-base text-obsidian">${o.customerName}</h3>
+              <p class="text-xs text-neutral-600">${o.wilaya} ${o.commune ? '— ' + o.commune : ''}</p>
+              <p class="text-xs font-mono font-semibold text-neutral-800 mt-0.5">${o.phone}</p>
+            </div>
+
+            <div class="bg-alabaster rounded-2xl p-3 text-xs border border-neutral-200">
+              <p class="font-bold text-obsidian">${o.product || 'Article Fashion Cloud'}</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <a href="tel:${phoneClean}" class="py-2 rounded-xl bg-obsidian text-white text-xs font-bold text-center active:scale-95 transition">Appeler</a>
+              <a href="https://wa.me/213${phoneClean.replace(/^0/, '')}" target="_blank" class="py-2 rounded-xl bg-white text-obsidian border border-obsidian text-xs font-bold text-center active:scale-95 transition">WhatsApp</a>
+              <a href="https://app.noest-dz.com" target="_blank" class="py-2 rounded-xl bg-neutral-200 text-obsidian text-xs font-bold text-center active:scale-95 transition">NOEST</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderStatsView(ordersList, spendDa, cpaLeads, unitCost, grossCA, netProfit) {
+      const container = document.getElementById('stats-page');
+      const deliveredCount = ordersList.filter(o => getStatusCategory(o.status) === 'livree').length;
+      const retourCount = ordersList.filter(o => getStatusCategory(o.status) === 'retour').length;
+
+      const agentCardsHTML = ALL_AGENTS.map(name => {
+        const sub = ordersList.filter(o => detectAgentInfo(o).name === name);
+        const deliv = sub.filter(o => getStatusCategory(o.status) === 'livree');
+        const ret = sub.filter(o => getStatusCategory(o.status) === 'retour');
+        const rate = sub.length > 0 ? Math.round((deliv.length / sub.length) * 100) : 0;
+        const isLead = LEADS_AGENTS.includes(name);
+
+        return `
+          <div class="rounded-2xl bg-obsidian border ${isLead ? 'border-white/30' : 'border-white/15'} p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-sm text-white">${name}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${isLead ? 'bg-white text-obsidian font-extrabold' : 'bg-white/10 text-neutral-300 font-semibold'}">
+                  ${isLead ? 'Lead FB' : 'Messages'}
+                </span>
+              </div>
+              <p class="text-[11px] text-neutral-400 mt-1">${sub.length} colis • ${deliv.length} livr&eacute;s • ${ret.length} retours</p>
+            </div>
+            <div class="text-right">
+              <span class="text-lg font-extrabold text-white tabular-nums">${rate}%</span>
+              <span class="block text-[10px] text-neutral-400">Livraison</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="rounded-3xl bg-charcoal border border-white/25 p-5 shadow-2xl space-y-4">
+          <div>
+            <span class="text-[10px] uppercase tracking-[0.25em] text-neutral-400 font-bold block">B&eacute;n&eacute;fice Net (Colis Livr&eacute;s)</span>
+            <span class="text-3xl font-extrabold text-white tabular-nums mt-1 block">${formatDA(netProfit)}</span>
+            <span class="text-xs text-neutral-400 mt-0.5 block">${deliveredCount} livr&eacute;s • ${retourCount} retours</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+            <div>
+              <span class="text-[10px] text-neutral-400 uppercase block">CA Livr&eacute;s</span>
+              <span class="text-xs font-extrabold text-white tabular-nums">${formatDA(grossCA)}</span>
+            </div>
+            <div class="border-x border-white/10">
+              <span class="text-[10px] text-neutral-400 uppercase block">Ads (DA)</span>
+              <span class="text-xs font-extrabold text-white tabular-nums">${formatDA(spendDa)}</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-neutral-400 uppercase block">CPA Leads</span>
+              <span class="text-xs font-extrabold text-white tabular-nums">${formatDA(cpaLeads)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-3xl bg-charcoal border border-white/20 p-4 space-y-2.5">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2">
+            <h3 class="font-serif text-lg font-bold text-white">Performance Confirmatrices</h3>
+            <span class="text-[10px] text-neutral-400 uppercase font-bold">Par Reference NOEST</span>
+          </div>
+          <div class="space-y-2">${agentCardsHTML}</div>
+        </div>
+      `;
+    }
+
+    window.onload = function () {
+      loadSavedInputs();
+      loadAllOrders();
+    };
+  </script>
+</body>
+</html>
