@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FASHION CLOUD • Admin NOEST (Excel)</title>
+  <title>FASHION CLOUD • Admin NOEST &amp; Meta Ads</title>
 
   <link rel="apple-touch-icon" href="images/logo.png" />
   <link rel="icon" type="image/png" href="images/logo.png" />
@@ -13,11 +13,16 @@
   <meta name="theme-color" content="#0B1628" />
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Librairie SheetJS pour lire directement les fichiers Excel (.xlsx, .xls, .csv) de NOEST -->
+  <!-- SheetJS pour Excel (.xlsx, .xls, .csv) NOEST & Ads -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- PDF.js pour lire les rapports PDF de Meta Ads Manager -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
     tailwind.config = {
       theme: {
         extend: {
@@ -72,28 +77,44 @@
           <span class="hidden w-full h-full items-center justify-center font-serif text-orangeLight text-xl font-bold">FC</span>
         </div>
         <div class="min-w-0">
-          <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.16em] text-orangeLight font-bold truncate">
-            FASHION CLOUD • IMPORTEZ UN FICHIER EXCEL
+          <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.14em] text-orangeLight font-bold truncate">
+            FASHION CLOUD • EXCEL NOEST &amp; PDF ADS
           </p>
           <h1 id="header-page-title" class="font-serif text-2xl font-bold leading-none tracking-tight">Suivi NOEST</h1>
         </div>
       </div>
 
-      <!-- Boutons Importer Excel + Statistiques -->
+      <!-- Boutons Importer Excel NOEST + PDF/Excel Ads + Statistiques -->
       <div class="flex flex-col gap-1.5 shrink-0">
-        <input
-          id="excel-file-input"
-          type="file"
-          accept=".xlsx,.xls,.csv"
-          onchange="handleExcelUpload(event)"
-          class="hidden"
-        />
-        <button id="upload-btn" onclick="triggerExcelUpload()" class="px-3.5 py-2 rounded-2xl bg-orangeGlow hover:bg-orangeLight text-navyDeep font-extrabold text-xs shadow active:scale-95 transition flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-          </svg>
-          <span>Excel NOEST</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <input
+            id="excel-file-input"
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            onchange="handleExcelUpload(event)"
+            class="hidden"
+          />
+          <button id="upload-btn" onclick="triggerExcelUpload()" class="px-3 py-2 rounded-2xl bg-orangeGlow hover:bg-orangeLight text-navyDeep font-extrabold text-[11px] shadow active:scale-95 transition flex items-center justify-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>NOEST</span>
+          </button>
+
+          <input
+            id="ads-file-input"
+            type="file"
+            accept=".pdf,.xlsx,.xls,.csv"
+            onchange="handleAdsFileUpload(event)"
+            class="hidden"
+          />
+          <button id="upload-ads-btn" onclick="triggerAdsUpload()" class="px-3 py-2 rounded-2xl bg-sky-400 hover:bg-sky-300 text-navyDeep font-extrabold text-[11px] shadow active:scale-95 transition flex items-center justify-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span>PDF Ads</span>
+          </button>
+        </div>
 
         <button id="toggle-stats-btn" onclick="toggleStatsPage()" class="px-3.5 py-1.5 rounded-2xl bg-navyCard border border-orangeGlow/40 text-orangeLight hover:text-white font-bold text-xs shadow active:scale-95 transition flex items-center justify-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-orangeGlow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -104,17 +125,32 @@
       </div>
     </div>
 
-    <!-- Bandeau Période détectée dans le fichier Excel -->
-    <div id="file-period-banner" class="hidden max-w-xl mx-auto mt-3 bg-navyCard/90 border border-orangeGlow/40 rounded-2xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+    <!-- Bandeau Période fichier NOEST -->
+    <div id="file-period-banner" class="hidden max-w-xl mx-auto mt-2.5 bg-navyCard/90 border border-orangeGlow/40 rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
         <div class="truncate">
-          <span class="text-slate-300 text-[11px]">P&eacute;riode fichier : </span>
-          <strong id="detected-period-text" class="text-orangeLight font-extrabold">--</strong>
-          <span id="detected-file-name" class="block text-[10px] text-slate-400 truncate"></span>
+          <span class="text-slate-300 text-[10px]">NOEST : </span>
+          <strong id="detected-period-text" class="text-orangeLight font-extrabold text-[11px]">--</strong>
+          <span id="detected-file-name" class="text-[10px] text-slate-400 ml-1"></span>
         </div>
       </div>
-      <button onclick="clearSavedExcelData()" class="px-2.5 py-1 rounded-xl bg-rose-500/20 text-rose-200 border border-rose-400/30 text-[10px] font-bold shrink-0 hover:bg-rose-500/30">
+      <button onclick="clearSavedExcelData()" class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/30 text-[10px] font-bold shrink-0">
+        Vider
+      </button>
+    </div>
+
+    <!-- Bandeau Fichier Meta Ads chargé -->
+    <div id="ads-file-banner" class="hidden max-w-xl mx-auto mt-1.5 bg-navyCard/90 border border-sky-400/40 rounded-2xl px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+        <div class="truncate">
+          <span class="text-slate-300 text-[10px]">Meta Ads : </span>
+          <strong id="detected-ads-period" class="text-sky-300 font-extrabold text-[11px]">--</strong>
+          <span id="detected-ads-summary" class="text-[10px] text-slate-300 ml-1"></span>
+        </div>
+      </div>
+      <button onclick="clearSavedAdsData()" class="px-2 py-0.5 rounded-lg bg-rose-500/20 text-rose-200 border border-rose-400/30 text-[10px] font-bold shrink-0">
         Vider
       </button>
     </div>
@@ -150,11 +186,11 @@
         </div>
       </div>
 
-      <!-- Saisie Budget Total + Optionnel Lead & Msg -->
+      <!-- Budget Ads (Auto depuis PDF Ads par produit OU Manuel) -->
       <div class="max-w-xl mx-auto mt-2.5 bg-navyCard border border-white/15 rounded-2xl px-3 py-2 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[11px] text-slate-200 font-semibold">Budget Ads (<span id="ads-period-label" class="text-orangeLight">Fichier</span>) :</span>
+            <span class="text-[11px] text-slate-200 font-semibold">Ads (<span id="ads-period-label" class="text-orangeLight">Tout</span>) :</span>
             <span id="ads-split-mode-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-orangeGlow text-navyDeep font-extrabold">50/50 Auto</span>
           </div>
           <span id="ads-total-da" class="font-sans font-extrabold text-orangeLight text-xs tabular-nums">0 DA</span>
@@ -166,7 +202,7 @@
             <input
               id="ads-total-input"
               type="number"
-              step="0.5"
+              step="0.01"
               min="0"
               placeholder="0.00"
               oninput="onAdsBudgetChange()"
@@ -188,31 +224,31 @@
           </div>
         </div>
 
-        <!-- Optionnel : Lead ($) et Msg ($) séparés (si vide => partagé 50/50) -->
+        <!-- Lead ($) et Msg ($) séparés (remplis auto par PDF Ads selon le produit sélectionné ou manuels) -->
         <div class="grid grid-cols-2 gap-2">
           <div class="flex items-center justify-between gap-1 bg-navyDeep/60 px-2 py-1 rounded-lg border border-dashed border-orangeGlow/35">
-            <label for="ads-lead-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Lead $ (opt):</label>
+            <label for="ads-lead-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Lead $:</label>
             <input
               id="ads-lead-input"
               type="number"
-              step="0.5"
+              step="0.01"
               min="0"
               placeholder="Auto"
               oninput="onAdsBudgetChange()"
-              class="w-14 bg-transparent text-white placeholder-white/35 text-right font-sans font-bold text-xs tabular-nums focus:outline-none"
+              class="w-16 bg-transparent text-white placeholder-white/35 text-right font-sans font-bold text-xs tabular-nums focus:outline-none"
             />
           </div>
 
           <div class="flex items-center justify-between gap-1 bg-navyDeep/60 px-2 py-1 rounded-lg border border-dashed border-orangeGlow/35">
-            <label for="ads-msg-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Msg $ (opt):</label>
+            <label for="ads-msg-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Msg $:</label>
             <input
               id="ads-msg-input"
               type="number"
-              step="0.5"
+              step="0.01"
               min="0"
               placeholder="Auto"
               oninput="onAdsBudgetChange()"
-              class="w-14 bg-transparent text-white placeholder-white/35 text-right font-sans font-bold text-xs tabular-nums focus:outline-none"
+              class="w-16 bg-transparent text-white placeholder-white/35 text-right font-sans font-bold text-xs tabular-nums focus:outline-none"
             />
           </div>
         </div>
@@ -252,7 +288,7 @@
       </div>
     </div>
 
-    <!-- Filtres par Date (Par défaut "Tout" = toute la période du fichier Excel) -->
+    <!-- Filtres par Date -->
     <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
       <button onclick="setDateFilter('all')" id="filter-all" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-navyDeep text-white whitespace-nowrap transition">
         Tout le fichier
@@ -294,7 +330,7 @@
       </button>
     </div>
 
-    <!-- Filtres par Confirmatrice (Manel, Khouloud, Ahlem | Mouna, Mimi) -->
+    <!-- Filtres par Confirmatrice -->
     <div id="agent-filters-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
       <button onclick="setAgentFilter('all')" id="agent-filter-all" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-navyDeep text-white whitespace-nowrap transition">
         Toutes (0)
@@ -322,7 +358,7 @@
       </button>
     </div>
 
-    <!-- Filtres par Produit Fashion Cloud -->
+    <!-- Filtres par Produit Fashion Cloud (Met à jour automatiquement le budget Ads par produit !) -->
     <div id="product-filters-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 pt-0.5 border-t border-navyDeep/10"></div>
 
     <!-- Filtres par État NOEST -->
@@ -375,6 +411,7 @@
   <script>
     const ORDERS_STORAGE_KEY = 'fc_noest_excel_orders_v1';
     const META_STORAGE_KEY = 'fc_noest_excel_meta_v1';
+    const ADS_REPORT_STORAGE_KEY = 'fc_meta_ads_report_v1';
 
     const RATE_STORAGE_KEY = 'fc_ads_rate_da_v1';
     const ADS_TOTAL_KEY = 'fc_ads_total_usd_v1';
@@ -386,7 +423,7 @@
     const MSGS_AGENTS = ['Mouna', 'Mimi'];
     const ALL_AGENTS = [...LEADS_AGENTS, ...MSGS_AGENTS];
 
-    // Catalogue Produits Fashion Cloud (adapté aux libellés exacts de l'export NOEST)
+    // Catalogue Produits Fashion Cloud
     const PRODUCT_CATALOG = [
       { key: 'all', label: 'Tous les produits', keywords: [] },
       { key: 'hijab_arqa', label: 'Hijab arqa', keywords: ['arqa'] },
@@ -404,6 +441,9 @@
 
     let allOrders = [];
     let fileMeta = { fileName: '', periodLabel: '', minDateStr: '', maxDateStr: '' };
+    // Données extraites du PDF / Excel Meta Ads : { fileName, periodLabel, totalUsd, items: [{ name, campaignName, spendUsd, channel, productKey }] }
+    let adsReportData = null;
+
     let currentView = 'orders';
     let currentDateFilter = 'all';
     let currentAgentFilter = 'all';
@@ -414,6 +454,12 @@
 
     function triggerExcelUpload() {
       const inp = document.getElementById('excel-file-input');
+      inp.value = '';
+      inp.click();
+    }
+
+    function triggerAdsUpload() {
+      const inp = document.getElementById('ads-file-input');
       inp.value = '';
       inp.click();
     }
@@ -432,37 +478,23 @@
         .trim();
     }
 
-    // Détection précise des confirmatrices depuis Référence (Mimii, Mimiii, Mouna, Manel, Khouloud, Ahlem) et Remarque (Mi, Mon, M, K, A)
-    function detectAgentInfo(order) {
-      const refClean = normalizeText(order.reference || '');
-      const remClean = normalizeText(order.remarque || '');
-      const prodClean = normalizeText(order.product || '');
+    // Détection produit pour une commande OU pour une campagne / ensemble de publicités Meta Ads
+    function detectProductKeyFromText(text) {
+      const blob = normalizeText(text);
+      if (!blob) return 'other';
 
-      // 1. Vérifier d'abord la Référence (ex: Mimii, Mimiii, Mouna, Manel, Khouloud, Ahlem)
-      if (refClean.includes('mimi')) return { name: 'Mimi', team: 'Messages' };
-      if (refClean.includes('mouna')) return { name: 'Mouna', team: 'Messages' };
-      if (refClean.includes('manel')) return { name: 'Manel', team: 'Leads FB' };
-      if (refClean.includes('khouloud')) return { name: 'Khouloud', team: 'Leads FB' };
-      if (refClean.includes('ahlem')) return { name: 'Ahlem', team: 'Leads FB' };
+      // Vérifier P pantalon avant Pantalon
+      if (/\bp\s*pantalon\b/.test(blob) || blob.includes('ppantalon')) return 'p_pantalon';
 
-      // 2. Sinon vérifier les abréviations en début de Remarque (ex: "Mi", "Mon", "M", "K", "A")
-      const firstToken = remClean.split(/[\s.,;:!?-]+/)[0] || '';
-      if (firstToken === 'mi' || firstToken.startsWith('mimi')) return { name: 'Mimi', team: 'Messages' };
-      if (firstToken === 'mon' || firstToken.startsWith('mouna')) return { name: 'Mouna', team: 'Messages' };
-      if (firstToken === 'm' || firstToken.startsWith('manel')) return { name: 'Manel', team: 'Leads FB' };
-      if (firstToken === 'k' || firstToken.startsWith('khouloud')) return { name: 'Khouloud', team: 'Leads FB' };
-      if (firstToken === 'a' || firstToken.startsWith('ahlem')) return { name: 'Ahlem', team: 'Leads FB' };
-
-      // 3. Fallback global
-      const blob = `${refClean} ${remClean} ${prodClean}`;
-      for (const name of LEADS_AGENTS) {
-        if (blob.includes(name.toLowerCase())) return { name, team: 'Leads FB' };
+      // Cas spécial dans tes campagnes Meta : "CBO - Vêtements (Ensemble+Jupe)" au niveau campagne contient les deux,
+      // mais au niveau Ensemble de publicités on a "Ensemble - Ensemble Afaf" et "Ensemble - Jupe Li"
+      for (const spec of PRODUCT_CATALOG) {
+        if (spec.key === 'all' || spec.key === 'p_pantalon') continue;
+        if (spec.keywords.some(kw => blob.includes(normalizeText(kw)))) {
+          return spec.key;
+        }
       }
-      for (const name of MSGS_AGENTS) {
-        if (blob.includes(name.toLowerCase())) return { name, team: 'Messages' };
-      }
-
-      return { name: 'Non assignée', team: 'Autre' };
+      return 'other';
     }
 
     function orderMatchesProduct(order, prodKey) {
@@ -480,65 +512,69 @@
       return spec.keywords.some(kw => blob.includes(normalizeText(kw)));
     }
 
-    // Catégorisation adaptée aux états exacts de l'export NOEST
+    function detectAgentInfo(order) {
+      const refClean = normalizeText(order.reference || '');
+      const remClean = normalizeText(order.remarque || '');
+      const prodClean = normalizeText(order.product || '');
+
+      if (refClean.includes('mimi')) return { name: 'Mimi', team: 'Messages' };
+      if (refClean.includes('mouna')) return { name: 'Mouna', team: 'Messages' };
+      if (refClean.includes('manel')) return { name: 'Manel', team: 'Leads FB' };
+      if (refClean.includes('khouloud')) return { name: 'Khouloud', team: 'Leads FB' };
+      if (refClean.includes('ahlem')) return { name: 'Ahlem', team: 'Leads FB' };
+
+      const firstToken = remClean.split(/[\s.,;:!?-]+/)[0] || '';
+      if (firstToken === 'mi' || firstToken.startsWith('mimi')) return { name: 'Mimi', team: 'Messages' };
+      if (firstToken === 'mon' || firstToken.startsWith('mouna')) return { name: 'Mouna', team: 'Messages' };
+      if (firstToken === 'm' || firstToken.startsWith('manel')) return { name: 'Manel', team: 'Leads FB' };
+      if (firstToken === 'k' || firstToken.startsWith('khouloud')) return { name: 'Khouloud', team: 'Leads FB' };
+      if (firstToken === 'a' || firstToken.startsWith('ahlem')) return { name: 'Ahlem', team: 'Leads FB' };
+
+      const blob = `${refClean} ${remClean} ${prodClean}`;
+      for (const name of LEADS_AGENTS) {
+        if (blob.includes(name.toLowerCase())) return { name, team: 'Leads FB' };
+      }
+      for (const name of MSGS_AGENTS) {
+        if (blob.includes(name.toLowerCase())) return { name, team: 'Messages' };
+      }
+
+      return { name: 'Non assignée', team: 'Autre' };
+    }
+
     function getStatusCategory(statusRaw) {
       const s = normalizeText(statusRaw);
       if (s.includes('annul') || s.includes('refus') || s.includes('supprim')) return 'annulee';
-      // "Retour non reçu", "Retour prêt", "Retourné"
       if (s.includes('retour')) return 'retour';
-      // "Livré non payé", "Livré payé", "Livré"
       if (/\blivre(e|s)?\b/.test(s) || s.includes('encaiss')) return 'livree';
-      // "En livraison", "En route", "Au bureau", "Expédié", "En transit"
       if (s.includes('livraison') || s.includes('route') || s.includes('bureau') || s.includes('expedi') || s.includes('transit')) return 'livraison';
-      // "En traitement", "Ramassé", "En préparation"
       return 'preparation';
     }
 
-    // Parse les dates au format NOEST (ex: "08-12-2026 16:51" ou "2026-12-08") ou numéro série Excel
     function parseOrderDate(rawVal) {
       if (!rawVal && rawVal !== 0) return null;
-
-      // Si Excel renvoie un nombre série (ex: 46364)
       if (typeof rawVal === 'number' && rawVal > 20000) {
         const utcDays = Math.floor(rawVal - 25569);
-        const utcVal = utcDays * 86400 * 1000;
-        const d = new Date(utcVal);
+        const d = new Date(utcDays * 86400 * 1000);
         return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
       }
-
       const str = String(rawVal).trim();
-      // Format JJ-MM-AAAA ou JJ/MM/AAAA (ex: 08-12-2026 16:51)
       const frMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-      if (frMatch) {
-        return new Date(Number(frMatch[3]), Number(frMatch[2]) - 1, Number(frMatch[1]));
-      }
-      // Format AAAA-MM-JJ
+      if (frMatch) return new Date(Number(frMatch[3]), Number(frMatch[2]) - 1, Number(frMatch[1]));
       const isoMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-      if (isoMatch) {
-        return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
-      }
-
+      if (isoMatch) return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
       const d = new Date(str);
-      if (!isNaN(d.getTime())) {
-        return new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      }
+      if (!isNaN(d.getTime())) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
       return null;
     }
 
     function formatDateFr(dateObj) {
       if (!dateObj) return '';
-      const dd = String(dateObj.getDate()).padStart(2, '0');
-      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const yyyy = dateObj.getFullYear();
-      return `${dd}/${mm}/${yyyy}`;
+      return `${String(dateObj.getDate()).padStart(2, '0')}/${String(dateObj.getMonth() + 1).padStart(2, '0')}/${dateObj.getFullYear()}`;
     }
 
     function formatDateIso(dateObj) {
       if (!dateObj) return '';
-      const dd = String(dateObj.getDate()).padStart(2, '0');
-      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
-      const yyyy = dateObj.getFullYear();
-      return `${yyyy}-${mm}-${dd}`;
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
     }
 
     function computeFilePeriodMeta(orders, fileName) {
@@ -548,29 +584,21 @@
         .sort((a, b) => a.getTime() - b.getTime());
 
       if (validDates.length === 0) {
-        return {
-          fileName: fileName || 'Export NOEST',
-          periodLabel: 'Dates non détectées',
-          minDateStr: '',
-          maxDateStr: ''
-        };
+        return { fileName: fileName || 'Export NOEST', periodLabel: 'Dates non détectées', minDateStr: '', maxDateStr: '' };
       }
-
       const minD = validDates[0];
       const maxD = validDates[validDates.length - 1];
       const minFr = formatDateFr(minD);
       const maxFr = formatDateFr(maxD);
-      const periodLabel = minFr === maxFr ? `Le ${minFr}` : `Du ${minFr} au ${maxFr}`;
-
       return {
         fileName: fileName || 'Export NOEST',
-        periodLabel,
+        periodLabel: minFr === maxFr ? `Le ${minFr}` : `Du ${minFr} au ${maxFr}`,
         minDateStr: formatDateIso(minD),
         maxDateStr: formatDateIso(maxD)
       };
     }
 
-    // Lecture et parsing du fichier Excel téléchargé depuis NOEST
+    // ==================== 1. PARSING EXCEL NOEST ====================
     function handleExcelUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
@@ -580,22 +608,18 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
+          const worksheet = workbook.Sheets[workbook.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
 
           if (!rows || rows.length === 0) {
-            alert('Le fichier Excel est vide.');
+            alert('Le fichier Excel NOEST est vide.');
             return;
           }
 
           const parsedOrders = [];
           rows.forEach(row => {
-            // Normaliser les clés de colonnes pour tolérer les accents/espaces
             const normRow = {};
-            Object.keys(row).forEach(k => {
-              normRow[normalizeText(k)] = row[k];
-            });
+            Object.keys(row).forEach(k => { normRow[normalizeText(k)] = row[k]; });
 
             const tracking = String(normRow['tracking'] || normRow['code barre'] || '').trim();
             const client = String(normRow['client'] || normRow['nom'] || '').trim();
@@ -604,9 +628,7 @@
             const reference = String(normRow['reference'] || '').trim();
             const remarque = String(normRow['remarque'] || normRow['note'] || '').trim();
             let phone = String(normRow['telephone'] || normRow['tel'] || '').trim();
-            if (phone && /^\d{9}$/.test(phone) && !phone.startsWith('0')) {
-              phone = '0' + phone;
-            }
+            if (phone && /^\d{9}$/.test(phone) && !phone.startsWith('0')) phone = '0' + phone;
             const phone2 = String(normRow['telephone 2'] || '').trim();
             if (phone2) phone = phone ? `${phone}, ${phone2}` : phone2;
 
@@ -618,7 +640,6 @@
             const montantRetenu = Number(String(normRow['montant retenu'] || 0).replace(/[^\d.-]/g, '')) || 0;
             const status = String(normRow['status finale'] || normRow['statut'] || normRow['status'] || 'En traitement').trim();
 
-            // Priorité de date : Reçu par station de départ le -> Livré le -> Date création
             const rawDate =
               normRow['recu par station de depart le'] ||
               normRow['date creation'] ||
@@ -627,12 +648,8 @@
               normRow['date'] ||
               '';
 
-            const livreLe = String(normRow['livre le'] || '').trim();
-            const typePrestation = String(normRow['type de prestation'] || '').trim();
-
             const tempOrder = {
               date: String(rawDate).trim(),
-              livreLe,
               tracking,
               reference,
               remarque,
@@ -645,14 +662,13 @@
               totalPrice: montant,
               shippingFee: montantRetenu,
               freeShipping: false,
-              typePrestation,
+              typePrestation: String(normRow['type de prestation'] || '').trim(),
               status
             };
 
             const agent = detectAgentInfo(tempOrder);
             tempOrder.confirmatrice = agent.name;
             tempOrder.equipe = agent.team;
-
             parsedOrders.push(tempOrder);
           });
 
@@ -670,20 +686,284 @@
           updateDateButtonsUI();
           renderOrders();
         } catch (err) {
-          console.error(err);
-          alert('Erreur lors de la lecture du fichier Excel : ' + err.message);
+          alert('Erreur lecture Excel NOEST : ' + err.message);
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    // ==================== 2. PARSING PDF / EXCEL META ADS MANAGER ====================
+    async function handleAdsFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const nameLower = file.name.toLowerCase();
+      try {
+        if (nameLower.endsWith('.pdf')) {
+          const arrayBuffer = await file.arrayBuffer();
+          const parsed = await parseMetaAdsPdf(arrayBuffer, file.name);
+          if (!parsed || parsed.items.length === 0) {
+            alert('Impossible de détecter les campagnes dans ce PDF Meta Ads.');
+            return;
+          }
+          adsReportData = parsed;
+        } else {
+          // Support aussi Excel/CSV Meta Ads si jamais exporté en tableur
+          const arrayBuffer = await file.arrayBuffer();
+          const parsed = parseMetaAdsSpreadsheet(arrayBuffer, file.name);
+          if (!parsed || parsed.items.length === 0) {
+            alert('Impossible de détecter les dépenses dans ce fichier Ads.');
+            return;
+          }
+          adsReportData = parsed;
+        }
+
+        saveAdsReportToStorage();
+        applyAdsReportForCurrentProduct();
+        updateAdsBannerUI();
+        renderOrders();
+      } catch (err) {
+        console.error(err);
+        alert('Erreur lecture fichier Meta Ads : ' + err.message);
+      }
+    }
+
+    // Parseur dédié aux rapports PDF de Meta Ads Manager (Page 1 résumé + Pages 2..N détail par campagne et ensemble de publicités)
+    async function parseMetaAdsPdf(arrayBuffer, fileName) {
+      if (!window.pdfjsLib) {
+        throw new Error('Bibliothèque PDF.js non chargée. Vérifiez la connexion internet.');
+      }
+
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const pagesLines = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        // Reconstituer les lignes par coordonnée Y
+        const rowsMap = {};
+        content.items.forEach(item => {
+          const str = (item.str || '').trim();
+          if (!str) return;
+          const y = Math.round(item.transform[5] / 4) * 4;
+          if (!rowsMap[y]) rowsMap[y] = [];
+          rowsMap[y].push({ x: item.transform[4], str });
+        });
+
+        const sortedYs = Object.keys(rowsMap).map(Number).sort((a, b) => b - a);
+        const lines = sortedYs.map(y =>
+          rowsMap[y].sort((a, b) => a.x - b.x).map(it => it.str).join(' ')
+        );
+        pagesLines.push(lines);
+      }
+
+      // Extraire la période depuis la page 1 (ex: "Dec 9, 2026 - Dec 11, 2026")
+      const p1Text = (pagesLines[0] || []).join('\n');
+      let periodLabel = fileName;
+      const periodMatch = p1Text.match(/([A-Za-z]+\s+\d{1,2},\s*\d{4}\s*[-–]\s*[A-Za-z]+\s+\d{1,2},\s*\d{4})/);
+      if (periodMatch) periodLabel = periodMatch[1];
+
+      // Total compte page 1 (ex: "221,78 $US Montant dépensé")
+      let accountTotalUsd = 0;
+      const accMatch = p1Text.match(/(\d[\d\s]*[.,]\d{2})\s*\$US\s*Montant d[ée]pens[ée]/i);
+      if (accMatch) {
+        accountTotalUsd = parseFloat(accMatch[1].replace(/\s+/g, '').replace(',', '.')) || 0;
+      }
+
+      const items = [];
+
+      // Parcourir les pages de détail (Pages 2..numPages) qui contiennent chacune UNE campagne et ses "Ensembles de publicités"
+      for (let p = 1; p < pagesLines.length; p++) {
+        const lines = pagesLines[p];
+        const fullPageStr = lines.join('\n');
+        const fullPageNorm = normalizeText(fullPageStr);
+
+        // Titre de la campagne (1ère ligne de la page de détail)
+        const campaignName = (lines[0] || '').trim();
+        if (!campaignName || fullPageNorm.startsWith('vue d\'ensemble')) continue;
+
+        // Déterminer le canal (Messages vs Leads)
+        const isMsgCampaign = fullPageNorm.includes('conversations par messages') || fullPageNorm.includes('conversation par messages');
+        const channel = isMsgCampaign ? 'Messages' : 'Leads FB';
+
+        // Isoler la section "Ensembles de publicités" jusqu'à "Publicités"
+        const idxAdSets = lines.findIndex(l => normalizeText(l).startsWith('ensembles de publicites'));
+        const idxAds = lines.findIndex((l, idx) => idx > idxAdSets && normalizeText(l).startsWith('publicites'));
+
+        let parsedAdSetsForThisCampaign = [];
+
+        if (idxAdSets !== -1) {
+          const endIdx = idxAds !== -1 ? idxAds : lines.length;
+          const adSetSection = lines.slice(idxAdSets + 1, endIdx);
+
+          // Dans cette section, chaque ligne finissant par "XX,XX $US" correspond à un Ensemble de publicités
+          let bufferName = [];
+          adSetSection.forEach(line => {
+            const normL = normalizeText(line);
+            if (normL.startsWith('nom ') || normL === 'nom' || normL.includes('cout par resultat')) return;
+
+            const spendMatch = line.match(/(\d[\d\s]*[.,]\d{2})\s*\$US\s*$/);
+            if (spendMatch) {
+              const spendVal = parseFloat(spendMatch[1].replace(/\s+/g, '').replace(',', '.')) || 0;
+              // Nettoyer le nom de l'ensemble avant les chiffres de résultats/couverture
+              const beforeSpend = line.slice(0, spendMatch.index).trim();
+              const namePart = beforeSpend.replace(/\s+\d[\d\s.,]*(\$US)?(\s+\d[\d\s.,]*)*\s*$/, '').trim();
+              const fullAdSetName = [...bufferName, namePart].filter(Boolean).join(' ').replace(/^:\s*/, '').trim();
+              bufferName = [];
+
+              if (spendVal > 0) {
+                // On détecte le produit sur l'ensemble de publicités EN PRIORITÉ, sinon sur le nom de la campagne
+                let prodKey = detectProductKeyFromText(fullAdSetName);
+                if (prodKey === 'other') {
+                  prodKey = detectProductKeyFromText(campaignName);
+                }
+                parsedAdSetsForThisCampaign.push({
+                  name: fullAdSetName || campaignName,
+                  campaignName,
+                  spendUsd: spendVal,
+                  channel,
+                  productKey: prodKey
+                });
+              }
+            } else {
+              // Ligne de texte appartenant au nom de l'ensemble de publicités
+              if (!/^\d[\d\s.,]*$/.test(line.trim())) {
+                bufferName.push(line.trim());
+              }
+            }
+          });
+        }
+
+        if (parsedAdSetsForThisCampaign.length > 0) {
+          items.push(...parsedAdSetsForThisCampaign);
+        } else {
+          // Fallback : lire la section "Campagne" de cette page
+          const idxCamp = lines.findIndex(l => normalizeText(l) === 'campagne');
+          const endCamp = idxAdSets !== -1 ? idxAdSets : lines.length;
+          if (idxCamp !== -1) {
+            const campSection = lines.slice(idxCamp + 1, endCamp).join(' ');
+            const spendMatch = campSection.match(/(\d[\d\s]*[.,]\d{2})\s*\$US/);
+            const spendVal = spendMatch ? (parseFloat(spendMatch[1].replace(/\s+/g, '').replace(',', '.')) || 0) : 0;
+            if (spendVal > 0) {
+              items.push({
+                name: campaignName,
+                campaignName,
+                spendUsd: spendVal,
+                channel,
+                productKey: detectProductKeyFromText(campaignName)
+              });
+            }
+          }
+        }
+      }
+
+      const sumParsed = items.reduce((acc, it) => acc + it.spendUsd, 0);
+      return {
+        fileName,
+        periodLabel,
+        totalUsd: Number((sumParsed > 0 ? sumParsed : accountTotalUsd).toFixed(2)),
+        items
+      };
+    }
+
+    function parseMetaAdsSpreadsheet(arrayBuffer, fileName) {
+      const workbook = XLSX.read(new Uint8Array(arrayBuffer), { type: 'array' });
+      const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+      const items = [];
+
+      rows.forEach(r => {
+        const norm = {};
+        Object.keys(r).forEach(k => { norm[normalizeText(k)] = r[k]; });
+        const campName = String(norm['campaign name'] || norm['nom de la campagne'] || '').trim();
+        const adSetName = String(norm['ad set name'] || norm['nom de l ensemble de publicites'] || '').trim();
+        const resultType = normalizeText(norm['result type'] || norm['indicateur de resultat'] || '');
+        const spendRaw = norm['amount spent'] || norm['amount spent (usd)'] || norm['montant depense'] || norm['montant depense (usd)'] || 0;
+        const spendUsd = parseFloat(String(spendRaw).replace(/[^\d.,-]/g, '').replace(',', '.')) || 0;
+        if (!campName && !adSetName) return;
+        if (spendUsd <= 0) return;
+
+        const isMsg = resultType.includes('message') || resultType.includes('conversation') || normalizeText(`${campName} ${adSetName}`).includes('msg');
+        let prodKey = detectProductKeyFromText(adSetName);
+        if (prodKey === 'other') prodKey = detectProductKeyFromText(campName);
+
+        items.push({
+          name: adSetName || campName,
+          campaignName: campName,
+          spendUsd,
+          channel: isMsg ? 'Messages' : 'Leads FB',
+          productKey: prodKey
+        });
+      });
+
+      const totalUsd = Number(items.reduce((s, it) => s + it.spendUsd, 0).toFixed(2));
+      return { fileName, periodLabel: fileName, totalUsd, items };
+    }
+
+    // Calcule et injecte automatiquement Total ($), Lead ($), et Msg ($) selon le produit sélectionné !
+    function applyAdsReportForCurrentProduct() {
+      if (!adsReportData || !Array.isArray(adsReportData.items)) return;
+
+      const matchingItems = currentProductFilter === 'all'
+        ? adsReportData.items
+        : adsReportData.items.filter(it => it.productKey === currentProductFilter);
+
+      let leadSum = 0;
+      let msgSum = 0;
+      matchingItems.forEach(it => {
+        if (it.channel === 'Messages') msgSum += it.spendUsd;
+        else leadSum += it.spendUsd;
+      });
+
+      const totSum = leadSum + msgSum;
+      document.getElementById('ads-total-input').value = totSum.toFixed(2);
+      document.getElementById('ads-lead-input').value = leadSum.toFixed(2);
+      document.getElementById('ads-msg-input').value = msgSum.toFixed(2);
+
+      const prodSpec = PRODUCT_CATALOG.find(p => p.key === currentProductFilter);
+      const prodLabel = (prodSpec && prodSpec.key !== 'all') ? prodSpec.label : (adsReportData.periodLabel || 'PDF Ads');
+      document.getElementById('ads-period-label').textContent = prodLabel;
+    }
+
+    function updateAdsBannerUI() {
+      const banner = document.getElementById('ads-file-banner');
+      if (!adsReportData) {
+        banner.classList.add('hidden');
+        return;
+      }
+      banner.classList.remove('hidden');
+      document.getElementById('detected-ads-period').textContent = `${adsReportData.periodLabel} (${adsReportData.totalUsd.toFixed(2)} $US)`;
+      document.getElementById('detected-ads-summary').textContent = `• ${adsReportData.items.length} ensembles`;
+    }
+
+    function saveAdsReportToStorage() {
+      try {
+        localStorage.setItem(ADS_REPORT_STORAGE_KEY, JSON.stringify(adsReportData));
+      } catch (e) {}
+    }
+
+    function loadAdsReportFromStorage() {
+      try {
+        const raw = localStorage.getItem(ADS_REPORT_STORAGE_KEY);
+        if (raw) adsReportData = JSON.parse(raw);
+      } catch (e) {}
+    }
+
+    function clearSavedAdsData() {
+      adsReportData = null;
+      try { localStorage.removeItem(ADS_REPORT_STORAGE_KEY); } catch (e) {}
+      document.getElementById('ads-total-input').value = '';
+      document.getElementById('ads-lead-input').value = '';
+      document.getElementById('ads-msg-input').value = '';
+      updateAdsBannerUI();
+      renderOrders();
     }
 
     function saveExcelStateToStorage() {
       try {
         localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(allOrders));
         localStorage.setItem(META_STORAGE_KEY, JSON.stringify(fileMeta));
-      } catch (e) {
-        console.warn('Stockage local plein:', e);
-      }
+      } catch (e) {}
     }
 
     function loadExcelStateFromStorage() {
@@ -694,9 +974,7 @@
           const parsed = JSON.parse(rawOrders);
           if (Array.isArray(parsed)) allOrders = parsed;
         }
-        if (rawMeta) {
-          fileMeta = JSON.parse(rawMeta) || fileMeta;
-        }
+        if (rawMeta) fileMeta = JSON.parse(rawMeta) || fileMeta;
       } catch (e) {}
     }
 
@@ -716,7 +994,6 @@
       const banner = document.getElementById('file-period-banner');
       const periodText = document.getElementById('detected-period-text');
       const fileText = document.getElementById('detected-file-name');
-      const adsLabel = document.getElementById('ads-period-label');
       const filterAllBtn = document.getElementById('filter-all');
 
       if (allOrders.length > 0 && fileMeta.periodLabel) {
@@ -724,18 +1001,12 @@
         banner.classList.remove('hidden');
         periodText.textContent = `${fileMeta.periodLabel} (${allOrders.length} colis)`;
         fileText.textContent = fileMeta.fileName;
-        if (currentDateFilter === 'all') {
-          adsLabel.textContent = fileMeta.periodLabel;
-        }
-        if (filterAllBtn) {
-          filterAllBtn.textContent = `Tout (${fileMeta.periodLabel})`;
-        }
+        if (filterAllBtn) filterAllBtn.textContent = `Tout (${fileMeta.periodLabel})`;
         if (fileMeta.minDateStr) document.getElementById('date-from').value = fileMeta.minDateStr;
         if (fileMeta.maxDateStr) document.getElementById('date-to').value = fileMeta.maxDateStr;
       } else {
-        sub.textContent = 'FASHION CLOUD • IMPORTEZ UN FICHIER EXCEL';
+        sub.textContent = 'FASHION CLOUD • EXCEL NOEST & PDF ADS';
         banner.classList.add('hidden');
-        adsLabel.textContent = 'Fichier';
         if (filterAllBtn) filterAllBtn.textContent = 'Tout le fichier';
       }
     }
@@ -743,7 +1014,6 @@
     function matchesDateFilter(dateObj, filter) {
       if (filter === 'all') return true;
       if (!dateObj) return false;
-
       if (filter === 'custom') {
         if (!customStartStr || !customEndStr) return true;
         const s = parseOrderDate(customStartStr);
@@ -751,11 +1021,9 @@
         if (!s || !e) return true;
         return dateObj.getTime() >= s.getTime() && dateObj.getTime() <= e.getTime();
       }
-
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const diffDays = Math.round((today - dateObj) / (1000 * 60 * 60 * 24));
-
       if (filter === 'today') return diffDays === 0;
       if (filter === 'yesterday') return diffDays === 1;
       if (filter === 'week') return diffDays >= 0 && diffDays <= 7;
@@ -767,16 +1035,12 @@
       try {
         const r = localStorage.getItem(RATE_STORAGE_KEY);
         if (r) document.getElementById('ads-rate-input').value = r;
-
         const tot = localStorage.getItem(ADS_TOTAL_KEY);
         if (tot !== null) document.getElementById('ads-total-input').value = tot;
-
         const ld = localStorage.getItem(ADS_LEAD_KEY);
         if (ld !== null) document.getElementById('ads-lead-input').value = ld;
-
         const mg = localStorage.getItem(ADS_MSG_KEY);
         if (mg !== null) document.getElementById('ads-msg-input').value = mg;
-
         const uc = localStorage.getItem(UNIT_COST_KEY);
         if (uc) document.getElementById('unit-cost-input').value = uc;
       } catch (e) {}
@@ -810,12 +1074,12 @@
 
       let leadUsd = 0;
       let msgUsd = 0;
-      let modeLabel = '50/50 Auto';
+      let modeLabel = adsReportData ? 'PDF Auto' : '50/50 Auto';
 
       if (hasLeadCustom && hasMsgCustom) {
         leadUsd = Math.max(0, Number(leadUsdRaw));
         msgUsd = Math.max(0, Number(msgUsdRaw));
-        modeLabel = 'Séparé';
+        modeLabel = adsReportData ? 'PDF Auto' : 'Séparé';
       } else if (hasLeadCustom && !hasMsgCustom) {
         leadUsd = Math.max(0, Number(leadUsdRaw));
         msgUsd = Math.max(0, (Number(totalUsdRaw) || 0) - leadUsd);
@@ -841,14 +1105,6 @@
     function setDateFilter(filter) {
       currentDateFilter = filter;
       document.getElementById('custom-calendar-panel').classList.add('hidden');
-      const labels = {
-        all: fileMeta.periodLabel || 'Fichier',
-        today: "Aujourd'hui",
-        yesterday: 'Hier',
-        week: 'Cette semaine',
-        month: 'Ce mois'
-      };
-      document.getElementById('ads-period-label').textContent = labels[filter] || 'Fichier';
       updateDateButtonsUI();
       renderOrders();
     }
@@ -857,12 +1113,8 @@
       const panel = document.getElementById('custom-calendar-panel');
       panel.classList.toggle('hidden');
       const todayIso = new Date().toISOString().slice(0, 10);
-      if (!document.getElementById('date-from').value) {
-        document.getElementById('date-from').value = fileMeta.minDateStr || todayIso;
-      }
-      if (!document.getElementById('date-to').value) {
-        document.getElementById('date-to').value = fileMeta.maxDateStr || todayIso;
-      }
+      if (!document.getElementById('date-from').value) document.getElementById('date-from').value = fileMeta.minDateStr || todayIso;
+      if (!document.getElementById('date-to').value) document.getElementById('date-to').value = fileMeta.maxDateStr || todayIso;
     }
 
     function applyCustomDateRange() {
@@ -875,7 +1127,6 @@
       customStartStr = f;
       customEndStr = t;
       currentDateFilter = 'custom';
-      document.getElementById('ads-period-label').textContent = `${f} → ${t}`;
       updateDateButtonsUI();
       renderOrders();
     }
@@ -905,6 +1156,10 @@
 
     function setProductFilter(prodKey) {
       currentProductFilter = prodKey;
+      // Si un rapport PDF Ads est chargé, mettre à jour automatiquement le budget Ads de CE produit !
+      if (adsReportData) {
+        applyAdsReportForCurrentProduct();
+      }
       renderOrders();
     }
 
@@ -973,6 +1228,17 @@
           : baseOrders.filter(o => orderMatchesProduct(o, p.key)).length;
         const active = currentProductFilter === p.key;
 
+        // Afficher aussi le montant Ads ($) détecté pour ce produit si un PDF Ads est chargé
+        let adsBadge = '';
+        if (adsReportData && p.key !== 'all') {
+          const prodSpend = adsReportData.items
+            .filter(it => it.productKey === p.key)
+            .reduce((s, it) => s + it.spendUsd, 0);
+          if (prodSpend > 0) {
+            adsBadge = ` • ${prodSpend.toFixed(1)}$`;
+          }
+        }
+
         let cls = '';
         if (active) {
           cls = isStats
@@ -983,7 +1249,7 @@
             ? 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-navyCard text-slate-300 border border-white/15 whitespace-nowrap transition'
             : 'px-3 py-1.5 rounded-full text-[11px] font-semibold bg-white text-slate-700 border border-navyDeep/15 whitespace-nowrap transition';
         }
-        return `<button onclick="setProductFilter('${p.key}')" class="${cls}">${p.label} (${count})</button>`;
+        return `<button onclick="setProductFilter('${p.key}')" class="${cls}">${p.label} (${count}${adsBadge})</button>`;
       }).join('');
     }
 
@@ -1104,19 +1370,19 @@
 
       if (allOrders.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-3xl p-7 text-center border-2 border-dashed border-orangeGlow/50 space-y-3">
-            <div class="w-12 h-12 rounded-2xl bg-orangeGlow/15 text-orangeGlow flex items-center justify-center mx-auto">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
-              </svg>
-            </div>
+          <div class="bg-white rounded-3xl p-6 text-center border-2 border-dashed border-orangeGlow/50 space-y-3">
             <div>
-              <h3 class="font-serif text-xl font-bold text-navyDeep">Aucun fichier Excel charg&eacute;</h3>
-              <p class="text-xs text-slate-500 mt-1">T&eacute;l&eacute;chargez l'export Excel depuis votre compte NOEST puis importez-le ici.</p>
+              <h3 class="font-serif text-xl font-bold text-navyDeep">Importez vos fichiers NOEST &amp; Meta Ads</h3>
+              <p class="text-xs text-slate-500 mt-1">1. Fichier Excel NOEST (.xlsx) pour les colis.<br/>2. Rapport PDF Meta Ads (.pdf) pour calculer le budget par produit.</p>
             </div>
-            <button onclick="triggerExcelUpload()" class="px-5 py-2.5 rounded-2xl bg-orangeGlow text-navyDeep font-extrabold text-xs shadow active:scale-95 transition">
-              Choisir le fichier Excel (.xlsx)
-            </button>
+            <div class="flex items-center justify-center gap-2">
+              <button onclick="triggerExcelUpload()" class="px-4 py-2.5 rounded-2xl bg-orangeGlow text-navyDeep font-extrabold text-xs shadow active:scale-95 transition">
+                1. Excel NOEST
+              </button>
+              <button onclick="triggerAdsUpload()" class="px-4 py-2.5 rounded-2xl bg-sky-400 text-navyDeep font-extrabold text-xs shadow active:scale-95 transition">
+                2. PDF Meta Ads
+              </button>
+            </div>
           </div>
         `;
         return;
@@ -1207,6 +1473,35 @@
         `;
       }).join('');
 
+      // Détail des dépenses Meta Ads par produit si un PDF Ads est chargé
+      let adsBreakdownHTML = '';
+      if (adsReportData && Array.isArray(adsReportData.items) && adsReportData.items.length > 0) {
+        const rowsHTML = PRODUCT_CATALOG.filter(p => p.key !== 'all').map(p => {
+          const itemsForProd = adsReportData.items.filter(it => it.productKey === p.key);
+          if (itemsForProd.length === 0) return '';
+          const lUsd = itemsForProd.filter(i => i.channel === 'Leads FB').reduce((s, i) => s + i.spendUsd, 0);
+          const mUsd = itemsForProd.filter(i => i.channel === 'Messages').reduce((s, i) => s + i.spendUsd, 0);
+          return `
+            <div class="flex items-center justify-between text-xs py-1.5 border-b border-white/10 last:border-0">
+              <span class="font-bold text-white">${p.label}</span>
+              <span class="font-mono text-orangeLight font-bold">${(lUsd + mUsd).toFixed(2)} $ <span class="text-[10px] text-slate-400">(L:${lUsd.toFixed(1)}$ | M:${mUsd.toFixed(1)}$)</span></span>
+            </div>
+          `;
+        }).filter(Boolean).join('');
+
+        if (rowsHTML) {
+          adsBreakdownHTML = `
+            <div class="rounded-3xl bg-navyCard border border-sky-400/35 p-4 space-y-2">
+              <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                <h3 class="font-serif text-lg font-bold text-white">D&eacute;penses Ads par Produit</h3>
+                <span class="text-[10px] text-sky-300 uppercase font-bold">${adsReportData.periodLabel}</span>
+              </div>
+              <div>${rowsHTML}</div>
+            </div>
+          `;
+        }
+      }
+
       container.innerHTML = `
         <div class="rounded-3xl bg-navyCard border border-orangeGlow/45 p-5 shadow-2xl space-y-4">
           <div>
@@ -1240,6 +1535,8 @@
           </div>
         </div>
 
+        ${adsBreakdownHTML}
+
         <div class="rounded-3xl bg-navyCard border border-white/15 p-4 space-y-2.5">
           <div class="flex items-center justify-between border-b border-white/10 pb-2">
             <h3 class="font-serif text-lg font-bold text-white">Performance Confirmatrices</h3>
@@ -1253,7 +1550,12 @@
     window.onload = function () {
       loadSavedInputs();
       loadExcelStateFromStorage();
+      loadAdsReportFromStorage();
       updateHeaderPeriodUI();
+      updateAdsBannerUI();
+      if (adsReportData) {
+        applyAdsReportForCurrentProduct();
+      }
       renderOrders();
     };
   </script>
