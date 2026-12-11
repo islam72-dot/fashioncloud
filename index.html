@@ -422,6 +422,24 @@
       ensemble_affaf: 1100
     };
 
+    // Liste des couleurs FR / Darija pour détecter automatiquement la quantité (ex: "Jupe noir et beige" => 2)
+    const COLOR_KEYWORDS = [
+      'noir', 'noire', 'noirs', 'noires', 'kahla', 'khal',
+      'beige', 'beiges',
+      'blanc', 'blanche', 'blancs', 'blanches', 'byad', 'bayda',
+      'bleu', 'bleue', 'bleus', 'bleues', 'zra9', 'zar9a',
+      'marine', 'ciel', 'turquoise', 'turquoises', 'petrole', 'canard', 'jean',
+      'vert', 'verte', 'verts', 'vertes', 'khdar', 'khadra', 'olive', 'pistache', 'menthe', 'sauge', 'emeraude',
+      'rouge', 'rouges', 'hmar', 'hamra', 'bordeaux', 'grenat', 'brique', 'terracotta', 'corail',
+      'gris', 'grise', 'grises', 'rmadi', 'souris', 'anthracite', 'argent',
+      'marron', 'marrons', 'chocolat', 'cafe', 'camel', 'caramel', 'taupe', 'tabac', 'noisette', 'bronze', 'cuivre',
+      'rose', 'roses', 'fushia', 'fuchsia', 'saumon', 'vieux rose', 'poudre', 'bonbon',
+      'mauve', 'mauves', 'violet', 'violette', 'lilas', 'prune', 'aubergine', 'lavande',
+      'jaune', 'jaunes', 'sfer', 'safra', 'moutarde', 'ocre', 'dore', 'doree',
+      'orange', 'oranges', 'abricot', 'mandarine', 'peche',
+      'creme', 'ecru', 'ivoire', 'casse', 'nude', 'sable', 'champagne'
+    ];
+
     const LEADS_AGENTS = ['Manel', 'Khouloud', 'Ahlem'];
     const MSGS_AGENTS = ['Mouna', 'Mimi'];
     const ALL_AGENTS = [...LEADS_AGENTS, ...MSGS_AGENTS];
@@ -512,21 +530,76 @@
       return 'other';
     }
 
-    // Extraction de quantité dans un segment texte (ex: "2 hijab arqa", "3x rosa", "jupe (2)")
-    function extractQuantityFromSegment(seg) {
+    // Compte le nombre de couleurs distinctes dans un segment (ex: "Jupe noir et beige taille 1" => 2)
+    function countColorsInSegment(normStr) {
+      // Nettoyer les expressions composées d'une seule couleur ("bleu marine", "vert olive", "blanc casse", "vieux rose", "rose poudre")
+      let cleaned = normStr
+        .replace(/\bbleu\s+marine\b/g, 'bleumarine')
+        .replace(/\bbleu\s+ciel\b/g, 'bleuciel')
+        .replace(/\bbleu\s+petrole\b/g, 'bleupetrole')
+        .replace(/\bbleu\s+canard\b/g, 'bleucanard')
+        .replace(/\bvert\s+olive\b/g, 'vertolive')
+        .replace(/\bvert\s+pistache\b/g, 'vertpistache')
+        .replace(/\bvert\s+menthe\b/g, 'vertmenthe')
+        .replace(/\bvert\s+sauge\b/g, 'vertsauge')
+        .replace(/\bvert\s+emeraude\b/g, 'vertemeraude')
+        .replace(/\bblanc\s+casse\b/g, 'blanccasse')
+        .replace(/\bvieux\s+rose\b/g, 'vieuxrose')
+        .replace(/\brose\s+poudre\b/g, 'rosepoudre')
+        .replace(/\brose\s+bonbon\b/g, 'rosebonbon')
+        .replace(/\bgris\s+souris\b/g, 'grissouris')
+        .replace(/\bgris\s+anthracite\b/g, 'grisanthracite');
+
+      // Retirer les mentions de taille ("taille 1", "t1", "t 2") pour éviter toute confusion
+      cleaned = cleaned.replace(/\btaille\s*\d+\b/g, '').replace(/\bt\s*\d+\b/g, '');
+
+      const extendedColors = [
+        ...COLOR_KEYWORDS,
+        'bleumarine', 'bleuciel', 'bleupetrole', 'bleucanard',
+        'vertolive', 'vertpistache', 'vertmenthe', 'vertsauge', 'vertemeraude',
+        'blanccasse', 'vieuxrose', 'rosepoudre', 'rosebonbon',
+        'grissouris', 'grisanthracite'
+      ];
+
+      let colorCount = 0;
+      const tokens = cleaned.split(/[\s,./;:+&()_-]+/).filter(Boolean);
+      tokens.forEach(tok => {
+        if (extendedColors.includes(tok)) {
+          colorCount++;
+        }
+      });
+      return colorCount;
+    }
+
+    // Extraction de quantité : chiffre explicite OU nombre de couleurs (ex: "Jupe noir et beige taille 1" => 2)
+    function extractQuantityFromSegment(seg, isMaramCombo = false) {
       const s = normalizeText(seg);
-      // 1. Nombre au début ou après séparateur : "2 hijab", "2x hijab", "2 * hijab"
-      const prefixMatch = s.match(/(?:^|[\s,+&/()-])(\d{1,2})\s*(?:x|\*|pcs?|pieces?|unites?)?\s+(?=[a-z])/);
+      // Retirer "taille 1", "taille 2", "t1", "t2" avant de chercher une quantité numérique
+      const withoutSize = s.replace(/\btaille\s*\d+\b/g, '').replace(/\bt\s*\d+\b/g, '');
+
+      // 1. Nombre explicite au début : "2 hijab", "2x jupe", "2 * rosa"
+      const prefixMatch = withoutSize.match(/(?:^|[\s,+&/()-])(\d{1,2})\s*(?:x|\*|pcs?|pieces?|unites?)?\s+(?=[a-z])/);
       if (prefixMatch) {
         const q = parseInt(prefixMatch[1], 10);
         if (q >= 1 && q <= 30) return q;
       }
-      // 2. Nombre après le nom du produit : "hijab x2", "hijab * 2", "hijab (2)"
-      const suffixMatch = s.match(/(?:x|\*|\()\s*(\d{1,2})\s*\)?(?:\s|$)/);
+
+      // 2. Nombre explicite après : "jupe x2", "jupe * 2", "jupe (2)"
+      const suffixMatch = withoutSize.match(/(?:x|\*|\()\s*(\d{1,2})\s*\)?(?:\s|$)/);
       if (suffixMatch) {
         const q = parseInt(suffixMatch[1], 10);
         if (q >= 1 && q <= 30) return q;
       }
+
+      // 3. Si aucun chiffre : compter les couleurs (ex: "Jupe noir et beige taille 1" => 2)
+      // (Sauf pour "jupe noir et pull beige" où chaque couleur va avec jupe et pull de 1 seul ensemble)
+      if (!isMaramCombo) {
+        const colorsDetected = countColorsInSegment(s);
+        if (colorsDetected >= 2) {
+          return colorsDetected;
+        }
+      }
+
       return 1;
     }
 
@@ -535,29 +608,29 @@
       const rawProd = String(order.product || '').trim();
       const fallbackText = `${rawProd} ${order.reference || ''}`;
 
-      // Découper s'il y a plusieurs articles dans le même colis (ex: "2 hijab arqa + 1 jupe")
-      const segments = rawProd ? rawProd.split(/\s*(?:\+|,|&|\bet\b|\bavec\b|\bw\b)\s*/i).filter(Boolean) : [];
+      // Découper s'il y a plusieurs articles distincts séparés par +, /, virgule, ou "avec"
+      // Note : on ne découpe PAS sur "et" / "w" quand c'est "Jupe noir et beige" (même article, 2 couleurs !)
+      const rawParts = rawProd ? rawProd.split(/\s*(?:\+|,|\/|\bavec\b)\s*/i).filter(Boolean) : [];
 
       let itemsCost = 0;
       let detailsParts = [];
 
-      // Cas spécial : "jupe + pull" = 1 Ensemble maram (1080 DA)
       const fullKey = detectProductKeyFromText(fallbackText);
       const isMaramCombo = fullKey === 'ensemble_maram' && !normalizeText(rawProd).includes('maram');
 
-      if (isMaramCombo || segments.length <= 1) {
+      if (isMaramCombo || rawParts.length <= 1) {
         const pKey = fullKey;
         const unitCost = PRODUCT_UNIT_COSTS[pKey] || 0;
-        const qty = extractQuantityFromSegment(rawProd || fallbackText);
+        const qty = extractQuantityFromSegment(rawProd || fallbackText, isMaramCombo);
         itemsCost = unitCost * qty;
         if (unitCost > 0) {
           detailsParts.push(`${qty}×${unitCost}`);
         }
       } else {
-        segments.forEach(seg => {
+        rawParts.forEach(seg => {
           const pKey = detectProductKeyFromText(seg);
           const unitCost = PRODUCT_UNIT_COSTS[pKey] || 0;
-          const qty = extractQuantityFromSegment(seg);
+          const qty = extractQuantityFromSegment(seg, false);
           itemsCost += unitCost * qty;
           if (unitCost > 0) {
             detailsParts.push(`${qty}×${unitCost}`);
