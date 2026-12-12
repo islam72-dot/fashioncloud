@@ -76,7 +76,7 @@
         </div>
         <div class="min-w-0">
           <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.14em] text-orangeLight font-bold truncate">
-            FASHION CLOUD • EXCEL NOEST &amp; PDF ADS
+            FASHION CLOUD • NOEST &amp; META ADS
           </p>
           <h1 id="header-page-title" class="font-serif text-2xl font-bold leading-none tracking-tight">Suivi NOEST</h1>
         </div>
@@ -106,11 +106,11 @@
             onchange="handleAdsFileUpload(event)"
             class="hidden"
           />
-          <button id="upload-ads-btn" onclick="triggerAdsUpload()" class="px-3 py-2 rounded-2xl bg-sky-400 hover:bg-sky-300 text-navyDeep font-extrabold text-[11px] shadow active:scale-95 transition flex items-center justify-center gap-1">
+          <button id="upload-ads-btn" onclick="triggerAdsUpload()" class="px-3 py-2 rounded-2xl bg-sky-400 hover:bg-sky-300 text-navyDeep font-extrabold text-[11px] shadow active:scale-95 transition flex items-center justify-center gap-1" title="Importer rapport PDF ou Excel Meta Ads">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
-            <span>PDF Ads</span>
+            <span>PDF/Excel Ads</span>
           </button>
         </div>
 
@@ -143,7 +143,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
         <div class="truncate">
-          <span class="text-slate-300 text-[10px]">Meta Ads : </span>
+          <span id="detected-ads-source-badge" class="text-[9px] px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300 font-extrabold uppercase mr-1">ADS</span>
           <strong id="detected-ads-period" class="text-sky-300 font-extrabold text-[11px]">--</strong>
           <span id="detected-ads-summary" class="text-[10px] text-slate-300 ml-1"></span>
         </div>
@@ -194,7 +194,7 @@
         </div>
       </div>
 
-      <!-- Budget Ads (Auto depuis PDF Ads par produit OU Manuel) -->
+      <!-- Budget Ads (Auto depuis PDF ou Excel Ads par produit OU Manuel) -->
       <div class="max-w-xl mx-auto mt-2.5 bg-navyCard border border-white/15 rounded-2xl px-3 py-2 space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 flex-wrap">
@@ -206,7 +206,7 @@
 
         <div class="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
           <div class="flex items-center justify-between gap-1 bg-navyDeep/80 px-2 py-1 rounded-lg border border-white/15">
-            <label for="ads-total-input" class="text-[10px] text-slate-300 font-semibold whitespace-nowrap">Total ($):</label>
+            <label id="ads-total-label" for="ads-total-input" class="text-[10px] text-slate-300 font-semibold whitespace-nowrap">Total ($):</label>
             <input
               id="ads-total-input"
               type="number"
@@ -232,10 +232,10 @@
           </div>
         </div>
 
-        <!-- Lead ($) et Msg ($) séparés -->
+        <!-- Lead et Msg séparés -->
         <div class="grid grid-cols-2 gap-2">
           <div class="flex items-center justify-between gap-1 bg-navyDeep/60 px-2 py-1 rounded-lg border border-dashed border-orangeGlow/35">
-            <label for="ads-lead-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Lead $:</label>
+            <label id="ads-lead-label" for="ads-lead-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Lead $:</label>
             <input
               id="ads-lead-input"
               type="number"
@@ -248,7 +248,7 @@
           </div>
 
           <div class="flex items-center justify-between gap-1 bg-navyDeep/60 px-2 py-1 rounded-lg border border-dashed border-orangeGlow/35">
-            <label for="ads-msg-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Msg $:</label>
+            <label id="ads-msg-label" for="ads-msg-input" class="text-[10px] text-orangeLight font-semibold whitespace-nowrap">Msg $:</label>
             <input
               id="ads-msg-input"
               type="number"
@@ -266,7 +266,7 @@
 
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-xl w-full mx-auto px-4 pt-4 pb-24 space-y-2.5">
-    <!-- Barre de recherche pleine largeur (Coût automatique par produit & quantité) -->
+    <!-- Barre de recherche pleine largeur -->
     <div id="search-delivered-bar" class="w-full">
       <div class="relative w-full">
         <input
@@ -405,7 +405,7 @@
   <script>
     const ORDERS_STORAGE_KEY = 'fc_noest_excel_orders_v1';
     const META_STORAGE_KEY = 'fc_noest_excel_meta_v1';
-    const ADS_REPORT_STORAGE_KEY = 'fc_meta_ads_report_v3';
+    const ADS_REPORT_STORAGE_KEY = 'fc_meta_ads_report_v4';
 
     const RATE_STORAGE_KEY = 'fc_ads_rate_da_v1';
     const ADS_TOTAL_KEY = 'fc_ads_total_usd_v1';
@@ -422,7 +422,6 @@
       ensemble_affaf: 1100
     };
 
-    // Liste des couleurs FR / Darija pour détecter automatiquement la quantité (ex: "Jupe noir et beige" => 2)
     const COLOR_KEYWORDS = [
       'noir', 'noire', 'noirs', 'noires', 'kahla', 'khal',
       'beige', 'beiges',
@@ -493,8 +492,19 @@
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
+        .replace(/['’]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+    }
+
+    function getActiveCurrencySymbol() {
+      if (adsReportData && adsReportData.currency === 'EUR') return '€';
+      return '$';
+    }
+
+    function getActiveCurrencyCode() {
+      if (adsReportData && adsReportData.currency === 'EUR') return 'EUR';
+      return 'USD';
     }
 
     // Classification précise selon tes règles Fashion Cloud
@@ -503,7 +513,7 @@
       if (!blob) return 'other';
 
       if (/\bp\s*pantalon\b/.test(blob) || blob.includes('ppantalon')) return 'p_pantalon';
-      if (blob.includes('pantalon')) return 'pantalon';
+      if (blob.includes('pantalon') || /\bpants?\b/.test(blob)) return 'pantalon';
 
       if (/pull\s+sans\s+manche/.test(blob)) return 'pull_sans_manche';
       if (/robe\s+sans\s+manche/.test(blob)) return 'robe_sans_manche';
@@ -530,7 +540,6 @@
       return 'other';
     }
 
-    // Compte le nombre de couleurs distinctes dans un segment (ex: "Jupe noir et beige taille 1" => 2)
     function countColorsInSegment(normStr) {
       let cleaned = normStr
         .replace(/\bbleu\s+marine\b/g, 'bleumarine')
@@ -569,7 +578,6 @@
       return colorCount;
     }
 
-    // Extraction de quantité : chiffre explicite OU nombre de couleurs
     function extractQuantityFromSegment(seg, isMaramCombo = false) {
       const s = normalizeText(seg);
       const withoutSize = s.replace(/\btaille\s*\d+\b/g, '').replace(/\bt\s*\d+\b/g, '');
@@ -596,7 +604,6 @@
       return 1;
     }
 
-    // Calcul automatique du coût d'un colis : (Somme Qty * PrixUnitaire) + 230 DA fixe
     function computeOrderProductionCost(order) {
       const rawProd = String(order.product || '').trim();
       const fallbackText = `${rawProd} ${order.reference || ''}`;
@@ -834,25 +841,35 @@
 
       const nameLower = file.name.toLowerCase();
       try {
+        let parsed = null;
         if (nameLower.endsWith('.pdf')) {
           const arrayBuffer = await file.arrayBuffer();
-          const parsed = await parseMetaAdsPdf(arrayBuffer, file.name);
-          if (!parsed || parsed.items.length === 0) {
-            alert('Impossible de détecter les campagnes dans ce PDF Meta Ads.');
-            return;
-          }
-          adsReportData = parsed;
+          parsed = await parseMetaAdsPdf(arrayBuffer, file.name);
         } else {
           const arrayBuffer = await file.arrayBuffer();
-          const parsed = parseMetaAdsSpreadsheet(arrayBuffer, file.name);
-          if (!parsed || parsed.items.length === 0) {
-            alert('Impossible de détecter les dépenses dans ce fichier Ads.');
-            return;
-          }
-          adsReportData = parsed;
+          parsed = parseMetaAdsSpreadsheet(arrayBuffer, file.name);
+        }
+
+        if (!parsed || parsed.items.length === 0) {
+          alert('Impossible de détecter les campagnes avec dépenses > 0 dans ce fichier Meta Ads.');
+          return;
+        }
+
+        adsReportData = parsed;
+
+        // Adapter automatiquement le taux de change selon la devise du fichier (EUR -> 275, USD -> 245)
+        const rateInput = document.getElementById('ads-rate-input');
+        const currentRate = Number(rateInput.value);
+        if (parsed.currency === 'EUR' && (!currentRate || currentRate === 245)) {
+          rateInput.value = '275';
+          try { localStorage.setItem(RATE_STORAGE_KEY, '275'); } catch (e) {}
+        } else if (parsed.currency === 'USD' && (!currentRate || currentRate === 275)) {
+          rateInput.value = '245';
+          try { localStorage.setItem(RATE_STORAGE_KEY, '245'); } catch (e) {}
         }
 
         saveAdsReportToStorage();
+        updateCurrencyLabelsUI();
         applyAdsReportForCurrentProduct();
         updateAdsBannerUI();
         renderOrders();
@@ -862,9 +879,9 @@
       }
     }
 
-    function extractStrictDollarValue(str) {
+    function extractStrictMoneyValue(str) {
       if (!str) return null;
-      const matches = [...String(str).matchAll(/(?:^|\s)(\d{1,5}[.,]\d{2})\s*\$US/g)];
+      const matches = [...String(str).matchAll(/(?:^|\s)(\d{1,5}[.,]\d{2})\s*(?:\$US|USD|EUR|€)/gi)];
       if (matches.length === 0) return null;
       const last = matches[matches.length - 1];
       const val = parseFloat(last[1].replace(',', '.'));
@@ -899,14 +916,16 @@
       }
 
       const p1Text = (pagesLines[0] || []).join('\n');
+      const detectedCurrency = /\bEUR\b|€/.test(p1Text) ? 'EUR' : 'USD';
+
       let periodLabel = fileName;
       const periodMatch = p1Text.match(/([A-Za-z]+\s+\d{1,2},\s*\d{4}\s*[-–]\s*[A-Za-z]+\s+\d{1,2},\s*\d{4})/);
       if (periodMatch) periodLabel = periodMatch[1];
 
-      let accountTotalUsd = 0;
-      const accMatch = p1Text.match(/(?:^|\s)(\d{1,6}[.,]\d{2})\s*\$US\s*Montant d[ée]pens[ée]/im);
+      let accountTotal = 0;
+      const accMatch = p1Text.match(/(?:^|\s)(\d{1,6}[.,]\d{2})\s*(?:\$US|USD|EUR|€)\s*Montant d[ée]pens[ée]/im);
       if (accMatch) {
-        accountTotalUsd = parseFloat(accMatch[1].replace(',', '.')) || 0;
+        accountTotal = parseFloat(accMatch[1].replace(',', '.')) || 0;
       }
 
       const items = [];
@@ -916,11 +935,12 @@
         const fullPageNorm = normalizeText(lines.join(' '));
 
         const campaignName = (lines[0] || '').trim();
-        if (!campaignName || fullPageNorm.startsWith("vue d'ensemble")) continue;
+        if (!campaignName || fullPageNorm.startsWith("vue d ensemble")) continue;
 
         const isMsgCampaign =
           (fullPageNorm.includes('conversation') && fullPageNorm.includes('message')) ||
-          fullPageNorm.includes('msg');
+          fullPageNorm.includes('messaging') ||
+          /\bmsg\b/.test(fullPageNorm);
         const channel = isMsgCampaign ? 'Messages' : 'Leads FB';
 
         const idxAdSets = lines.findIndex(l => normalizeText(l).startsWith('ensembles de publicites'));
@@ -937,12 +957,12 @@
             const normL = normalizeText(line);
             if (normL.startsWith('nom ') || normL === 'nom' || normL.includes('cout par resultat')) return;
 
-            const endDollarMatch = line.match(/(?:^|\s)(\d{1,5}[.,]\d{2})\s*\$US\s*$/);
+            const endDollarMatch = line.match(/(?:^|\s)(\d{1,5}[.,]\d{2})\s*(?:\$US|USD|EUR|€)\s*$/i);
             if (endDollarMatch) {
               const spendVal = parseFloat(endDollarMatch[1].replace(',', '.')) || 0;
               const beforeSpend = line.slice(0, endDollarMatch.index).trim();
               const namePart = beforeSpend
-                .replace(/\s+\d[\d\s.,]*(\$US)?(\s+\d[\d\s.,]*)*\s*$/, '')
+                .replace(/\s+\d[\d\s.,]*(\$US|USD|EUR|€)?(\s+\d[\d\s.,]*)*\s*$/i, '')
                 .trim();
 
               const fullAdSetName = [...bufferName, namePart]
@@ -966,7 +986,7 @@
                 });
               }
             } else {
-              if (!/^[\d\s.,$US]+$/i.test(line.trim())) {
+              if (!/^[\d\s.,$USDEUR€]+$/i.test(line.trim())) {
                 bufferName.push(line.trim());
               }
             }
@@ -980,7 +1000,7 @@
           const endCamp = idxAdSets !== -1 ? idxAdSets : lines.length;
           if (idxCamp !== -1) {
             const campSection = lines.slice(idxCamp + 1, endCamp).join(' ');
-            const spendVal = extractStrictDollarValue(campSection);
+            const spendVal = extractStrictMoneyValue(campSection);
             if (spendVal && spendVal > 0 && spendVal < 50000) {
               items.push({
                 name: campaignName,
@@ -997,8 +1017,10 @@
       const sumParsed = Number(items.reduce((acc, it) => acc + it.spendUsd, 0).toFixed(2));
       return {
         fileName,
+        sourceType: 'PDF',
+        currency: detectedCurrency,
         periodLabel,
-        totalUsd: sumParsed > 0 ? sumParsed : accountTotalUsd,
+        totalUsd: sumParsed > 0 ? sumParsed : accountTotal,
         items
       };
     }
@@ -1009,36 +1031,99 @@
       const rows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
       const items = [];
 
+      let detectedCurrency = 'USD';
+      let minReportDate = null;
+      let maxReportDate = null;
+
+      if (rows.length > 0) {
+        const headersJoined = Object.keys(rows[0]).join(' ');
+        if (/\(EUR\)|EUR|€/i.test(headersJoined)) {
+          detectedCurrency = 'EUR';
+        }
+      }
+
       rows.forEach(r => {
         const norm = {};
-        Object.keys(r).forEach(k => { norm[normalizeText(k)] = r[k]; });
-        const campName = String(norm['campaign name'] || norm['nom de la campagne'] || '').trim();
-        const adSetName = String(norm['ad set name'] || norm['nom de l ensemble de publicites'] || '').trim();
-        const resultType = normalizeText(norm['result type'] || norm['indicateur de resultat'] || '');
-        const spendRaw = norm['amount spent'] || norm['amount spent (usd)'] || norm['montant depense'] || norm['montant depense (usd)'] || 0;
-        const spendUsd = parseFloat(String(spendRaw).replace(/[^\d.,-]/g, '').replace(',', '.')) || 0;
-        if (!campName && !adSetName) return;
-        if (spendUsd <= 0) return;
+        let rowSpend = 0;
 
-        const isMsg = resultType.includes('message') || resultType.includes('conversation') || normalizeText(`${campName} ${adSetName}`).includes('msg');
+        Object.keys(r).forEach(k => {
+          const nk = normalizeText(k);
+          norm[nk] = r[k];
+          if (nk.startsWith('montant depense') || nk.startsWith('amount spent')) {
+            const val = parseFloat(String(r[k]).replace(/[^\d.,-]/g, '').replace(',', '.')) || 0;
+            if (val > 0) rowSpend = val;
+            if (nk.includes('eur')) detectedCurrency = 'EUR';
+          }
+        });
+
+        const dStart = parseOrderDate(norm['debut des rapports'] || norm['reporting starts']);
+        const dEnd = parseOrderDate(norm['fin des rapports'] || norm['reporting ends']);
+        if (dStart && (!minReportDate || dStart < minReportDate)) minReportDate = dStart;
+        if (dEnd && (!maxReportDate || dEnd > maxReportDate)) maxReportDate = dEnd;
+
+        const campName = String(norm['nom de la campagne'] || norm['campaign name'] || '').trim();
+        const adSetName = String(norm['nom de l ensemble de publicites'] || norm['ad set name'] || '').trim();
+        const resultType = normalizeText(norm['indicateur de resultats'] || norm['indicateur de resultat'] || norm['result type'] || norm['result indicator'] || '');
+
+        if (!campName && !adSetName) return;
+        if (rowSpend <= 0) return;
+
+        // Ignorer une éventuelle ligne "Total" récapitulative de Meta Ads
+        if (normalizeText(campName) === 'total' || normalizeText(adSetName) === 'total') return;
+
+        const combinedText = normalizeText(`${campName} ${adSetName} ${resultType}`);
+        const isMsg =
+          resultType.includes('message') ||
+          resultType.includes('messaging') ||
+          resultType.includes('conversation') ||
+          /\bmsg\b/.test(combinedText) ||
+          combinedText.includes('message');
+
         let prodKey = detectProductKeyFromText(adSetName);
         if (prodKey === 'other') prodKey = detectProductKeyFromText(campName);
 
         items.push({
           name: adSetName || campName,
           campaignName: campName,
-          spendUsd: Number(spendUsd.toFixed(2)),
+          spendUsd: Number(rowSpend.toFixed(2)),
           channel: isMsg ? 'Messages' : 'Leads FB',
           productKey: prodKey
         });
       });
 
+      let periodLabel = fileName;
+      if (minReportDate && maxReportDate) {
+        const minFr = formatDateFr(minReportDate);
+        const maxFr = formatDateFr(maxReportDate);
+        periodLabel = minFr === maxFr ? `Le ${minFr}` : `${minFr} - ${maxFr}`;
+      }
+
       const totalUsd = Number(items.reduce((s, it) => s + it.spendUsd, 0).toFixed(2));
-      return { fileName, periodLabel: fileName, totalUsd, items };
+      return {
+        fileName,
+        sourceType: 'EXCEL',
+        currency: detectedCurrency,
+        periodLabel,
+        totalUsd,
+        items
+      };
+    }
+
+    function updateCurrencyLabelsUI() {
+      const sym = getActiveCurrencySymbol();
+      const code = getActiveCurrencyCode();
+      const totLbl = document.getElementById('ads-total-label');
+      const leadLbl = document.getElementById('ads-lead-label');
+      const msgLbl = document.getElementById('ads-msg-label');
+      if (totLbl) totLbl.textContent = `Total (${code}):`;
+      if (leadLbl) leadLbl.textContent = `Lead ${sym}:`;
+      if (msgLbl) msgLbl.textContent = `Msg ${sym}:`;
     }
 
     function applyAdsReportForCurrentProduct() {
       if (!adsReportData || !Array.isArray(adsReportData.items)) return;
+
+      updateCurrencyLabelsUI();
 
       const matchingItems = currentProductFilter === 'all'
         ? adsReportData.items
@@ -1057,7 +1142,9 @@
       document.getElementById('ads-msg-input').value = msgSum.toFixed(2);
 
       const prodSpec = PRODUCT_CATALOG.find(p => p.key === currentProductFilter);
-      const prodLabel = (prodSpec && prodSpec.key !== 'all') ? prodSpec.label : (adsReportData.periodLabel || 'PDF Ads');
+      const prodLabel = (prodSpec && prodSpec.key !== 'all')
+        ? prodSpec.label
+        : (adsReportData.periodLabel || 'Meta Ads');
       document.getElementById('ads-period-label').textContent = prodLabel;
     }
 
@@ -1065,13 +1152,18 @@
       const banner = document.getElementById('ads-file-banner');
       if (!adsReportData) {
         banner.classList.add('hidden');
+        updateCurrencyLabelsUI();
         return;
       }
       banner.classList.remove('hidden');
+      const sym = getActiveCurrencySymbol();
+      const srcBadge = document.getElementById('detected-ads-source-badge');
+      if (srcBadge) srcBadge.textContent = adsReportData.sourceType || 'ADS';
+
       const lTot = adsReportData.items.filter(i => i.channel === 'Leads FB').reduce((s, i) => s + i.spendUsd, 0);
       const mTot = adsReportData.items.filter(i => i.channel === 'Messages').reduce((s, i) => s + i.spendUsd, 0);
-      document.getElementById('detected-ads-period').textContent = `${adsReportData.periodLabel} (${adsReportData.totalUsd.toFixed(2)} $US)`;
-      document.getElementById('detected-ads-summary').textContent = `• Lead: ${lTot.toFixed(2)}$ | Msg: ${mTot.toFixed(2)}$`;
+      document.getElementById('detected-ads-period').textContent = `${adsReportData.periodLabel} (${adsReportData.totalUsd.toFixed(2)} ${sym})`;
+      document.getElementById('detected-ads-summary').textContent = `• Lead: ${lTot.toFixed(2)}${sym} | Msg: ${mTot.toFixed(2)}${sym}`;
     }
 
     function saveAdsReportToStorage() {
@@ -1082,7 +1174,7 @@
 
     function loadAdsReportFromStorage() {
       try {
-        const raw = localStorage.getItem(ADS_REPORT_STORAGE_KEY);
+        const raw = localStorage.getItem(ADS_REPORT_STORAGE_KEY) || localStorage.getItem('fc_meta_ads_report_v3');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.totalUsd < 50000) {
@@ -1096,12 +1188,14 @@
       adsReportData = null;
       try {
         localStorage.removeItem(ADS_REPORT_STORAGE_KEY);
+        localStorage.removeItem('fc_meta_ads_report_v3');
         localStorage.removeItem('fc_meta_ads_report_v2');
         localStorage.removeItem('fc_meta_ads_report_v1');
       } catch (e) {}
       document.getElementById('ads-total-input').value = '';
       document.getElementById('ads-lead-input').value = '';
       document.getElementById('ads-msg-input').value = '';
+      document.getElementById('ads-period-label').textContent = 'Tout';
       updateAdsBannerUI();
       renderOrders();
     }
@@ -1152,7 +1246,7 @@
         if (fileMeta.minDateStr) document.getElementById('date-from').value = fileMeta.minDateStr;
         if (fileMeta.maxDateStr) document.getElementById('date-to').value = fileMeta.maxDateStr;
       } else {
-        sub.textContent = 'FASHION CLOUD • EXCEL NOEST & PDF ADS';
+        sub.textContent = 'FASHION CLOUD • NOEST & META ADS';
         banner.classList.add('hidden');
         if (filterAllBtn) filterAllBtn.textContent = 'Tout le fichier';
       }
@@ -1210,14 +1304,16 @@
       const hasLeadCustom = leadUsdRaw !== '' && !isNaN(Number(leadUsdRaw));
       const hasMsgCustom = msgUsdRaw !== '' && !isNaN(Number(msgUsdRaw));
 
+      const autoBadgeText = adsReportData ? `${adsReportData.sourceType || 'Ads'} Auto` : '50/50 Auto';
+
       let leadUsd = 0;
       let msgUsd = 0;
-      let modeLabel = adsReportData ? 'PDF Auto' : '50/50 Auto';
+      let modeLabel = autoBadgeText;
 
       if (hasLeadCustom && hasMsgCustom) {
         leadUsd = Math.max(0, Number(leadUsdRaw));
         msgUsd = Math.max(0, Number(msgUsdRaw));
-        modeLabel = adsReportData ? 'PDF Auto' : 'Séparé';
+        modeLabel = adsReportData ? autoBadgeText : 'Séparé';
       } else if (hasLeadCustom && !hasMsgCustom) {
         leadUsd = Math.max(0, Number(leadUsdRaw));
         msgUsd = Math.max(0, (Number(totalUsdRaw) || 0) - leadUsd);
@@ -1358,6 +1454,7 @@
       const bar = document.getElementById('product-filters-bar');
       if (!bar) return;
       const isStats = currentView === 'stats';
+      const sym = getActiveCurrencySymbol();
 
       bar.innerHTML = PRODUCT_CATALOG.map(p => {
         const count = p.key === 'all'
@@ -1371,7 +1468,7 @@
             .filter(it => it.productKey === p.key)
             .reduce((s, it) => s + it.spendUsd, 0);
           if (prodSpend > 0) {
-            adsBadge = ` • ${prodSpend.toFixed(1)}$`;
+            adsBadge = ` • ${prodSpend.toFixed(1)}${sym}`;
           }
         }
 
@@ -1454,11 +1551,11 @@
       const deliveredLeads = deliveredOrders.filter(o => detectAgentInfo(o).team === 'Leads FB');
       const deliveredMsgs = deliveredOrders.filter(o => detectAgentInfo(o).team === 'Messages');
 
-      // CPA Confirmé (tous les colis confirmés)
+      // CPA Confirmé
       const cpaLeadConf = leadsOrders.length > 0 ? Math.round(leadDa / leadsOrders.length) : 0;
       const cpaMsgConf = msgsOrders.length > 0 ? Math.round(msgDa / msgsOrders.length) : 0;
 
-      // CPA Livré (uniquement les colis livrés)
+      // CPA Livré
       const cpaLeadDeliv = deliveredLeads.length > 0 ? Math.round(leadDa / deliveredLeads.length) : 0;
       const cpaMsgDeliv = deliveredMsgs.length > 0 ? Math.round(msgDa / deliveredMsgs.length) : 0;
 
@@ -1540,14 +1637,14 @@
           <div class="bg-white rounded-3xl p-6 text-center border-2 border-dashed border-orangeGlow/50 space-y-3">
             <div>
               <h3 class="font-serif text-xl font-bold text-navyDeep">Importez vos fichiers NOEST &amp; Meta Ads</h3>
-              <p class="text-xs text-slate-500 mt-1">1. Fichier Excel NOEST (.xlsx) pour les colis.<br/>2. Rapport PDF Meta Ads (.pdf) pour calculer le budget par produit.</p>
+              <p class="text-xs text-slate-500 mt-1">1. Fichier Excel NOEST (.xlsx) pour les colis.<br/>2. Rapport PDF ou Excel Meta Ads (.pdf / .xlsx) pour le budget par produit.</p>
             </div>
             <div class="flex items-center justify-center gap-2">
               <button onclick="triggerExcelUpload()" class="px-4 py-2.5 rounded-2xl bg-orangeGlow text-navyDeep font-extrabold text-xs shadow active:scale-95 transition">
                 1. Excel NOEST
               </button>
               <button onclick="triggerAdsUpload()" class="px-4 py-2.5 rounded-2xl bg-sky-400 text-navyDeep font-extrabold text-xs shadow active:scale-95 transition">
-                2. PDF Meta Ads
+                2. PDF / Excel Ads
               </button>
             </div>
           </div>
@@ -1648,8 +1745,9 @@
       const container = document.getElementById('stats-page');
       const deliveredCount = ordersList.filter(o => getStatusCategory(o.status) === 'livree').length;
       const retourCount = ordersList.filter(o => getStatusCategory(o.status) === 'retour').length;
+      const sym = getActiveCurrencySymbol();
 
-      // 1. CLASSEMENT DES CONFIRMATRICES (triées par Taux de livraison décroissant, puis par nombre de livrés)
+      // 1. CLASSEMENT DES CONFIRMATRICES
       const rankedAgents = ALL_AGENTS.map(name => {
         const sub = ordersList.filter(o => detectAgentInfo(o).name === name);
         const deliv = sub.filter(o => getStatusCategory(o.status) === 'livree');
@@ -1696,7 +1794,6 @@
         const pDelivLeads = pDeliv.filter(o => detectAgentInfo(o).team === 'Leads FB');
         const pDelivMsgs = pDeliv.filter(o => detectAgentInfo(o).team === 'Messages');
 
-        // Budget Ads spécifique à ce produit si PDF Ads chargé, sinon CPA global
         let prodCpaLead = cpaLeadDeliv;
         let prodCpaMsg = cpaMsgDeliv;
         let prodAdsUsd = 0;
@@ -1734,7 +1831,6 @@
         };
       }).filter(item => item.totalOrders > 0 || item.prodAdsUsd > 0)
         .sort((a, b) => {
-          // Prioriser ceux qui ont des colis livrés, triés par bénéfice net moyen par colis décroissant
           if ((b.delivCount > 0) !== (a.delivCount > 0)) return (b.delivCount > 0) ? 1 : -1;
           if (b.avgNetPerDelivered !== a.avgNetPerDelivered) return b.avgNetPerDelivered - a.avgNetPerDelivered;
           return b.prodNetTotal - a.prodNetTotal;
@@ -1753,7 +1849,7 @@
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="font-extrabold text-sm text-white truncate">${pr.label}</span>
-                      ${pr.prodAdsUsd > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300 font-mono font-bold">${pr.prodAdsUsd.toFixed(1)}$ Ads</span>` : ''}
+                      ${pr.prodAdsUsd > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-400/20 text-sky-300 font-mono font-bold">${pr.prodAdsUsd.toFixed(1)}${sym} Ads</span>` : ''}
                     </div>
                     <p class="text-[11px] text-slate-400 mt-0.5">
                       ${pr.delivCount}/${pr.totalOrders} livr&eacute;s • Net total: <strong class="${pr.prodNetTotal >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${formatDA(pr.prodNetTotal)}</strong>
@@ -1779,7 +1875,7 @@
           return `
             <div class="flex items-center justify-between text-xs py-1.5 border-b border-white/10 last:border-0">
               <span class="font-bold text-white">${p.label}</span>
-              <span class="font-mono text-orangeLight font-bold">${(lUsd + mUsd).toFixed(2)} $ <span class="text-[10px] text-slate-400">(L:${lUsd.toFixed(1)}$ | M:${mUsd.toFixed(1)}$)</span></span>
+              <span class="font-mono text-orangeLight font-bold">${(lUsd + mUsd).toFixed(2)} ${sym} <span class="text-[10px] text-slate-400">(L:${lUsd.toFixed(1)}${sym} | M:${mUsd.toFixed(1)}${sym})</span></span>
             </div>
           `;
         }).filter(Boolean).join('');
@@ -1859,6 +1955,7 @@
       loadExcelStateFromStorage();
       loadAdsReportFromStorage();
       updateHeaderPeriodUI();
+      updateCurrencyLabelsUI();
       updateAdsBannerUI();
       if (adsReportData) {
         applyAdsReportForCurrentProduct();
