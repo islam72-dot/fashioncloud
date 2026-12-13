@@ -126,13 +126,11 @@
           />
           <span class="hidden w-full h-full items-center justify-center font-serif text-navyDeep text-xl font-bold">FC</span>
         </div>
-        <div class="min-w-0">
-          <h1 id="header-page-title" class="font-serif text-[26px] font-bold leading-none tracking-tight text-white truncate">
-            Fashion Cloud
+        <div>
+          <h1 id="header-page-title" class="font-serif text-[25px] font-bold leading-[0.95] tracking-tight text-white">
+            <span class="block">Fashion</span>
+            <span class="block text-orangeLight">Cloud</span>
           </h1>
-          <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.14em] text-orangeLight font-bold truncate mt-1">
-            NOEST &amp; META ADS
-          </p>
         </div>
       </div>
 
@@ -1282,14 +1280,12 @@
     }
 
     function updateHeaderPeriodUI() {
-      const sub = document.getElementById('header-subtitle');
       const banner = document.getElementById('file-period-banner');
       const periodText = document.getElementById('detected-period-text');
       const fileText = document.getElementById('detected-file-name');
       const filterAllBtn = document.getElementById('filter-all');
 
       if (allOrders.length > 0 && fileMeta.periodLabel) {
-        sub.textContent = fileMeta.periodLabel.toUpperCase();
         banner.classList.remove('hidden');
         periodText.textContent = `${fileMeta.periodLabel} (${allOrders.length} colis)`;
         fileText.textContent = fileMeta.fileName;
@@ -1297,7 +1293,6 @@
         if (fileMeta.minDateStr) document.getElementById('date-from').value = fileMeta.minDateStr;
         if (fileMeta.maxDateStr) document.getElementById('date-to').value = fileMeta.maxDateStr;
       } else {
-        sub.textContent = 'NOEST & META ADS';
         banner.classList.add('hidden');
         if (filterAllBtn) filterAllBtn.textContent = 'Tout le fichier';
       }
@@ -1462,8 +1457,8 @@
       document.getElementById('status-filters-bar').classList.toggle('hidden', isStats);
       document.getElementById('stats-page').classList.toggle('hidden', !isStats);
 
-      // Titre principal reste Fashion Cloud
-      document.getElementById('header-page-title').textContent = 'Fashion Cloud';
+      // Titre principal empilé sur deux lignes : Fashion / Cloud
+      document.getElementById('header-page-title').innerHTML = `<span class="block">Fashion</span><span class="block text-orangeLight">Cloud</span>`;
       document.getElementById('toggle-stats-btn').innerHTML = isStats
         ? `<span>&larr; Colis</span>`
         : `<span>Statistiques</span>`;
@@ -1609,20 +1604,24 @@
       const cpaLeadDeliv = deliveredLeads.length > 0 ? Math.round(leadDa / deliveredLeads.length) : 0;
       const cpaMsgDeliv = deliveredMsgs.length > 0 ? Math.round(msgDa / deliveredMsgs.length) : 0;
 
+      // Calcul exact du bénéfice net : on soustrait TOUT le budget Ads (Lead + Msg) même s'il y a 0 livré sur un canal
       let grossCA = 0;
       let totalProdAndFixedCost = 0;
-      let netProfit = 0;
 
       deliveredOrders.forEach(o => {
         const sale = Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.shippingFee) || 0));
-        const team = detectAgentInfo(o).team;
-        const cpaUnit = team === 'Leads FB' ? cpaLeadDeliv : (team === 'Messages' ? cpaMsgDeliv : 0);
         const { totalOrderCost } = computeOrderProductionCost(o);
-
         grossCA += sale;
         totalProdAndFixedCost += totalOrderCost;
-        netProfit += (sale - totalOrderCost - cpaUnit);
       });
+
+      const relevantAdsDa = currentAgentFilter === 'leads_team' || LEADS_AGENTS.includes(currentAgentFilter)
+        ? leadDa
+        : (currentAgentFilter === 'msgs_team' || MSGS_AGENTS.includes(currentAgentFilter)
+            ? msgDa
+            : totalDa);
+
+      const netProfit = grossCA - totalProdAndFixedCost - relevantAdsDa;
 
       document.getElementById('stat-count').textContent = prodFiltered.length;
       document.getElementById('stat-sub-teams').textContent = `${leadsOrders.length} Leads • ${msgsOrders.length} Msg`;
@@ -1839,11 +1838,8 @@
       const productStatsList = PRODUCT_CATALOG.filter(p => p.key !== 'all').map(p => {
         const pOrders = allProductsOrdersList.filter(o => orderMatchesProduct(o, p.key));
         const pDeliv = pOrders.filter(o => getStatusCategory(o.status) === 'livree');
-        const pDelivLeads = pDeliv.filter(o => detectAgentInfo(o).team === 'Leads FB');
-        const pDelivMsgs = pDeliv.filter(o => detectAgentInfo(o).team === 'Messages');
 
-        let prodCpaLead = cpaLeadDeliv;
-        let prodCpaMsg = cpaMsgDeliv;
+        let prodAdsDa = 0;
         let prodAdsUsd = 0;
 
         if (adsReportData && Array.isArray(adsReportData.items)) {
@@ -1851,21 +1847,20 @@
           const lUsd = itemsForProd.filter(i => i.channel === 'Leads FB').reduce((s, i) => s + i.spendUsd, 0);
           const mUsd = itemsForProd.filter(i => i.channel === 'Messages').reduce((s, i) => s + i.spendUsd, 0);
           prodAdsUsd = lUsd + mUsd;
-          if (itemsForProd.length > 0) {
-            prodCpaLead = pDelivLeads.length > 0 ? Math.round((lUsd * rateDa) / pDelivLeads.length) : 0;
-            prodCpaMsg = pDelivMsgs.length > 0 ? Math.round((mUsd * rateDa) / pDelivMsgs.length) : 0;
-          }
+          prodAdsDa = Math.round(prodAdsUsd * rateDa);
         }
 
-        let prodNetTotal = 0;
+        let prodGrossCA = 0;
+        let prodCostTotal = 0;
         pDeliv.forEach(o => {
           const sale = Math.max(0, (Number(o.totalPrice) || 0) - (Number(o.shippingFee) || 0));
-          const team = detectAgentInfo(o).team;
-          const cpaUnit = team === 'Leads FB' ? prodCpaLead : (team === 'Messages' ? prodCpaMsg : 0);
           const { totalOrderCost } = computeOrderProductionCost(o);
-          prodNetTotal += (sale - totalOrderCost - cpaUnit);
+          prodGrossCA += sale;
+          prodCostTotal += totalOrderCost;
         });
 
+        // Soustrait tout le budget Ads (Lead + Msg) du produit même si un canal a 0 livré
+        const prodNetTotal = prodGrossCA - prodCostTotal - prodAdsDa;
         const avgNetPerDelivered = pDeliv.length > 0 ? Math.round(prodNetTotal / pDeliv.length) : 0;
 
         return {
