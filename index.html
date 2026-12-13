@@ -2,15 +2,22 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>FASHION CLOUD • Admin NOEST &amp; Meta Ads</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Fashion Cloud</title>
 
-  <link rel="apple-touch-icon" href="images/logo.png" />
-  <link rel="icon" type="image/png" href="images/logo.png" />
+  <!-- Configuration Plein Écran Style Application Native (iOS & Android) -->
+  <meta name="application-name" content="Fashion Cloud" />
+  <meta name="apple-mobile-web-app-title" content="Fashion Cloud" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0B1628" />
+
+  <link rel="apple-touch-icon" href="images/logo.png" />
+  <link rel="icon" type="image/png" href="images/logo.png" />
+
+  <!-- Manifest PWA dynamique pour masquer la barre d'adresse navigateur -->
+  <link id="pwa-manifest" rel="manifest" href="" />
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -18,6 +25,35 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <script>
+    // Génère un manifeste standalone pour que "Ajouter à l'écran d'accueil" masque la barre URL
+    (function () {
+      try {
+        const baseUrl = window.location.href.split('#')[0].split('?')[0];
+        const dirUrl = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
+        const manifestObj = {
+          name: 'Fashion Cloud',
+          short_name: 'Fashion Cloud',
+          start_url: baseUrl,
+          scope: dirUrl,
+          display: 'standalone',
+          orientation: 'portrait',
+          background_color: '#0B1628',
+          theme_color: '#0B1628',
+          icons: [
+            {
+              src: dirUrl + 'images/logo.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestLink = document.getElementById('pwa-manifest');
+        if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+      } catch (e) {}
+    })();
+
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
@@ -41,14 +77,29 @@
     };
   </script>
   <style>
+    html, body {
+      overscroll-behavior-y: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
     body {
       background-color: #EEF3FA;
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: env(safe-area-inset-bottom);
+      padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
       transition: background-color 0.25s ease;
     }
     body.stats-theme {
       background-color: #070E1A;
+    }
+    header {
+      padding-top: calc(env(safe-area-inset-top) + 14px);
+    }
+    nav {
+      padding-bottom: calc(env(safe-area-inset-bottom) + 8px);
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -62,23 +113,26 @@
 <body id="app-body" class="font-sans text-slate-900 min-h-screen flex flex-col">
 
   <!-- ==================== HEADER ==================== -->
-  <header id="main-header" class="sticky top-0 z-30 bg-navyDeep text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-xl border-b border-orangeGlow/30 transition-all">
-    <div class="max-w-xl mx-auto flex items-start justify-between gap-2">
-      <div class="flex items-center gap-3 pt-0.5 min-w-0">
-        <div id="header-logo-box" class="w-11 h-11 rounded-2xl bg-orangeGlow/20 border border-orangeGlow/60 flex items-center justify-center overflow-hidden shrink-0 shadow">
+  <header id="main-header" class="sticky top-0 z-30 bg-navyDeep text-white px-4 pb-4 rounded-b-3xl shadow-xl border-b border-orangeGlow/30 transition-all">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Logo sur fond blanc pur -->
+        <div id="header-logo-box" class="w-12 h-12 rounded-2xl bg-white border-2 border-orangeGlow/70 p-1 flex items-center justify-center overflow-hidden shrink-0 shadow-md">
           <img
             src="images/logo.png"
             alt="Fashion Cloud Logo"
-            class="w-full h-full object-cover"
+            class="w-full h-full object-contain"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
-          <span class="hidden w-full h-full items-center justify-center font-serif text-orangeLight text-xl font-bold">FC</span>
+          <span class="hidden w-full h-full items-center justify-center font-serif text-navyDeep text-xl font-bold">FC</span>
         </div>
         <div class="min-w-0">
-          <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.14em] text-orangeLight font-bold truncate">
-            FASHION CLOUD • NOEST &amp; META ADS
+          <h1 id="header-page-title" class="font-serif text-[26px] font-bold leading-none tracking-tight text-white truncate">
+            Fashion Cloud
+          </h1>
+          <p id="header-subtitle" class="text-[10px] uppercase tracking-[0.14em] text-orangeLight font-bold truncate mt-1">
+            NOEST &amp; META ADS
           </p>
-          <h1 id="header-page-title" class="font-serif text-2xl font-bold leading-none tracking-tight">Suivi NOEST</h1>
         </div>
       </div>
 
@@ -384,16 +438,16 @@
     <div id="stats-page" class="hidden space-y-3.5 pt-1"></div>
   </main>
 
-  <!-- ==================== BOTTOM NAVIGATION ==================== -->
-  <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-navyDeep/15 px-6 py-2.5 z-30 transition-colors">
+  <!-- ==================== BOTTOM NAVIGATION (COLIS & STATISTIQUES UNIQUEMENT) ==================== -->
+  <nav id="bottom-nav" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-navyDeep/15 px-6 pt-2.5 z-30 transition-colors">
     <div class="max-w-xl mx-auto flex items-center justify-around text-xs">
-      <button id="nav-orders-btn" onclick="switchMainView('orders')" class="flex flex-col items-center gap-1 text-navyDeep font-extrabold">
+      <button id="nav-orders-btn" onclick="switchMainView('orders')" class="flex-1 flex flex-col items-center gap-1 py-0.5 text-navyDeep font-extrabold active:scale-95 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
         </svg>
-        <span>Colis NOEST</span>
+        <span>Colis</span>
       </button>
-      <button id="nav-stats-btn" onclick="switchMainView('stats')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-navyDeep font-medium">
+      <button id="nav-stats-btn" onclick="switchMainView('stats')" class="flex-1 flex flex-col items-center gap-1 py-0.5 text-slate-400 hover:text-navyDeep font-medium active:scale-95 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
@@ -507,7 +561,6 @@
       return 'USD';
     }
 
-    // Classification précise selon tes règles Fashion Cloud
     function detectProductKeyFromText(text) {
       const blob = normalizeText(text);
       if (!blob) return 'other';
@@ -857,7 +910,6 @@
 
         adsReportData = parsed;
 
-        // Adapter automatiquement le taux de change selon la devise du fichier (EUR -> 275, USD -> 245)
         const rateInput = document.getElementById('ads-rate-input');
         const currentRate = Number(rateInput.value);
         if (parsed.currency === 'EUR' && (!currentRate || currentRate === 245)) {
@@ -1068,7 +1120,6 @@
         if (!campName && !adSetName) return;
         if (rowSpend <= 0) return;
 
-        // Ignorer une éventuelle ligne "Total" récapitulative de Meta Ads
         if (normalizeText(campName) === 'total' || normalizeText(adSetName) === 'total') return;
 
         const combinedText = normalizeText(`${campName} ${adSetName} ${resultType}`);
@@ -1238,7 +1289,7 @@
       const filterAllBtn = document.getElementById('filter-all');
 
       if (allOrders.length > 0 && fileMeta.periodLabel) {
-        sub.textContent = `FASHION CLOUD • ${fileMeta.periodLabel.toUpperCase()}`;
+        sub.textContent = fileMeta.periodLabel.toUpperCase();
         banner.classList.remove('hidden');
         periodText.textContent = `${fileMeta.periodLabel} (${allOrders.length} colis)`;
         fileText.textContent = fileMeta.fileName;
@@ -1246,7 +1297,7 @@
         if (fileMeta.minDateStr) document.getElementById('date-from').value = fileMeta.minDateStr;
         if (fileMeta.maxDateStr) document.getElementById('date-to').value = fileMeta.maxDateStr;
       } else {
-        sub.textContent = 'FASHION CLOUD • NOEST & META ADS';
+        sub.textContent = 'NOEST & META ADS';
         banner.classList.add('hidden');
         if (filterAllBtn) filterAllBtn.textContent = 'Tout le fichier';
       }
@@ -1411,21 +1462,22 @@
       document.getElementById('status-filters-bar').classList.toggle('hidden', isStats);
       document.getElementById('stats-page').classList.toggle('hidden', !isStats);
 
-      document.getElementById('header-page-title').textContent = isStats ? 'Analytics & Équipe' : 'Suivi NOEST';
+      // Titre principal reste Fashion Cloud
+      document.getElementById('header-page-title').textContent = 'Fashion Cloud';
       document.getElementById('toggle-stats-btn').innerHTML = isStats
-        ? `<span>&larr; Colis NOEST</span>`
+        ? `<span>&larr; Colis</span>`
         : `<span>Statistiques</span>`;
 
       document.getElementById('bottom-nav').className = isStats
-        ? 'fixed bottom-0 inset-x-0 bg-navyDeep/95 backdrop-blur-md border-t border-orangeGlow/30 px-6 py-2.5 z-30'
-        : 'fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-navyDeep/15 px-6 py-2.5 z-30';
+        ? 'fixed bottom-0 inset-x-0 bg-navyDeep/95 backdrop-blur-md border-t border-orangeGlow/30 px-6 pt-2.5 z-30'
+        : 'fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-navyDeep/15 px-6 pt-2.5 z-30';
 
       document.getElementById('nav-orders-btn').className = !isStats
-        ? 'flex flex-col items-center gap-1 text-navyDeep font-extrabold'
-        : 'flex flex-col items-center gap-1 text-slate-400 font-medium';
+        ? 'flex-1 flex flex-col items-center gap-1 py-0.5 text-navyDeep font-extrabold active:scale-95 transition'
+        : 'flex-1 flex flex-col items-center gap-1 py-0.5 text-slate-400 font-medium active:scale-95 transition';
       document.getElementById('nav-stats-btn').className = isStats
-        ? 'flex flex-col items-center gap-1 text-orangeGlow font-extrabold'
-        : 'flex flex-col items-center gap-1 text-slate-400 font-medium';
+        ? 'flex-1 flex flex-col items-center gap-1 py-0.5 text-orangeGlow font-extrabold active:scale-95 transition'
+        : 'flex-1 flex flex-col items-center gap-1 py-0.5 text-slate-400 font-medium active:scale-95 transition';
 
       updateDateButtonsUI();
       renderOrders();
@@ -1551,11 +1603,9 @@
       const deliveredLeads = deliveredOrders.filter(o => detectAgentInfo(o).team === 'Leads FB');
       const deliveredMsgs = deliveredOrders.filter(o => detectAgentInfo(o).team === 'Messages');
 
-      // CPA Confirmé
       const cpaLeadConf = leadsOrders.length > 0 ? Math.round(leadDa / leadsOrders.length) : 0;
       const cpaMsgConf = msgsOrders.length > 0 ? Math.round(msgDa / msgsOrders.length) : 0;
 
-      // CPA Livré
       const cpaLeadDeliv = deliveredLeads.length > 0 ? Math.round(leadDa / deliveredLeads.length) : 0;
       const cpaMsgDeliv = deliveredMsgs.length > 0 ? Math.round(msgDa / deliveredMsgs.length) : 0;
 
@@ -1747,7 +1797,6 @@
       const retourCount = ordersList.filter(o => getStatusCategory(o.status) === 'retour').length;
       const sym = getActiveCurrencySymbol();
 
-      // 1. CLASSEMENT DES CONFIRMATRICES
       const rankedAgents = ALL_AGENTS.map(name => {
         const sub = ordersList.filter(o => detectAgentInfo(o).name === name);
         const deliv = sub.filter(o => getStatusCategory(o.status) === 'livree');
@@ -1787,7 +1836,6 @@
         </div>
       `).join('');
 
-      // 2. CLASSEMENT DES PRODUITS PAR BÉNÉFICE NET MOYEN PAR COLIS LIVRÉ
       const productStatsList = PRODUCT_CATALOG.filter(p => p.key !== 'all').map(p => {
         const pOrders = allProductsOrdersList.filter(o => orderMatchesProduct(o, p.key));
         const pDeliv = pOrders.filter(o => getStatusCategory(o.status) === 'livree');
