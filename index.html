@@ -1936,6 +1936,108 @@
         }
       }
 
+      // ==================== DIAGRAMME COMMANDES LIVRÉES / JOUR ====================
+      const deliveredByDateMap = {};
+      ordersList.forEach(o => {
+        if (getStatusCategory(o.status) !== 'livree') return;
+        const dObj = parseOrderDate(o.date);
+        if (!dObj) return;
+        const iso = formatDateIso(dObj);
+        deliveredByDateMap[iso] = (deliveredByDateMap[iso] || 0) + 1;
+      });
+
+      let chartStartDate = null;
+      let chartEndDate = null;
+
+      if (currentDateFilter === 'custom' && customStartStr && customEndStr) {
+        chartStartDate = parseOrderDate(customStartStr);
+        chartEndDate = parseOrderDate(customEndStr);
+      } else if (currentDateFilter === 'all' && fileMeta.minDateStr && fileMeta.maxDateStr) {
+        chartStartDate = parseOrderDate(fileMeta.minDateStr);
+        chartEndDate = parseOrderDate(fileMeta.maxDateStr);
+      } else {
+        const validDates = ordersList
+          .map(o => parseOrderDate(o.date))
+          .filter(d => d !== null)
+          .sort((a, b) => a.getTime() - b.getTime());
+        if (validDates.length > 0) {
+          chartStartDate = validDates[0];
+          chartEndDate = validDates[validDates.length - 1];
+        }
+      }
+
+      const dailyChartData = [];
+      if (chartStartDate && chartEndDate) {
+        const diffDays = Math.round((chartEndDate.getTime() - chartStartDate.getTime()) / (1000 * 60 * 60 * 24));
+        if (diffDays >= 0 && diffDays <= 90) {
+          const cursor = new Date(chartStartDate.getTime());
+          while (cursor.getTime() <= chartEndDate.getTime()) {
+            const iso = formatDateIso(cursor);
+            const dd = String(cursor.getDate()).padStart(2, '0');
+            const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+            dailyChartData.push({
+              iso,
+              label: `${dd}/${mm}`,
+              count: deliveredByDateMap[iso] || 0
+            });
+            cursor.setDate(cursor.getDate() + 1);
+          }
+        } else {
+          Object.keys(deliveredByDateMap).sort().forEach(iso => {
+            const parts = iso.split('-');
+            dailyChartData.push({
+              iso,
+              label: `${parts[2]}/${parts[1]}`,
+              count: deliveredByDateMap[iso]
+            });
+          });
+        }
+      }
+
+      const maxDailyCount = Math.max(1, ...dailyChartData.map(d => d.count));
+      const totalDailyDelivered = dailyChartData.reduce((s, d) => s + d.count, 0);
+
+      const dailyChartBarsHTML = dailyChartData.length > 0
+        ? dailyChartData.map(day => {
+            const barHeightPx = day.count > 0 ? Math.max(16, Math.round((day.count / maxDailyCount) * 120)) : 4;
+            const isPeak = day.count > 0 && day.count === maxDailyCount;
+            const barColorClass = day.count === 0
+              ? 'bg-white/10'
+              : (isPeak
+                  ? 'bg-gradient-to-t from-orangeGlow to-amber-300 shadow-lg shadow-orangeGlow/25'
+                  : 'bg-gradient-to-t from-emerald-600 to-emerald-300');
+            const numColorClass = day.count === 0
+              ? 'text-slate-500'
+              : (isPeak ? 'text-amber-300' : 'text-emerald-300');
+
+            return `
+              <div class="min-w-[38px] flex-1 flex flex-col items-center justify-end shrink-0">
+                <span class="text-[11px] font-extrabold tabular-nums mb-1 ${numColorClass}">${day.count}</span>
+                <div class="w-6 rounded-t-xl transition-all duration-300 ${barColorClass}" style="height: ${barHeightPx}px;"></div>
+                <div class="w-full h-[1px] bg-white/15 mt-1"></div>
+                <span class="text-[10px] font-semibold text-slate-300 tabular-nums mt-1.5">${day.label}</span>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-xs text-slate-400 text-center py-6 w-full">Importez un fichier NOEST pour afficher le diagramme par jour.</p>`;
+
+      const dailyDeliveredChartHTML = `
+        <div class="rounded-3xl bg-navyCard border border-emerald-400/35 p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-white/10 pb-2 gap-2">
+            <div>
+              <h3 class="font-serif text-lg font-bold text-white leading-tight">Commandes livr&eacute;es / jour</h3>
+              <span class="text-[10px] text-slate-400">${fileMeta.periodLabel || 'Période sélectionnée'}</span>
+            </div>
+            <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 font-extrabold tabular-nums shrink-0">
+              ${totalDailyDelivered} livr&eacute;s
+            </span>
+          </div>
+          <div class="flex items-end gap-2 overflow-x-auto no-scrollbar pt-2 pb-1 px-1" style="min-height: 175px;">
+            ${dailyChartBarsHTML}
+          </div>
+        </div>
+      `;
+
       container.innerHTML = `
         <div class="rounded-3xl bg-navyCard border border-orangeGlow/45 p-5 shadow-2xl space-y-4">
           <div>
@@ -1990,6 +2092,7 @@
         </div>
 
         ${adsBreakdownHTML}
+        ${dailyDeliveredChartHTML}
       `;
     }
 
@@ -2007,4 +2110,4 @@
     };
   </script>
 </body>
-</html> 
+</html>
