@@ -34,7 +34,7 @@
       overflow-x: hidden;
     }
 
-    /* nuages décoratifs en arrière-plan */
+    /* Nuages décoratifs en arrière-plan */
     .bg-cloud {
       position: fixed;
       background: rgba(255, 255, 255, 0.72);
@@ -78,34 +78,64 @@
     .float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
     .float-delay { animation: floatSlow 5.2s ease-in-out infinite; animation-delay: 0.8s; }
 
-    /* Forme nuage organique */
-    .cloud-card-summer {
-      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
-      border-radius: 65px 50px 80px 45px / 60px 75px 55px 70px;
-      box-shadow:
-        0 24px 48px -18px rgba(15, 23, 42, 0.22),
-        inset 0 4px 12px rgba(255, 255, 255, 1),
-        0 0 0 2px rgba(255, 255, 255, 0.9);
+    /* Cartes d'accueil en vraie forme de nuage */
+    .cloud-hero-btn {
       position: relative;
-      overflow: hidden;
+      background: transparent;
+      border: none;
+      width: 100%;
+      min-height: 300px;
+      padding: 64px 44px 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .cloud-hero-btn:hover {
+      transform: translateY(-6px) scale(1.015);
+    }
+    .cloud-hero-btn:active {
+      transform: scale(0.98);
+    }
+    .cloud-hero-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .cloud-hero-summer .cloud-hero-svg {
+      filter: drop-shadow(0 20px 30px rgba(15, 23, 42, 0.16));
+    }
+    .cloud-hero-winter .cloud-hero-svg {
+      filter: drop-shadow(0 22px 34px rgba(15, 23, 42, 0.42));
     }
 
-    .cloud-card-winter {
-      background: linear-gradient(180deg, #334155 0%, #1E293B 55%, #0F172A 100%);
-      border-radius: 80px 45px 55px 75px / 55px 70px 65px 60px;
-      box-shadow:
-        0 24px 48px -16px rgba(15, 23, 42, 0.55),
-        inset 0 2px 14px rgba(148, 163, 184, 0.25),
-        0 0 0 2px rgba(148, 163, 184, 0.28);
-      position: relative;
-      overflow: hidden;
+    @media (max-width: 640px) {
+      .cloud-hero-btn {
+        min-height: 280px;
+        padding: 58px 34px 40px;
+      }
     }
 
+    /* Gouttes de pluie à l'intérieur du nuage hiver */
+    .rain-layer {
+      position: absolute;
+      inset: 20% 18% 12% 18%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+      border-radius: 999px;
+    }
     .rain-drop {
       position: absolute;
       width: 2px;
       height: 16px;
-      background: linear-gradient(180deg, rgba(186, 230, 253, 0), rgba(186, 230, 253, 0.75));
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0), rgba(186, 230, 253, 0.8));
       border-radius: 999px;
       animation: fall linear infinite;
       pointer-events: none;
@@ -113,36 +143,55 @@
     @keyframes fall {
       0% { transform: translateY(-20px); opacity: 0; }
       25% { opacity: 1; }
-      100% { transform: translateY(230px); opacity: 0; }
+      100% { transform: translateY(220px); opacity: 0; }
     }
 
-    .article-cloud {
-      background: #FFFFFF;
-      border-radius: 45px 35px 55px 30px / 40px 50px 45px 50px;
-      box-shadow:
-        0 14px 30px -12px rgba(15, 23, 42, 0.16),
-        inset 0 2px 6px rgba(255, 255, 255, 0.95);
-      border: 2px solid rgba(255, 255, 255, 0.95);
-      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    /* Articles en vraie forme de nuage */
+    .article-cloud-btn {
+      position: relative;
+      background: transparent;
+      border: none;
+      width: 100%;
+      min-height: 185px;
+      padding: 46px 26px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.22s ease;
     }
-    .article-cloud:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 36px -14px rgba(15, 23, 42, 0.24);
+    .article-cloud-btn:hover {
+      transform: translateY(-5px) scale(1.03);
     }
-    .article-cloud-winter {
-      background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
-      border-color: rgba(203, 213, 225, 0.95);
+    .article-cloud-btn:active {
+      transform: scale(0.96);
+    }
+    .article-cloud-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.14));
+      transition: filter 0.22s ease;
+    }
+    .article-cloud-btn:hover .article-cloud-svg {
+      filter: drop-shadow(0 16px 26px rgba(15, 23, 42, 0.22));
     }
 
     .sun-glow {
       position: absolute;
-      top: -28px;
-      right: -28px;
-      width: 118px;
-      height: 118px;
+      top: 12px;
+      right: 26px;
+      width: 96px;
+      height: 96px;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(253, 224, 71, 0.95) 0%, rgba(251, 191, 36, 0.45) 55%, rgba(251, 191, 36, 0) 75%);
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.9) 0%, rgba(251, 191, 36, 0.35) 55%, rgba(251, 191, 36, 0) 75%);
       pointer-events: none;
+      z-index: 1;
     }
 
     .view-enter {
@@ -173,17 +222,17 @@
 
       <div class="flex items-center gap-2">
         <button onclick="openCategory('summer')" class="px-3.5 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-slate-900 text-xs font-bold transition">
-          <span data-i18n="nav_sif">Sif</span>
+          <span data-i18n="nav_sif">Été</span>
         </button>
         <button onclick="openCategory('winter')" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-          <span data-i18n="nav_chta">Chta</span>
+          <span data-i18n="nav_chta">Hiver</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- MAIN -->
-  <main class="relative z-10 max-w-4xl mx-auto px-4 pt-5 pb-16">
+  <main class="relative z-10 max-w-5xl mx-auto px-4 pt-5 pb-16">
 
     <!-- VUE 1 : ACCUEIL -->
     <section id="view-home" class="view-enter space-y-8">
@@ -199,49 +248,73 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch pt-2">
-        <!-- Nuage Sif -->
-        <button onclick="openCategory('summer')" class="cloud-card-summer float-slow text-left p-8 sm:p-9 flex flex-col justify-between min-h-[260px] active:scale-[0.98] transition group">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch pt-4">
+        <!-- Nuage Été -->
+        <button onclick="openCategory('summer')" class="cloud-hero-btn cloud-hero-summer float-slow group">
+          <svg class="cloud-hero-svg" viewBox="0 0 420 270" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="cloudSummerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="70%" stop-color="#F0F9FF" />
+                <stop offset="100%" stop-color="#E0F2FE" />
+              </linearGradient>
+            </defs>
+            <path d="M72 246 C30 246 8 218 8 184 C8 153 28 128 57 121 C54 78 88 44 132 44 C150 44 166 50 179 60 C196 28 228 8 266 8 C316 8 358 46 364 95 C392 103 412 130 412 162 C412 208 380 246 336 246 Z" fill="url(#cloudSummerGrad)" stroke="rgba(255,255,255,0.95)" stroke-width="4" />
+          </svg>
           <div class="sun-glow"></div>
-          <div class="relative z-10 flex items-center justify-between">
+
+          <div class="relative z-10 flex items-center justify-between gap-2">
             <span class="px-3.5 py-1 rounded-full bg-sky-100 text-slate-900 text-[11px] font-extrabold uppercase tracking-wider" data-i18n="col_summer">
               Collection Été
             </span>
-            <svg class="w-14 h-14 text-amber-400 drop-shadow-sm" viewBox="0 0 64 64" fill="currentColor">
+            <svg class="w-12 h-12 text-amber-400 drop-shadow-sm shrink-0" viewBox="0 0 64 64" fill="currentColor">
               <circle cx="42" cy="22" r="11" />
-              <path d="M18 48h28a10 10 0 001.5-19.9A13 13 0 0023 24a10 10 0 00-5 24z" fill="#E0F2FE" />
+              <path d="M18 48h28a10 10 0 001.5-19.9A13 13 0 0023 24a10 10 0 00-5 24z" fill="#BAE6FD" />
             </svg>
           </div>
 
-          <div class="relative z-10 space-y-2 mt-6">
+          <div class="relative z-10 space-y-2 mt-4">
             <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight" data-i18n="title_sif">
-              Vêtements<br />ta3 Sif
+              Vêtements<br />d'Été
             </h2>
-            <p class="text-xs sm:text-sm text-slate-700 font-medium" data-i18n="desc_sif">
-              Hijabs légers, jupes, robes et ensembles fluides pour les beaux jours.
+            <p class="text-xs sm:text-sm text-slate-700 font-medium max-w-[280px]" data-i18n="desc_sif">
+              Hijabs légers, pulls sans manche, robes et modèles fluides pour les beaux jours.
             </p>
           </div>
 
-          <div class="relative z-10 mt-6 flex items-center justify-between">
-            <span id="count-summer" class="text-xs font-extrabold text-slate-900">7 articles</span>
+          <div class="relative z-10 mt-5 flex items-center justify-between gap-2">
+            <span id="count-summer" class="text-xs font-extrabold text-slate-900">5 articles</span>
             <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold group-hover:bg-sky-700 transition" data-i18n="discover">
               Découvrir &rarr;
             </span>
           </div>
         </button>
 
-        <!-- Nuage Chta -->
-        <button onclick="openCategory('winter')" class="cloud-card-winter float-delay text-left p-8 sm:p-9 flex flex-col justify-between min-h-[260px] active:scale-[0.98] transition group">
-          <span class="rain-drop" style="left: 14%; animation-duration: 1.5s;"></span>
-          <span class="rain-drop" style="left: 31%; animation-duration: 1.9s; animation-delay: 0.6s;"></span>
-          <span class="rain-drop" style="left: 52%; animation-duration: 1.4s; animation-delay: 0.3s;"></span>
-          <span class="rain-drop" style="left: 71%; animation-duration: 1.8s; animation-delay: 0.9s;"></span>
+        <!-- Nuage Hiver -->
+        <button onclick="openCategory('winter')" class="cloud-hero-btn cloud-hero-winter float-delay group">
+          <svg class="cloud-hero-svg" viewBox="0 0 420 270" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="cloudWinterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#334155" />
+                <stop offset="55%" stop-color="#1E293B" />
+                <stop offset="100%" stop-color="#0F172A" />
+              </linearGradient>
+            </defs>
+            <path d="M72 246 C30 246 8 218 8 184 C8 153 28 128 57 121 C54 78 88 44 132 44 C150 44 166 50 179 60 C196 28 228 8 266 8 C316 8 358 46 364 95 C392 103 412 130 412 162 C412 208 380 246 336 246 Z" fill="url(#cloudWinterGrad)" stroke="rgba(148,163,184,0.4)" stroke-width="4" />
+          </svg>
 
-          <div class="relative z-10 flex items-center justify-between">
+          <div class="rain-layer">
+            <span class="rain-drop" style="left: 12%; animation-duration: 1.5s;"></span>
+            <span class="rain-drop" style="left: 31%; animation-duration: 1.9s; animation-delay: 0.6s;"></span>
+            <span class="rain-drop" style="left: 52%; animation-duration: 1.4s; animation-delay: 0.3s;"></span>
+            <span class="rain-drop" style="left: 74%; animation-duration: 1.8s; animation-delay: 0.9s;"></span>
+          </div>
+
+          <div class="relative z-10 flex items-center justify-between gap-2">
             <span class="px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-sky-100 text-[11px] font-extrabold uppercase tracking-wider" data-i18n="col_winter">
               Collection Hiver
             </span>
-            <svg class="w-14 h-14 text-sky-200" viewBox="0 0 64 64" fill="currentColor">
+            <svg class="w-12 h-12 text-sky-200 shrink-0" viewBox="0 0 64 64" fill="currentColor">
               <path d="M18 39h28a10 10 0 001.5-19.9A13 13 0 0023 15a10 10 0 00-5 24z" fill="#64748B" />
               <line x1="22" y1="45" x2="19" y2="54" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
               <line x1="33" y1="45" x2="30" y2="54" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
@@ -249,17 +322,17 @@
             </svg>
           </div>
 
-          <div class="relative z-10 space-y-2 mt-6">
+          <div class="relative z-10 space-y-2 mt-4">
             <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight" data-i18n="title_chta">
-              Vêtements<br />ta3 Chta
+              Vêtements<br />d'Hiver
             </h2>
-            <p class="text-xs sm:text-sm text-slate-200 font-medium" data-i18n="desc_chta">
-              Ensembles chauds, pulls et hijabs d'hiver élégants et confortables.
+            <p class="text-xs sm:text-sm text-slate-200 font-medium max-w-[280px]" data-i18n="desc_chta">
+              Ensembles chauds, jupes, pantalons et hijabs d'hiver élégants et confortables.
             </p>
           </div>
 
-          <div class="relative z-10 mt-6 flex items-center justify-between">
-            <span id="count-winter" class="text-xs font-extrabold text-sky-200">4 articles</span>
+          <div class="relative z-10 mt-5 flex items-center justify-between gap-2">
+            <span id="count-winter" class="text-xs font-extrabold text-sky-200">6 articles</span>
             <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-extrabold group-hover:bg-sky-200 transition" data-i18n="discover">
               Découvrir &rarr;
             </span>
@@ -282,11 +355,11 @@
         <p id="category-subtitle" class="text-sm text-slate-800 font-medium"></p>
       </div>
 
-      <div id="articles-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 pt-2"></div>
+      <div id="articles-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 pt-3"></div>
     </section>
 
     <!-- VUE 3 : LANDING PAGE -->
-    <section id="view-product" class="hidden view-enter space-y-5">
+    <section id="view-product" class="hidden view-enter space-y-5 max-w-4xl mx-auto">
       <div class="flex items-center justify-between gap-2">
         <button onclick="backToCategory()" class="px-4 py-2 rounded-full bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition" data-i18n="back">
           &larr; Retour
@@ -357,12 +430,12 @@
           </div>
 
           <!-- Récapitulatif Total -->
-          <div class="rounded-2xl bg-slate-900 text-white p-4 flex items-center justify-between">
+          <div class="rounded-2xl bg-slate-900 text-white p-4 flex items-center justify-between gap-3">
             <div>
               <span class="block text-[11px] text-sky-200 uppercase font-bold" data-i18n="total_pay">Total à payer</span>
               <span id="order-summary-detail" class="block text-xs text-slate-300 mt-0.5">1 article + livraison</span>
             </div>
-            <span id="order-total-price" class="text-2xl font-extrabold tabular-nums">0 DA</span>
+            <span id="order-total-price" class="text-2xl font-extrabold tabular-nums shrink-0">0 DA</span>
           </div>
 
           <button id="order-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-lg active:scale-[0.99] transition" data-i18n="btn_order">
@@ -382,7 +455,7 @@
 
   <script>
     // =========================================================================
-    // 58 WILAYAS ET COMMUNES (Généré en t11)
+    // 58 WILAYAS ET COMMUNES
     // =========================================================================
     const ALGERIA_DATA = [
       { code: "01", name: "01 - Adrar", communes: ["Adrar", "Fenoughil", "Reggane", "In Salah", "Tsabit", "Zaouiet Kounta", "Timimoun", "Ouled Said", "Charouine", "Metarfa", "Ouled Aissa", "Deldoul"] },
@@ -405,7 +478,7 @@
       { code: "18", name: "18 - Jijel", communes: ["Jijel", "El Milia", "Taher", "Chekfa", "Ziama Mansouriah", "Texenna", "El Ancer"] },
       { code: "19", name: "19 - Sétif", communes: ["Setif", "El Eulma", "Ain Arnat", "Ain Oulmene", "Bougaa", "Beni Ourtilane", "Amoucha", "Hammam Guergour"] },
       { code: "20", name: "20 - Saïda", communes: ["Saida", "Ain El Hadjar", "Youb", "Maamora", "Ouled Brahim", "Sidi Boubekeur"] },
-      { code: "21", name: "21 - Skikda", communes: ["Skikda", "Azzaba", "El Harrouch", "Collo", " رمضان جمال (Ramdane Djamel)", "Tamalous", "Ben Azzouz"] },
+      { code: "21", name: "21 - Skikda", communes: ["Skikda", "Azzaba", "El Harrouch", "Collo", "Ramdane Djamel", "Tamalous", "Ben Azzouz"] },
       { code: "22", name: "22 - Sidi Bel Abbès", communes: ["Sidi Bel Abbes", "Sfisef", "Telagh", "Ras El Ma", "Ben Badis", "Moulay Slissen", "Merine"] },
       { code: "23", name: "23 - Annaba", communes: ["Annaba", "El Hadjar", "El Bouni", "Berrahal", "Sidi Amar", "Ain Berda"] },
       { code: "24", name: "24 - Guelma", communes: ["Guelma", "Heliopolis", "Guelaat Bou Sbaa", "Bouchegouf", "Ain Makhlouf", "Hammam Debagh"] },
@@ -445,27 +518,28 @@
       { code: "58", name: "58 - El Meniaa", communes: ["El Meniaa", "Hassi Gara", "Hassi Lefahal"] }
     ];
 
-    // TRADUCTIONS LANGUE NAVIGATEUR
+    // TRADUCTIONS
     const TRANSLATIONS = {
       fr: {
         brand: "Fashion Cloud",
-        nav_sif: "Sif",
-        nav_chta: "Chta",
+        nav_sif: "Été",
+        nav_chta: "Hiver",
         tag: "Collection Modest Fashion",
         choose_cloud: "Choisissez votre nuage",
         home_sub: "Deux univers pensés pour chaque saison. Cliquez sur un nuage pour découvrir nos articles.",
         col_summer: "Collection Été",
-        title_sif: "Vêtements<br />ta3 Sif",
-        desc_sif: "Hijabs légers, jupes, robes et ensembles fluides pour les beaux jours.",
+        title_sif: "Vêtements<br />d'Été",
+        desc_sif: "Hijabs légers, pulls sans manche, robes et modèles fluides pour les beaux jours.",
         col_winter: "Collection Hiver",
-        title_chta: "Vêtements<br />ta3 Chta",
-        desc_chta: "Ensembles chauds, pulls et hijabs d'hiver élégants et confortables.",
+        title_chta: "Vêtements<br />d'Hiver",
+        desc_chta: "Ensembles chauds, jupes, pantalons et hijabs d'hiver élégants et confortables.",
         discover: "Découvrir →",
         back_home: "← Retour aux 2 nuages",
         back: "← Retour",
         special_offer: "Offre Spéciale",
         choose_offer: "Choisir votre offre",
         colors: "Couleur",
+        sizes: "Taille",
         ship_fee: "Frais de livraison",
         ship_stopdesk: "Stop Desk (Nord-Ouest)",
         ship_home: "À Domicile",
@@ -482,17 +556,18 @@
         choose_cloud: "اختر غيمتك",
         home_sub: "عالمان مصممان لكل فصل. انقر فوق سحابة لاكتشاف منتجاتنا.",
         col_summer: "مجموعة الصيف",
-        title_sif: "ملابس<br />تاع الصيف",
-        desc_sif: "خمارات خفيفة، تنانير، فساتين وأطقم انسيابية للأيام المشمسة.",
+        title_sif: "ملابس<br />الصيف",
+        desc_sif: "خمارات خفيفة، كنزات بدون أكمام وفساتين انسيابية للأيام المشمسة.",
         col_winter: "مجموعة الشتاء",
-        title_chta: "ملابس<br />تاع الشتاء",
-        desc_chta: "أطقم دافئة، كنزات وخمارات شتوية أنيقة ومريحة.",
+        title_chta: "ملابس<br />الشتاء",
+        desc_chta: "أطقم دافئة، تنانير، سراويل وخمارات شتوية أنيقة ومريحة.",
         discover: "اكتشف ←",
         back_home: "← العودة إلى الغيمتين",
         back: "← رجوع",
         special_offer: "عرض خاص",
         choose_offer: "اختر عرضك",
         colors: "اللون",
+        sizes: "المقاس",
         ship_fee: "مصاريف التوصيل",
         ship_stopdesk: "نقطة استلام Nord-Ouest",
         ship_home: "إلى المنزل",
@@ -503,7 +578,36 @@
       }
     };
 
-    let userLang = 'fr'; // Détectée auto JS
+    const SIZES = ['38', '40', '42', '44', '46', '48', '50', '52'];
+    const DELIVERY_FEES = { bureau: 400, domicile: 600 };
+
+    const PRODUCTS = [
+      // COLLECTION ÉTÉ (5 articles)
+      { id: 'hijab_arqa', name: 'Hijab Arqa', category: 'summer', price: 2200, oldPrice: 2800, description: 'Hijab fluide et léger...', colors: ['Noir', 'Beige', 'Blanc'], images: ['images/hijab_arqa_1.jpg'] },
+      { id: 'hijab_large', name: 'Hijab Large', category: 'summer', price: 2600, oldPrice: 3200, description: 'Coupe large et confortable...', colors: ['Noir', 'Taupe', 'Rose poudre'], images: ['images/hijab_large_1.jpg'] },
+      { id: 'p_pantalon', name: 'P Pantalon', category: 'summer', price: 2400, oldPrice: 2900, description: 'Modèle P Pantalon...', colors: ['Noir', 'Gris'], images: ['images/p_pantalon_1.jpg'] },
+      { id: 'robe_sans_manche', name: 'Robe sans manche', category: 'summer', price: 2500, oldPrice: 3100, description: 'Robe sans manche...', colors: ['Noir', 'Écru'], images: ['images/robe_sans_manche_1.jpg'] },
+      { id: 'pull_sans_manche', name: 'Pull sans manche', category: 'summer', price: 1800, oldPrice: 2300, description: 'Pull sans manche facile...', colors: ['Noir', 'Gris'], images: ['images/pull_sans_manche_1.jpg'] },
+
+      // COLLECTION HIVER (6 articles)
+      { id: 'hijab_chta', name: 'Hijab Chta', category: 'winter', price: 2800, oldPrice: 3500, description: 'Hijab d’hiver chaud...', colors: ['Noir', 'Marron'], images: ['images/hijab_chta_1.jpg'] },
+      { id: 'ensemble_maram', name: 'Ensemble Maram', category: 'winter', price: 3200, oldPrice: 3900, description: 'Ensemble Maram duotone...', colors: ['Noir', 'Beige'], images: ['images/ensemble_maram_1.jpg'], isSet: true },
+      { id: 'ensemble_affaf', name: 'Ensemble Affaf', category: 'winter', price: 3400, oldPrice: 4100, description: 'Ensemble Affaf saison froide...', colors: ['Noir', 'Chocolat'], images: ['images/ensemble_affaf_1.jpg'], isSet: true },
+      { id: 'jupe', name: 'Jupe', category: 'winter', price: 2000, oldPrice: 2600, description: 'Jupe fluide...', colors: ['Noir', 'Beige'], images: ['images/jupe_1.jpg'] },
+      { id: 'pantalon', name: 'Pantalon', category: 'winter', price: 2200, oldPrice: 2700, description: 'Pantalon ample et confortable...', colors: ['Noir', 'Beige'], images: ['images/pantalon_1.jpg'] },
+      { id: 'ensemble_sidra', name: 'Ensemble Sidra', category: 'winter', price: 3500, oldPrice: 4200, description: 'Ensemble Sidra chic...', colors: ['Beige', 'Noir'], images: ['images/ensemble_sidra_1.jpg'], isSet: true }
+    ];
+
+    let userLang = 'fr';
+    let activeCategory = 'summer';
+    let activeProduct = null;
+    let selectedOfferIdx = 0;
+    let selectedColor1 = '';
+    let selectedSize1 = '38';
+    let selectedColor2 = '';
+    let selectedSize2 = '38';
+    let selectedShipping = 'bureau';
+    let selectedPhotoIdx = 0;
 
     function initLang() {
       const browserLang = navigator.language.slice(0, 2).toLowerCase();
@@ -515,33 +619,6 @@
         }
       });
     }
-
-    const DELIVERY_FEES = { bureau: 400, domicile: 600 };
-
-    const PRODUCTS = [
-      { id: 'hijab_arqa', name: 'Hijab Arqa', category: 'summer', price: 2200, oldPrice: 2800, description: 'Hijab fluide et léger...', colors: ['Noir', 'Beige', 'Blanc'], images: ['images/hijab_arqa_1.jpg'] },
-      { id: 'hijab_large', name: 'Hijab Large', category: 'summer', price: 2600, oldPrice: 3200, description: 'Coupe large et confortable...', colors: ['Noir', 'Taupe', 'Rose poudre'], images: ['images/hijab_large_1.jpg'], hasSize: true },
-      { id: 'jupe', name: 'Jupe', category: 'summer', price: 2000, oldPrice: 2600, description: 'Jupe fluide légère...', colors: ['Noir', 'Beige'], images: ['images/jupe_1.jpg'] },
-      { id: 'pantalon', name: 'Pantalon', category: 'summer', price: 2200, oldPrice: 2700, description: 'Pantalon ample et léger...', colors: ['Noir', 'Beige'], images: ['images/pantalon_1.jpg'] },
-      { id: 'p_pantalon', name: 'P Pantalon', category: 'summer', price: 2400, oldPrice: 2900, description: 'Modèle P Pantalon...', colors: ['Noir', 'Gris'], images: ['images/p_pantalon_1.jpg'] },
-      { id: 'robe_sans_manche', name: 'Robe sans manche', category: 'summer', price: 2500, oldPrice: 3100, description: 'Robe sans manche...', colors: ['Noir', 'Écru'], images: ['images/robe_sans_manche_1.jpg'] },
-      { id: 'ensemble_sidra', name: 'Ensemble Sidra', category: 'summer', price: 3500, oldPrice: 4200, description: 'Ensemble Sidra chic...', colors: ['Beige', 'Noir'], images: ['images/ensemble_sidra_1.jpg'], isSet: true },
-
-      { id: 'hijab_chta', name: 'Hijab Chta', category: 'winter', price: 2800, oldPrice: 3500, description: 'Hijab d’hiver chaud...', colors: ['Noir', 'Marron'], images: ['images/hijab_chta_1.jpg'] },
-      { id: 'ensemble_maram', name: 'Ensemble Maram', category: 'winter', price: 3200, oldPrice: 3900, description: 'Ensemble Maram duotone...', colors: ['Noir', 'Beige'], images: ['images/ensemble_maram_1.jpg'], isSet: true },
-      { id: 'ensemble_affaf', name: 'Ensemble Affaf', category: 'winter', price: 3400, oldPrice: 4100, description: 'Ensemble Affaf saison froide...', colors: ['Noir', 'Chocolat'], images: ['images/ensemble_affaf_1.jpg'], isSet: true },
-      { id: 'pull_sans_manche', name: 'Pull sans manche', category: 'winter', price: 1800, oldPrice: 2300, description: 'Pull sans manche facile...', colors: ['Noir', 'Gris'], images: ['images/pull_sans_manche_1.jpg'] }
-    ];
-
-    let activeCategory = 'summer';
-    let activeProduct = null;
-    let selectedOfferIdx = 0;
-    let selectedColor1 = '';
-    let selectedSize1 = 'M';
-    let selectedColor2 = '';
-    let selectedSize2 = 'M';
-    let selectedShipping = 'bureau';
-    let selectedPhotoIdx = 0;
 
     function formatDA(n) { return Number(n || 0).toLocaleString('fr-DZ') + ' DA'; }
 
@@ -559,14 +636,29 @@
       const isSummer = cat === 'summer';
       const items = PRODUCTS.filter(p => p.category === cat);
 
-      document.getElementById('category-title').textContent = isSummer ? 'Vêtements ta3 Sif' : 'Vêtements ta3 Chta';
-      document.getElementById('category-badge').textContent = isSummer ? 'Collection Été' : 'Collection Hiver';
+      document.getElementById('category-title').textContent = isSummer ? "Vêtements d'Été" : "Vêtements d'Hiver";
+      document.getElementById('category-subtitle').textContent = isSummer
+        ? 'Cliquez sur un nuage pour commander votre article.'
+        : 'Nos pièces chaudes et élégantes pour la saison froide.';
+      const badge = document.getElementById('category-badge');
+      badge.textContent = isSummer ? 'Collection Été' : 'Collection Hiver';
+      badge.className = isSummer
+        ? 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-sky-100 text-slate-900'
+        : 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-slate-900 text-white';
 
       const grid = document.getElementById('articles-grid');
+      const fillGrad = isSummer ? '#FFFFFF' : '#E2E8F0';
+      const strokeCol = isSummer ? '#FFFFFF' : '#CBD5E1';
+
       grid.innerHTML = items.map(item => `
-        <button onclick="openProduct('${item.id}')" class="article-cloud ${!isSummer ? 'article-cloud-winter' : ''} p-5 sm:p-6 text-center flex flex-col items-center justify-between min-h-[168px] active:scale-[0.97] transition">
-          <span class="font-serif text-xl sm:text-2xl font-bold text-slate-900 leading-tight">${item.name}</span>
-          <span class="mt-3 px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-extrabold tabular-nums">${formatDA(item.price)}</span>
+        <button onclick="openProduct('${item.id}')" class="article-cloud-btn group">
+          <svg class="article-cloud-svg" viewBox="0 0 320 190" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M56 176 C22 176 6 154 6 128 C6 105 22 86 46 81 C44 48 70 22 104 22 C119 22 133 27 143 35 C156 14 180 4 208 4 C245 4 276 32 280 68 C301 75 314 96 314 120 C314 152 290 176 258 176 Z" fill="${fillGrad}" stroke="${strokeCol}" stroke-width="3" />
+          </svg>
+          <div class="relative z-10 flex flex-col items-center justify-center px-2">
+            <span class="font-serif text-2xl font-bold text-slate-900 leading-tight">${item.name}</span>
+            <span class="mt-2.5 px-3.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-extrabold tabular-nums group-hover:bg-sky-700 transition">${formatDA(item.price)}</span>
+          </div>
         </button>
       `).join('');
 
@@ -583,7 +675,9 @@
       activeCategory = prod.category;
       selectedOfferIdx = 0;
       selectedColor1 = prod.colors[0] || '';
+      selectedSize1 = '38';
       selectedColor2 = prod.colors[0] || '';
+      selectedSize2 = '38';
       selectedShipping = 'bureau';
       selectedPhotoIdx = 0;
 
@@ -591,6 +685,7 @@
       document.getElementById('product-desc').textContent = prod.description;
       document.getElementById('product-price').textContent = formatDA(prod.price);
       document.getElementById('product-old-price').textContent = formatDA(prod.oldPrice);
+      document.getElementById('product-cat-pill').textContent = prod.category === 'summer' ? 'Collection Été' : 'Collection Hiver';
       document.getElementById('order-feedback').classList.add('hidden');
 
       renderProductGallery();
@@ -643,32 +738,60 @@
     function renderDynamicVariants() {
       const container = document.getElementById('dynamic-variants');
       const isDuo = selectedOfferIdx === 1;
+      const colorLabel = TRANSLATIONS[userLang].colors || 'Couleur';
+      const sizeLabel = TRANSLATIONS[userLang].sizes || 'Taille';
 
-      // Bloc Pièce 1
+      // Bloc Pièce 1 (Couleur + Taille 38 -> 52)
       let html = `
         <div class="space-y-3 p-4 rounded-3xl bg-white border border-sky-100 shadow-sm">
-          <h4 class="text-xs font-extrabold text-slate-900 uppercase">${isDuo ? 'Pièce 1 — Couleur' : 'Option Couleur'}</h4>
-          <div class="flex flex-wrap gap-2">
-            ${activeProduct.colors.map(col => `
-              <button type="button" onclick="selectColor1('${col}')" class="px-3.5 py-2 rounded-full text-xs font-bold border-2 transition ${col === selectedColor1 ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white'}">
-                ${col}
-              </button>
-            `).join('')}
+          <h4 class="text-xs font-extrabold text-slate-900 uppercase">${isDuo ? `Pièce 1 — ${colorLabel} & ${sizeLabel}` : `Option ${colorLabel} & ${sizeLabel}`}</h4>
+          <div class="space-y-1.5">
+            <span class="block text-[11px] font-bold text-slate-500 uppercase">${colorLabel}</span>
+            <div class="flex flex-wrap gap-2">
+              ${activeProduct.colors.map(col => `
+                <button type="button" onclick="selectColor1('${col}')" class="px-3.5 py-2 rounded-full text-xs font-bold border-2 transition ${col === selectedColor1 ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-800'}">
+                  ${col}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <span class="block text-[11px] font-bold text-slate-500 uppercase">${sizeLabel}</span>
+            <div class="flex flex-wrap gap-2">
+              ${SIZES.map(sz => `
+                <button type="button" onclick="selectSize1('${sz}')" class="w-11 h-10 rounded-xl text-xs font-extrabold border-2 transition ${sz === selectedSize1 ? 'border-slate-900 bg-slate-900 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-800 hover:border-sky-400'}">
+                  ${sz}
+                </button>
+              `).join('')}
+            </div>
           </div>
         </div>
       `;
 
-      // Bloc Pièce 2 si Duo
+      // Bloc Pièce 2 si Duo (Couleur + Taille 38 -> 52)
       if (isDuo) {
         html += `
           <div class="space-y-3 p-4 rounded-3xl bg-sky-50 border border-sky-200 shadow-sm">
-            <h4 class="text-xs font-extrabold text-slate-900 uppercase">Pièce 2 — Couleur</h4>
-            <div class="flex flex-wrap gap-2">
-              ${activeProduct.colors.map(col => `
-                <button type="button" onclick="selectColor2('${col}')" class="px-3.5 py-2 rounded-full text-xs font-bold border-2 transition ${col === selectedColor2 ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white'}">
-                  ${col}
-                </button>
-              `).join('')}
+            <h4 class="text-xs font-extrabold text-slate-900 uppercase">Pièce 2 — ${colorLabel} & ${sizeLabel}</h4>
+            <div class="space-y-1.5">
+              <span class="block text-[11px] font-bold text-slate-500 uppercase">${colorLabel}</span>
+              <div class="flex flex-wrap gap-2">
+                ${activeProduct.colors.map(col => `
+                  <button type="button" onclick="selectColor2('${col}')" class="px-3.5 py-2 rounded-full text-xs font-bold border-2 transition ${col === selectedColor2 ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-800'}">
+                    ${col}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <span class="block text-[11px] font-bold text-slate-500 uppercase">${sizeLabel}</span>
+              <div class="flex flex-wrap gap-2">
+                ${SIZES.map(sz => `
+                  <button type="button" onclick="selectSize2('${sz}')" class="w-11 h-10 rounded-xl text-xs font-extrabold border-2 transition ${sz === selectedSize2 ? 'border-slate-900 bg-slate-900 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-800 hover:border-sky-400'}">
+                    ${sz}
+                  </button>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -677,8 +800,10 @@
       container.innerHTML = html;
     }
 
-    function selectColor1(col) { selectedColor1 = col; renderDynamicVariants(); }
-    function selectColor2(col) { selectedColor2 = col; renderDynamicVariants(); }
+    function selectColor1(col) { selectedColor1 = col; renderDynamicVariants(); updateOrderTotal(); }
+    function selectSize1(sz) { selectedSize1 = sz; renderDynamicVariants(); updateOrderTotal(); }
+    function selectColor2(col) { selectedColor2 = col; renderDynamicVariants(); updateOrderTotal(); }
+    function selectSize2(sz) { selectedSize2 = sz; renderDynamicVariants(); updateOrderTotal(); }
 
     function selectShipping(type) { selectedShipping = type; updateShippingUI(); updateOrderTotal(); }
 
@@ -698,6 +823,9 @@
       const shipFee = DELIVERY_FEES[selectedShipping];
       const total = itemPrice + shipFee;
       document.getElementById('order-total-price').textContent = formatDA(total);
+      document.getElementById('order-summary-detail').textContent = isDuo
+        ? `2 pièces (${selectedColor1} T.${selectedSize1} / ${selectedColor2} T.${selectedSize2}) + livraison`
+        : `1 pièce (${selectedColor1}, T.${selectedSize1}) + livraison`;
     }
 
     // Peuplage wilayas et communes
@@ -724,8 +852,8 @@
     window.onload = function() {
       initLang();
       initWilayas();
-      document.getElementById('count-summer').textContent = PRODUCTS.filter(p=>p.category==='summer').length + ' articles';
-      document.getElementById('count-winter').textContent = PRODUCTS.filter(p=>p.category==='winter').length + ' articles';
+      document.getElementById('count-summer').textContent = PRODUCTS.filter(p => p.category === 'summer').length + ' articles';
+      document.getElementById('count-winter').textContent = PRODUCTS.filter(p => p.category === 'winter').length + ' articles';
       document.getElementById('footer-year').textContent = new Date().getFullYear();
     };
   </script>
