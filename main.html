@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fashion Cloud — Boutique</title>
+
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #5BB8F5 0%, #8FD3FE 42%, #CBEBFF 78%, #F0F9FF 100%);
+      background-attachment: fixed;
+      color: #0F172A;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Nuages décoratifs en arrière-plan */
+    .bg-cloud {
+      position: fixed;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      filter: blur(1px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-cloud::before,
+    .bg-cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 999px;
+    }
+    .c1 { width: 170px; height: 54px; top: 8%; left: -30px; animation: drift 26s linear infinite; }
+    .c1::before { width: 70px; height: 70px; top: -32px; left: 26px; }
+    .c1::after { width: 92px; height: 92px; top: -46px; right: 20px; }
+
+    .c2 { width: 220px; height: 64px; top: 26%; right: -50px; opacity: 0.65; animation: drift-rev 34s linear infinite; }
+    .c2::before { width: 88px; height: 88px; top: -42px; left: 34px; }
+    .c2::after { width: 105px; height: 105px; top: -50px; right: 28px; }
+
+    .c3 { width: 150px; height: 46px; bottom: 14%; left: 10%; opacity: 0.55; animation: drift 30s linear infinite; }
+    .c3::before { width: 60px; height: 60px; top: -28px; left: 24px; }
+    .c3::after { width: 76px; height: 76px; top: -34px; right: 18px; }
+
+    @keyframes drift {
+      0% { transform: translateX(-12vw); }
+      100% { transform: translateX(112vw); }
+    }
+    @keyframes drift-rev {
+      0% { transform: translateX(12vw); }
+      100% { transform: translateX(-112vw); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    .float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
+    .float-delay { animation: floatSlow 5.2s ease-in-out infinite; animation-delay: 0.8s; }
+
+    /* Forme nuage pour les 2 grandes catégories */
+    .cloud-card-summer {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
+      border-radius: 56px;
+      box-shadow:
+        0 24px 48px -18px rgba(15, 23, 42, 0.22),
+        inset 0 4px 12px rgba(255, 255, 255, 1),
+        0 0 0 2px rgba(255, 255, 255, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cloud-card-winter {
+      background: linear-gradient(180deg, #334155 0%, #1E293B 55%, #0F172A 100%);
+      border-radius: 56px;
+      box-shadow:
+        0 24px 48px -16px rgba(15, 23, 42, 0.55),
+        inset 0 2px 14px rgba(148, 163, 184, 0.25),
+        0 0 0 2px rgba(148, 163, 184, 0.28);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Gouttes de pluie animées pour le nuage Chta */
+    .rain-drop {
+      position: absolute;
+      width: 2px;
+      height: 16px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0), rgba(186, 230, 253, 0.75));
+      border-radius: 999px;
+      animation: fall linear infinite;
+      pointer-events: none;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-20px); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(230px); opacity: 0; }
+    }
+
+    /* Petits nuages pour les cartes articles */
+    .article-cloud {
+      background: #FFFFFF;
+      border-radius: 36px;
+      box-shadow:
+        0 14px 30px -12px rgba(15, 23, 42, 0.16),
+        inset 0 2px 6px rgba(255, 255, 255, 0.95);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .article-cloud:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 36px -14px rgba(15, 23, 42, 0.24);
+    }
+    .article-cloud-winter {
+      background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+      border-color: rgba(203, 213, 225, 0.95);
+    }
+
+    .sun-glow {
+      position: absolute;
+      top: -28px;
+      right: -28px;
+      width: 118px;
+      height: 118px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.95) 0%, rgba(251, 191, 36, 0.45) 55%, rgba(251, 191, 36, 0) 75%);
+      pointer-events: none;
+    }
+
+    .view-enter {
+      animation: fadeUp 0.28s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="relative">
+
+  <!-- Nuages flottants en fond -->
+  <div class="bg-cloud c1"></div>
+  <div class="bg-cloud c2"></div>
+  <div class="bg-cloud c3"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-30 px-4 pt-3 pb-2">
+    <div class="max-w-4xl mx-auto bg-white/85 backdrop-blur-md border border-white rounded-full px-4 py-2.5 shadow-lg flex items-center justify-between gap-3">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left active:scale-95 transition">
+        <div class="w-10 h-10 rounded-full bg-white border border-sky-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+          <img
+            src="images/logo.png"
+            alt="Fashion Cloud"
+            class="w-full h-full object-contain"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <span class="hidden w-full h-full items-center justify-center font-serif font-bold text-slate-900 text-lg">FC</span>
+        </div>
+        <div class="leading-tight">
+          <span class="block font-serif text-2xl font-bold text-slate-900 tracking-tight">Fashion Cloud</span>
+        </div>
+      </button>
+
+      <div id="header-actions" class="flex items-center gap-2">
+        <button onclick="openCategory('summer')" class="px-3.5 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-slate-900 text-xs font-bold transition">
+          Sif
+        </button>
+        <button onclick="openCategory('winter')" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          Chta
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="relative z-10 max-w-4xl mx-auto px-4 pt-5 pb-16">
+
+    <!-- ========== VUE 1 : ACCUEIL (2 NUAGES) ========== -->
+    <section id="view-home" class="view-enter space-y-8">
+      <div class="text-center space-y-2 pt-2">
+        <span class="inline-block px-4 py-1 rounded-full bg-white/80 text-slate-900 text-xs font-extrabold uppercase tracking-widest shadow-sm">
+          Collection Modest Fashion
+        </span>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-slate-900 drop-shadow-sm">
+          Choisissez votre nuage
+        </h1>
+        <p class="text-sm sm:text-base text-slate-800 max-w-md mx-auto font-medium">
+          Deux univers pens&eacute;s pour chaque saison. Cliquez sur un nuage pour d&eacute;couvrir nos articles.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch pt-2">
+        <!-- Nuage 1 : Vêtements ta3 Sif (Blanc / Soleil) -->
+        <button onclick="openCategory('summer')" class="cloud-card-summer float-slow text-left p-8 sm:p-9 flex flex-col justify-between min-h-[260px] active:scale-[0.98] transition group">
+          <div class="sun-glow"></div>
+
+          <!-- Icône nuage blanc + soleil -->
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="px-3.5 py-1 rounded-full bg-sky-100 text-slate-900 text-[11px] font-extrabold uppercase tracking-wider">
+              Collection &Eacute;t&eacute;
+            </span>
+            <svg class="w-14 h-14 text-amber-400 drop-shadow-sm" viewBox="0 0 64 64" fill="currentColor">
+              <circle cx="42" cy="22" r="11" />
+              <path d="M18 48h28a10 10 0 001.5-19.9A13 13 0 0023 24a10 10 0 00-5 24z" fill="#E0F2FE" stroke="#FFFFFF" stroke-width="2" />
+            </svg>
+          </div>
+
+          <div class="relative z-10 space-y-2 mt-6">
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight">
+              V&ecirc;tements<br />ta3 Sif
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-700 font-medium">
+              Hijabs l&eacute;gers, jupes, robes et ensembles fluides pour les beaux jours.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 flex items-center justify-between">
+            <span id="count-summer" class="text-xs font-extrabold text-slate-900">7 articles</span>
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold group-hover:bg-sky-700 transition">
+              D&eacute;couvrir &rarr;
+            </span>
+          </div>
+        </button>
+
+        <!-- Nuage 2 : Vêtements ta3 Chta (Foncé / Pluie) -->
+        <button onclick="openCategory('winter')" class="cloud-card-winter float-delay text-left p-8 sm:p-9 flex flex-col justify-between min-h-[260px] active:scale-[0.98] transition group">
+          <!-- Pluie animée -->
+          <span class="rain-drop" style="left: 14%; animation-duration: 1.5s; animation-delay: 0.1s;"></span>
+          <span class="rain-drop" style="left: 31%; animation-duration: 1.9s; animation-delay: 0.6s;"></span>
+          <span class="rain-drop" style="left: 52%; animation-duration: 1.4s; animation-delay: 0.3s;"></span>
+          <span class="rain-drop" style="left: 71%; animation-duration: 1.8s; animation-delay: 0.9s;"></span>
+          <span class="rain-drop" style="left: 86%; animation-duration: 1.6s; animation-delay: 0.4s;"></span>
+
+          <!-- Icône nuage sombre + pluie -->
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-sky-100 text-[11px] font-extrabold uppercase tracking-wider">
+              Collection Hiver
+            </span>
+            <svg class="w-14 h-14 text-sky-200" viewBox="0 0 64 64" fill="currentColor">
+              <path d="M18 39h28a10 10 0 001.5-19.9A13 13 0 0023 15a10 10 0 00-5 24z" fill="#64748B" />
+              <line x1="22" y1="45" x2="19" y2="54" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
+              <line x1="33" y1="45" x2="30" y2="54" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
+              <line x1="44" y1="45" x2="41" y2="54" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <div class="relative z-10 space-y-2 mt-6">
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight">
+              V&ecirc;tements<br />ta3 Chta
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-200 font-medium">
+              Ensembles chauds, pulls et hijabs d&rsquo;hiver &eacute;l&eacute;gants et confortables.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 flex items-center justify-between">
+            <span id="count-winter" class="text-xs font-extrabold text-sky-200">4 articles</span>
+            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-extrabold group-hover:bg-sky-200 transition">
+              D&eacute;couvrir &rarr;
+            </span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== VUE 2 : ARTICLES D'UNE CATÉGORIE ========== -->
+    <section id="view-category" class="hidden view-enter space-y-6">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <button onclick="goHome()" class="px-4 py-2 rounded-full bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition">
+          &larr; Retour aux 2 nuages
+        </button>
+        <span id="category-badge" class="px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm"></span>
+      </div>
+
+      <div class="text-center space-y-1">
+        <h2 id="category-title" class="font-serif text-4xl font-bold text-slate-900"></h2>
+        <p id="category-subtitle" class="text-sm text-slate-800 font-medium"></p>
+      </div>
+
+      <div id="articles-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 pt-2"></div>
+    </section>
+
+    <!-- ========== VUE 3 : LANDING PAGE ARTICLE ========== -->
+    <section id="view-product" class="hidden view-enter space-y-5">
+      <div class="flex items-center justify-between gap-2">
+        <button id="back-to-cat-btn" onclick="backToCategory()" class="px-4 py-2 rounded-full bg-white/90 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition">
+          &larr; Retour
+        </button>
+        <span id="product-cat-pill" class="px-3.5 py-1.5 rounded-full bg-white/85 text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm"></span>
+      </div>
+
+      <div class="bg-white/95 backdrop-blur-md rounded-[36px] p-5 sm:p-7 shadow-2xl border-2 border-white space-y-6">
+        <!-- Galerie Photos -->
+        <div class="space-y-3">
+          <div id="product-main-photo" class="aspect-[4/5] w-full rounded-[28px] bg-gradient-to-br from-sky-100 via-white to-sky-50 border border-sky-200/80 flex flex-col items-center justify-center text-center p-6 overflow-hidden relative">
+            <!-- Rempli par JS -->
+          </div>
+          <div id="product-thumbs" class="grid grid-cols-3 gap-2.5">
+            <!-- Miniatures remplies par JS -->
+          </div>
+        </div>
+
+        <!-- Titre & Prix -->
+        <div class="space-y-2 border-b border-slate-200 pb-4">
+          <h2 id="product-title" class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight"></h2>
+          <p id="product-desc" class="text-sm text-slate-700 leading-relaxed"></p>
+          <div class="flex items-baseline gap-3 pt-1">
+            <span id="product-price" class="text-3xl font-extrabold text-slate-900 tabular-nums"></span>
+            <span id="product-old-price" class="text-base text-slate-400 line-through font-semibold tabular-nums"></span>
+            <span id="product-offer-badge" class="px-2.5 py-1 rounded-full bg-sky-100 text-slate-900 text-[11px] font-extrabold">Offre sp&eacute;ciale</span>
+          </div>
+        </div>
+
+        <!-- Offre Quantité -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Choisir votre offre</h3>
+          <div id="product-offers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Couleurs -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Couleur</h3>
+          <div id="product-colors-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Frais de livraison -->
+        <div class="rounded-3xl bg-sky-50 border border-sky-200 p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">Frais de livraison</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <button type="button" id="ship-bureau-btn" onclick="selectShipping('bureau')" class="p-3 rounded-2xl border-2 text-left transition">
+              <span class="block font-extrabold text-slate-900">Stop Desk (Bureau)</span>
+              <span id="ship-bureau-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">400 DA</span>
+            </button>
+            <button type="button" id="ship-domicile-btn" onclick="selectShipping('domicile')" class="p-3 rounded-2xl border-2 text-left transition">
+              <span class="block font-extrabold text-slate-900">&Agrave; Domicile</span>
+              <span id="ship-domicile-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">600 DA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulaire de commande (prêt à connecter plus tard) -->
+        <form id="order-form" onsubmit="submitDemoOrder(event)" class="space-y-3 pt-1">
+          <h3 class="font-serif text-2xl font-bold text-slate-900">Commander maintenant</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="cust-name" type="text" required placeholder="Nom complet" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500" />
+            <input id="cust-phone" type="tel" required placeholder="T&eacute;l&eacute;phone (ex: 0550...)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="cust-wilaya" type="text" required placeholder="Wilaya" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500" />
+            <input id="cust-commune" type="text" required placeholder="Commune" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <!-- Récapitulatif Total -->
+          <div class="rounded-2xl bg-slate-900 text-white p-4 flex items-center justify-between">
+            <div>
+              <span class="block text-[11px] text-sky-200 uppercase font-bold">Total &agrave; payer</span>
+              <span id="order-summary-detail" class="block text-xs text-slate-300 mt-0.5">1 article + livraison</span>
+            </div>
+            <span id="order-total-price" class="text-2xl font-extrabold tabular-nums">0 DA</span>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-lg active:scale-[0.99] transition">
+            Confirmer la commande
+          </button>
+
+          <p id="order-feedback" class="hidden text-center text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3"></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="relative z-10 text-center pb-8 px-4 text-xs text-slate-800 font-semibold">
+    &copy; <span id="footer-year"></span> Fashion Cloud — Tous droits r&eacute;serv&eacute;s
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURATION RAPIDE (PRIX, LIVRAISON & ARTICLES FASHION CLOUD)
+    // =========================================================================
+    const DELIVERY_FEES = {
+      bureau: 400,    // Frais Stop Desk par défaut (modifiable)
+      domicile: 600   // Frais à domicile par défaut (modifiable)
+    };
+
+    // Produits récupérés depuis PRODUCT_CATALOG de ton index.html
+    // Les prix de vente & images sont à ajuster ensemble ensuite
+    const PRODUCTS = [
+      // --------- VÊTEMENTS TA3 SIF (Été) ---------
+      {
+        id: 'hijab_arqa',
+        name: 'Hijab Arqa',
+        category: 'summer',
+        price: 2200,
+        oldPrice: 2800,
+        description: 'Hijab fluide et léger, parfait pour les journées chaudes d’été. Coupe élégante et opaque.',
+        colors: ['Noir', 'Beige', 'Blanc', 'Bleu ciel'],
+        images: ['images/hijab_arqa_1.jpg', 'images/hijab_arqa_2.jpg', 'images/hijab_arqa_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 pièce', total: 2200 },
+          { qty: 2, label: '2 pièces (Offre duo)', total: 4000 }
+        ]
+      },
+      {
+        id: 'hijab_large',
+        name: 'Hijab Large',
+        category: 'summer',
+        price: 2600,
+        oldPrice: 3200,
+        description: 'Coupe large et confortable avec un tombé parfait pour un style pudique et moderne.',
+        colors: ['Noir', 'Taupe', 'Rose poudre', 'Bleu marine'],
+        images: ['images/hijab_large_1.jpg', 'images/hijab_large_2.jpg', 'images/hijab_large_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 pièce', total: 2600 },
+          { qty: 2, label: '2 pièces (Offre duo)', total: 4800 }
+        ]
+      },
+      {
+        id: 'jupe',
+        name: 'Jupe',
+        category: 'summer',
+        price: 2000,
+        oldPrice: 2600,
+        description: 'Jupe fluide légère et agréable à porter au quotidien, facile à assortir.',
+        colors: ['Noir', 'Beige', 'Marron', 'Gris'],
+        images: ['images/jupe_1.jpg', 'images/jupe_2.jpg', 'images/jupe_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 jupe', total: 2000 },
+          { qty: 2, label: '2 jupes', total: 3600 }
+        ]
+      },
+      {
+        id: 'pantalon',
+        name: 'Pantalon',
+        category: 'summer',
+        price: 2200,
+        oldPrice: 2700,
+        description: 'Pantalon ample et léger, idéal pour un look décontracté et soigné.',
+        colors: ['Noir', 'Beige', 'Sable', 'Blanc'],
+        images: ['images/pantalon_1.jpg', 'images/pantalon_2.jpg', 'images/pantalon_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 pantalon', total: 2200 },
+          { qty: 2, label: '2 pantalons', total: 4000 }
+        ]
+      },
+      {
+        id: 'p_pantalon',
+        name: 'P Pantalon',
+        category: 'summer',
+        price: 2400,
+        oldPrice: 2900,
+        description: 'Modèle P Pantalon confortable avec finition soignée et tissu respirant.',
+        colors: ['Noir', 'Beige', 'Gris souris'],
+        images: ['images/p_pantalon_1.jpg', 'images/p_pantalon_2.jpg', 'images/p_pantalon_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 pièce', total: 2400 },
+          { qty: 2, label: '2 pièces', total: 4400 }
+        ]
+      },
+      {
+        id: 'robe_sans_manche',
+        name: 'Robe sans manche',
+        category: 'summer',
+        price: 2500,
+        oldPrice: 3100,
+        description: 'Robe sans manche minimaliste, idéale sous un kimono ou un blazer d’été.',
+        colors: ['Noir', 'Beige', 'Écru', 'Olive'],
+        images: ['images/robe_sans_manche_1.jpg', 'images/robe_sans_manche_2.jpg', 'images/robe_sans_manche_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 robe', total: 2500 },
+          { qty: 2, label: '2 robes', total: 4600 }
+        ]
+      },
+      {
+        id: 'ensemble_sidra',
+        name: 'Ensemble Sidra',
+        category: 'summer',
+        price: 3500,
+        oldPrice: 4200,
+        description: 'Ensemble Sidra chic et léger, pensé pour allier élégance et aisance.',
+        colors: ['Beige', 'Noir', 'Bleu ciel'],
+        images: ['images/ensemble_sidra_1.jpg', 'images/ensemble_sidra_2.jpg', 'images/ensemble_sidra_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 ensemble', total: 3500 },
+          { qty: 2, label: '2 ensembles', total: 6500 }
+        ]
+      },
+
+      // --------- VÊTEMENTS TA3 CHTA (Hiver) ---------
+      {
+        id: 'hijab_chta',
+        name: 'Hijab Chta',
+        category: 'winter',
+        price: 2800,
+        oldPrice: 3500,
+        description: 'Hijab d’hiver chaud et couvrant, tissu épais de qualité pour affronter le froid.',
+        colors: ['Noir', 'Marron', 'Bordeaux', 'Gris anthracite'],
+        images: ['images/hijab_chta_1.jpg', 'images/hijab_chta_2.jpg', 'images/hijab_chta_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 pièce', total: 2800 },
+          { qty: 2, label: '2 pièces (Offre hiver)', total: 5200 }
+        ]
+      },
+      {
+        id: 'ensemble_maram',
+        name: 'Ensemble Maram',
+        category: 'winter',
+        price: 3200,
+        oldPrice: 3900,
+        description: 'Ensemble Maram composé d’une jupe fluide et d’un pull assorti confortable.',
+        colors: ['Noir', 'Beige', 'Camel', 'Gris'],
+        images: ['images/ensemble_maram_1.jpg', 'images/ensemble_maram_2.jpg', 'images/ensemble_maram_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 ensemble (Jupe + Pull)', total: 3200 },
+          { qty: 2, label: '2 ensembles', total: 6000 }
+        ]
+      },
+      {
+        id: 'ensemble_affaf',
+        name: 'Ensemble Affaf',
+        category: 'winter',
+        price: 3400,
+        oldPrice: 4100,
+        description: 'Ensemble Affaf de saison froide, coupe moderne et tissu chaud très doux.',
+        colors: ['Noir', 'Chocolat', 'Taupe', 'Bleu marine'],
+        images: ['images/ensemble_affaf_1.jpg', 'images/ensemble_affaf_2.jpg', 'images/ensemble_affaf_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 ensemble', total: 3400 },
+          { qty: 2, label: '2 ensembles', total: 6400 }
+        ]
+      },
+      {
+        id: 'pull_sans_manche',
+        name: 'Pull sans manche',
+        category: 'winter',
+        price: 1800,
+        oldPrice: 2300,
+        description: 'Pull sans manche facile à superposer sur une chemise ou un sous-pull.',
+        colors: ['Noir', 'Beige', 'Gris', 'Marron'],
+        images: ['images/pull_sans_manche_1.jpg', 'images/pull_sans_manche_2.jpg', 'images/pull_sans_manche_3.jpg'],
+        offers: [
+          { qty: 1, label: '1 pull', total: 1800 },
+          { qty: 2, label: '2 pulls', total: 3300 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. ÉTAT & NAVIGATION
+    // =========================================================================
+    let activeCategory = 'summer';
+    let activeProduct = null;
+    let selectedOfferIdx = 0;
+    let selectedColor = '';
+    let selectedShipping = 'bureau';
+    let selectedPhotoIdx = 0;
+
+    function formatDA(n) {
+      return Number(n || 0).toLocaleString('fr-DZ') + ' DA';
+    }
+
+    function showSection(id) {
+      ['view-home', 'view-category', 'view-product'].forEach(secId => {
+        document.getElementById(secId).classList.toggle('hidden', secId !== id);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      showSection('view-home');
+    }
+
+    function openCategory(cat) {
+      activeCategory = cat;
+      const isSummer = cat === 'summer';
+      const items = PRODUCTS.filter(p => p.category === cat);
+
+      const badge = document.getElementById('category-badge');
+      badge.textContent = isSummer ? 'Collection Été' : 'Collection Hiver';
+      badge.className = isSummer
+        ? 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-white text-slate-900'
+        : 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-slate-900 text-white';
+
+      document.getElementById('category-title').textContent = isSummer ? 'Vêtements ta3 Sif' : 'Vêtements ta3 Chta';
+      document.getElementById('category-subtitle').textContent = isSummer
+        ? 'Cliquez sur un nuage pour voir les photos, l’offre et les frais de livraison.'
+        : 'Articles chauds de la collection hiver — cliquez pour ouvrir la fiche produit.';
+
+      const grid = document.getElementById('articles-grid');
+      grid.innerHTML = items.map(item => `
+        <button onclick="openProduct('${item.id}')" class="article-cloud ${!isSummer ? 'article-cloud-winter' : ''} p-5 sm:p-6 text-center flex flex-col items-center justify-between min-h-[168px] active:scale-[0.97] transition">
+          <div class="w-12 h-8 rounded-full ${isSummer ? 'bg-sky-100 text-sky-700' : 'bg-slate-800 text-sky-200'} flex items-center justify-center mb-3 shadow-inner">
+            ${isSummer
+              ? '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h11a4 4 0 00.5-7.96A5.5 5.5 0 007.2 9.2 4 4 0 006 19z"/></svg>'
+              : '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M6 15h11a4 4 0 00.5-7.96A5.5 5.5 0 007.2 5.2 4 4 0 006 15z"/><path d="M9 17l-1 3M13 17l-1 3M17 17l-1 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+            }
+          </div>
+          <span class="font-serif text-xl sm:text-2xl font-bold text-slate-900 leading-tight">${item.name}</span>
+          <span class="mt-3 px-3 py-1 rounded-full bg-slate-900 text-white text-[11px] font-extrabold tabular-nums">
+            ${formatDA(item.price)}
+          </span>
+        </button>
+      `).join('');
+
+      showSection('view-category');
+    }
+
+    function backToCategory() {
+      openCategory(activeCategory);
+    }
+
+    function openProduct(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+
+      activeProduct = prod;
+      activeCategory = prod.category;
+      selectedOfferIdx = 0;
+      selectedColor = prod.colors[0] || '';
+      selectedShipping = 'bureau';
+      selectedPhotoIdx = 0;
+
+      const isSummer = prod.category === 'summer';
+      document.getElementById('back-to-cat-btn').textContent = isSummer ? '← Retour Sif' : '← Retour Chta';
+      document.getElementById('product-cat-pill').textContent = isSummer ? 'Vêtements ta3 Sif' : 'Vêtements ta3 Chta';
+      document.getElementById('product-title').textContent = prod.name;
+      document.getElementById('product-desc').textContent = prod.description;
+      document.getElementById('product-price').textContent = formatDA(prod.price);
+      document.getElementById('product-old-price').textContent = formatDA(prod.oldPrice);
+
+      document.getElementById('ship-bureau-price').textContent = formatDA(DELIVERY_FEES.bureau);
+      document.getElementById('ship-domicile-price').textContent = formatDA(DELIVERY_FEES.domicile);
+      document.getElementById('order-feedback').classList.add('hidden');
+
+      renderProductGallery();
+      renderProductOffers();
+      renderProductColors();
+      updateShippingUI();
+      updateOrderTotal();
+
+      showSection('view-product');
+    }
+
+    function renderProductGallery() {
+      if (!activeProduct) return;
+      const src = activeProduct.images[selectedPhotoIdx] || '';
+      const mainBox = document.getElementById('product-main-photo');
+      mainBox.innerHTML = `
+        <img
+          src="${src}"
+          alt="${activeProduct.name}"
+          class="w-full h-full object-cover absolute inset-0"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <div class="hidden flex-col items-center justify-center text-center gap-2 p-6">
+          <div class="w-16 h-16 rounded-full bg-white shadow flex items-center justify-center text-sky-500">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l4.586-4.586a2 2 0 012.828 0L16 17m-2-2l1.586-1.586a2 2 0 012.828 0L21 16m-5-9h.01M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <span class="font-serif text-2xl font-bold text-slate-900">${activeProduct.name}</span>
+          <span class="text-xs text-slate-600 font-medium">Photo ${selectedPhotoIdx + 1} (${src})</span>
+        </div>
+      `;
+
+      const thumbs = document.getElementById('product-thumbs');
+      thumbs.innerHTML = activeProduct.images.map((imgSrc, idx) => `
+        <button type="button" onclick="selectPhoto(${idx})" class="aspect-square rounded-2xl overflow-hidden border-2 ${idx === selectedPhotoIdx ? 'border-slate-900 shadow-md' : 'border-sky-200 opacity-75'} bg-sky-50 relative flex items-center justify-center">
+          <img
+            src="${imgSrc}"
+            alt="${activeProduct.name} ${idx + 1}"
+            class="w-full h-full object-cover"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <span class="hidden text-[11px] font-bold text-slate-700">Photo ${idx + 1}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectPhoto(idx) {
+      selectedPhotoIdx = idx;
+      renderProductGallery();
+    }
+
+    function renderProductOffers() {
+      const box = document.getElementById('product-offers-list');
+      box.innerHTML = activeProduct.offers.map((of, idx) => `
+        <button type="button" onclick="selectOffer(${idx})" class="p-3 rounded-2xl border-2 text-left transition flex items-center justify-between gap-2 ${idx === selectedOfferIdx ? 'border-slate-900 bg-sky-50 shadow-sm' : 'border-slate-200 bg-white'}">
+          <span class="text-xs font-extrabold text-slate-900">${of.label}</span>
+          <span class="text-sm font-extrabold text-slate-900 tabular-nums">${formatDA(of.total)}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectOffer(idx) {
+      selectedOfferIdx = idx;
+      renderProductOffers();
+      updateOrderTotal();
+    }
+
+    function renderProductColors() {
+      const box = document.getElementById('product-colors-list');
+      box.innerHTML = activeProduct.colors.map(col => `
+        <button type="button" onclick="selectColor('${col.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-full text-xs font-bold border-2 transition ${col === selectedColor ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-900'}">
+          ${col}
+        </button>
+      `).join('');
+    }
+
+    function selectColor(col) {
+      selectedColor = col;
+      renderProductColors();
+    }
+
+    function selectShipping(type) {
+      selectedShipping = type;
+      updateShippingUI();
+      updateOrderTotal();
+    }
+
+    function updateShippingUI() {
+      const b = document.getElementById('ship-bureau-btn');
+      const d = document.getElementById('ship-domicile-btn');
+      b.className = selectedShipping === 'bureau'
+        ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
+        : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
+      d.className = selectedShipping === 'domicile'
+        ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
+        : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
+    }
+
+    function updateOrderTotal() {
+      if (!activeProduct) return;
+      const offer = activeProduct.offers[selectedOfferIdx] || activeProduct.offers[0];
+      const shipFee = DELIVERY_FEES[selectedShipping] || 0;
+      const total = offer.total + shipFee;
+      document.getElementById('order-total-price').textContent = formatDA(total);
+      document.getElementById('order-summary-detail').textContent = `${offer.label} (${selectedColor || 'Standard'}) + livraison ${selectedShipping === 'bureau' ? 'Stop Desk' : 'Domicile'}`;
+    }
+
+    function submitDemoOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('cust-name').value.trim();
+      const wilaya = document.getElementById('cust-wilaya').value.trim();
+      const fb = document.getElementById('order-feedback');
+      fb.textContent = `Merci ${name} ! Demande enregistrée pour ${activeProduct.name} (${wilaya}). Nous vous connecterons ce formulaire à Google Sheets / Meta Pixel juste après.`;
+      fb.classList.remove('hidden');
+    }
+
+    // Initialisation
+    document.getElementById('count-summer').textContent = PRODUCTS.filter(p => p.category === 'summer').length + ' articles';
+    document.getElementById('count-winter').textContent = PRODUCTS.filter(p => p.category === 'winter').length + ' articles';
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
