@@ -32,6 +32,15 @@
       color: #0F172A;
       min-height: 100vh;
       overflow-x: hidden;
+      transition: background 0.6s ease, color 0.4s ease;
+    }
+
+    /* =====================================================================
+       MODE ORAGEUX / SOMBRE POUR LA COLLECTION HIVER
+       ===================================================================== */
+    body.winter-theme {
+      background: linear-gradient(180deg, #060B16 0%, #0F172A 32%, #1E293B 68%, #0B1220 100%);
+      color: #F8FAFC;
     }
 
     /* Nuages décoratifs en arrière-plan */
@@ -42,6 +51,7 @@
       filter: blur(1px);
       pointer-events: none;
       z-index: 0;
+      transition: background 0.6s ease, opacity 0.6s ease, filter 0.6s ease;
     }
     .bg-cloud::before,
     .bg-cloud::after {
@@ -62,6 +72,92 @@
     .c3::before { width: 60px; height: 60px; top: -28px; left: 24px; }
     .c3::after { width: 76px; height: 76px; top: -34px; right: 18px; }
 
+    /* Nuages sombres (sma msa7ba) en mode hiver */
+    body.winter-theme .bg-cloud {
+      background: rgba(30, 41, 59, 0.92);
+      filter: blur(2px);
+      opacity: 0.85;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.6);
+    }
+
+    /* Couche de pluie & éclair (visible seulement en winter-theme) */
+    #storm-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+      overflow: hidden;
+    }
+    body.winter-theme #storm-overlay {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Flash de tonnerre (ra3da) */
+    .lightning-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 60% 12%, rgba(224, 242, 254, 0.55), rgba(148, 163, 184, 0.14) 45%, rgba(15, 23, 42, 0) 75%);
+      opacity: 0;
+      pointer-events: none;
+      animation: lightning 8.5s infinite;
+    }
+    @keyframes lightning {
+      0%, 84%, 100% { opacity: 0; }
+      85% { opacity: 0.8; }
+      86% { opacity: 0.15; }
+      87.2% { opacity: 0.95; }
+      89% { opacity: 0; }
+    }
+
+    /* Pluie globale qui tombe */
+    .sky-rain {
+      position: absolute;
+      top: -80px;
+      width: 1.5px;
+      height: 75px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0), rgba(186, 230, 253, 0.62));
+      animation: skyFall linear infinite;
+      transform: rotate(10deg);
+    }
+    @keyframes skyFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(10deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(115vh) translateX(-90px) rotate(10deg); opacity: 0; }
+    }
+
+    /* Adaptation Header & textes en mode sombre */
+    body.winter-theme #site-header-bar {
+      background: rgba(15, 23, 42, 0.82);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+    body.winter-theme #brand-text {
+      color: #F8FAFC;
+    }
+    body.winter-theme #category-title {
+      color: #F8FAFC;
+      text-shadow: 0 4px 20px rgba(2, 6, 23, 0.7);
+    }
+    body.winter-theme #category-subtitle {
+      color: #CBD5E1;
+    }
+    body.winter-theme #site-footer {
+      color: #94A3B8;
+    }
+    body.winter-theme .back-pill {
+      background: rgba(30, 41, 59, 0.9);
+      color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    body.winter-theme .back-pill:hover {
+      background: rgba(51, 65, 85, 0.95);
+    }
+
     @keyframes drift {
       0% { transform: translateX(-12vw); }
       100% { transform: translateX(112vw); }
@@ -79,7 +175,7 @@
     .float-delay { animation: floatSlow 5.4s ease-in-out infinite; animation-delay: 0.9s; }
 
     /* =====================================================================
-       CARTES COLLECTION — VRAI STYLE NUAGE 3D (Sans aucune déformation)
+       CARTES COLLECTION — VRAI STYLE NUAGE 3D (Sans déformation)
        ===================================================================== */
     .cloud-3d-wrap {
       position: relative;
@@ -103,14 +199,9 @@
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
 
-    .cloud-3d-card:hover {
-      transform: translateY(-8px) scale(1.015);
-    }
-    .cloud-3d-card:active {
-      transform: scale(0.98);
-    }
+    .cloud-3d-card:hover { transform: translateY(-8px) scale(1.015); }
+    .cloud-3d-card:active { transform: scale(0.98); }
 
-    /* Boules (puffs) rondes parfaites en haut du nuage */
     .cloud-puffs {
       position: absolute;
       inset: 0;
@@ -122,7 +213,7 @@
       border-radius: 50%;
     }
 
-    /* --- Nuage Été 3D (Blanc laiteux + reflet ciel) --- */
+    /* Nuage Été 3D */
     .cloud-summer {
       background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 58%, #DFF2FE 100%);
       box-shadow:
@@ -133,20 +224,15 @@
     }
     .cloud-summer .cloud-puff {
       background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F4FAFF 62%, #E0F2FE 100%);
-      box-shadow:
-        inset 0 10px 18px rgba(255, 255, 255, 1),
-        0 -8px 20px rgba(255, 255, 255, 0.35);
+      box-shadow: inset 0 10px 18px rgba(255, 255, 255, 1), 0 -8px 20px rgba(255, 255, 255, 0.35);
     }
     .cloud-summer .puff-1 { width: 112px; height: 112px; top: -42px; left: 10%; }
     .cloud-summer .puff-2 { width: 144px; height: 144px; top: -60px; left: 50%; transform: translateX(-50%); }
     .cloud-summer .puff-3 { width: 104px; height: 104px; top: -38px; right: 10%; }
 
-    /* Masque lisse pour fusionner les boules avec le corps */
     .cloud-seam-summer {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 76px;
       border-radius: 56px 56px 0 0;
       background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
@@ -154,7 +240,7 @@
       pointer-events: none;
     }
 
-    /* --- Nuage Hiver 3D (Gris ardoise profond + reflet lune) --- */
+    /* Nuage Hiver 3D */
     .cloud-winter {
       background: linear-gradient(180deg, #475569 0%, #273449 52%, #0F172A 100%);
       box-shadow:
@@ -165,9 +251,7 @@
     }
     .cloud-winter .cloud-puff {
       background: radial-gradient(circle at 38% 28%, #64748B 0%, #3E4D63 58%, #273449 100%);
-      box-shadow:
-        inset 0 10px 18px rgba(226, 232, 240, 0.24),
-        0 -8px 20px rgba(15, 23, 42, 0.22);
+      box-shadow: inset 0 10px 18px rgba(226, 232, 240, 0.24), 0 -8px 20px rgba(15, 23, 42, 0.22);
     }
     .cloud-winter .puff-1 { width: 112px; height: 112px; top: -42px; left: 10%; }
     .cloud-winter .puff-2 { width: 144px; height: 144px; top: -60px; left: 50%; transform: translateX(-50%); }
@@ -175,9 +259,7 @@
 
     .cloud-seam-winter {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 76px;
       border-radius: 56px 56px 0 0;
       background: linear-gradient(180deg, #475569 0%, #324156 100%);
@@ -185,7 +267,6 @@
       pointer-events: none;
     }
 
-    /* Ombre douce au sol sous le nuage 3D */
     .cloud-floor-shadow {
       width: 72%;
       height: 18px;
@@ -195,20 +276,16 @@
       pointer-events: none;
     }
 
-    /* Pluie subtile sous le nuage hiver */
     .rain-container {
       position: absolute;
-      left: 16%;
-      right: 16%;
-      bottom: -24px;
+      left: 16%; right: 16%; bottom: -24px;
       height: 36px;
       pointer-events: none;
       z-index: 0;
     }
     .rain-drop {
       position: absolute;
-      width: 3px;
-      height: 14px;
+      width: 3px; height: 14px;
       border-radius: 999px;
       background: linear-gradient(180deg, rgba(186, 230, 253, 0.9), rgba(56, 189, 248, 0.25));
       animation: fall linear infinite;
@@ -219,13 +296,10 @@
       100% { transform: translateY(26px); opacity: 0; }
     }
 
-    /* Halo du soleil */
     .sun-badge {
       position: absolute;
-      top: -66px;
-      right: 12%;
-      width: 58px;
-      height: 58px;
+      top: -66px; right: 12%;
+      width: 58px; height: 58px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #FEF08A 0%, #FACC15 55%, #F59E0B 100%);
       box-shadow: 0 0 28px rgba(250, 204, 21, 0.7), inset 0 -4px 8px rgba(217, 119, 6, 0.4);
@@ -234,7 +308,7 @@
     }
 
     /* =====================================================================
-       CARTES PRODUITS — MINI NUAGES 3D GONFLÉS (Zero déformation)
+       CARTES PRODUITS — MINI NUAGES 3D (Clairs en Été, Foncés en Hiver)
        ===================================================================== */
     .mini-cloud-wrap {
       position: relative;
@@ -256,12 +330,8 @@
       cursor: pointer;
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
     }
-    .mini-cloud-card:hover {
-      transform: translateY(-6px) scale(1.025);
-    }
-    .mini-cloud-card:active {
-      transform: scale(0.96);
-    }
+    .mini-cloud-card:hover { transform: translateY(-6px) scale(1.025); }
+    .mini-cloud-card:active { transform: scale(0.96); }
 
     .mini-cloud-summer {
       background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 65%, #D8EEFD 100%);
@@ -270,12 +340,15 @@
         inset 0 8px 14px rgba(255, 255, 255, 1),
         inset 0 -10px 18px rgba(125, 211, 252, 0.48);
     }
+
+    /* Mini nuage 3D FONCÉ pour Collection Hiver */
     .mini-cloud-winter {
-      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 72%, #CBD5E1 100%);
+      background: linear-gradient(180deg, #475569 0%, #273449 55%, #0F172A 100%);
       box-shadow:
-        0 18px 30px -10px rgba(15, 23, 42, 0.32),
-        inset 0 8px 14px rgba(255, 255, 255, 1),
-        inset 0 -10px 18px rgba(148, 163, 184, 0.45);
+        0 20px 34px -10px rgba(2, 6, 23, 0.72),
+        0 4px 12px rgba(15, 23, 42, 0.45),
+        inset 0 8px 14px rgba(203, 213, 225, 0.24),
+        inset 0 -12px 20px rgba(2, 6, 23, 0.85);
     }
 
     .mini-puffs {
@@ -293,8 +366,8 @@
       box-shadow: inset 0 6px 12px rgba(255, 255, 255, 1);
     }
     .mini-cloud-winter .mini-puff {
-      background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F1F5F9 68%, #E2E8F0 100%);
-      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 1);
+      background: radial-gradient(circle at 38% 28%, #64748B 0%, #3E4D63 60%, #273449 100%);
+      box-shadow: inset 0 6px 12px rgba(226, 232, 240, 0.22);
     }
     .mp-1 { width: 58px; height: 58px; top: -20px; left: 16%; }
     .mp-2 { width: 76px; height: 76px; top: -30px; left: 50%; transform: translateX(-50%); }
@@ -302,9 +375,7 @@
 
     .mini-seam {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       height: 44px;
       border-radius: 36px 36px 0 0;
       z-index: 1;
@@ -314,7 +385,7 @@
       background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
     }
     .mini-cloud-winter .mini-seam {
-      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
     }
 
     .view-enter {
@@ -328,26 +399,32 @@
 </head>
 <body class="relative">
 
+  <!-- Couche orageuse (pluie + éclair) active uniquement en mode Hiver -->
+  <div id="storm-overlay" aria-hidden="true">
+    <div class="lightning-flash"></div>
+    <div id="sky-rain-layer"></div>
+  </div>
+
   <div class="bg-cloud c1"></div>
   <div class="bg-cloud c2"></div>
   <div class="bg-cloud c3"></div>
 
   <!-- HEADER -->
   <header class="sticky top-0 z-30 px-4 pt-3 pb-2">
-    <div class="max-w-4xl mx-auto bg-white/85 backdrop-blur-md border border-white rounded-full px-4 py-2.5 shadow-lg flex items-center justify-between gap-3">
+    <div id="site-header-bar" class="max-w-4xl mx-auto bg-white/85 backdrop-blur-md border border-white rounded-full px-4 py-2.5 shadow-lg flex items-center justify-between gap-3 transition-all duration-300">
       <button onclick="goHome()" class="flex items-center gap-2.5 text-left active:scale-95 transition">
         <div class="w-10 h-10 rounded-full bg-white border border-sky-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
           <img src="images/logo.png" alt="Fashion Cloud" class="w-full h-full object-contain" />
           <span class="hidden font-serif font-bold text-slate-900 text-lg">FC</span>
         </div>
-        <span class="font-serif text-2xl font-bold text-slate-900 tracking-tight" data-i18n="brand">Fashion Cloud</span>
+        <span id="brand-text" class="font-serif text-2xl font-bold text-slate-900 tracking-tight transition-colors" data-i18n="brand">Fashion Cloud</span>
       </button>
 
       <div class="flex items-center gap-2">
         <button onclick="openCategory('summer')" class="px-3.5 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-slate-900 text-xs font-bold transition">
           <span data-i18n="nav_sif">Été</span>
         </button>
-        <button onclick="openCategory('winter')" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+        <button onclick="openCategory('winter')" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition border border-slate-700">
           <span data-i18n="nav_chta">Hiver</span>
         </button>
       </div>
@@ -388,11 +465,9 @@
                 <span class="px-4 py-1 rounded-full bg-sky-100/90 text-sky-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm" data-i18n="col_summer">
                   Collection Été
                 </span>
-
                 <h2 class="font-serif text-4xl font-bold text-slate-900 leading-tight" data-i18n="title_sif">
                   Vêtements d'Été
                 </h2>
-
                 <p class="text-xs sm:text-sm text-slate-600 font-medium max-w-[260px] leading-relaxed" data-i18n="desc_sif">
                   Hijabs légers, pulls sans manche, robes et modèles fluides pour les beaux jours.
                 </p>
@@ -424,11 +499,9 @@
                 <span class="px-4 py-1 rounded-full bg-white/15 border border-white/25 text-sky-100 text-[11px] font-extrabold uppercase tracking-wider" data-i18n="col_winter">
                   Collection Hiver
                 </span>
-
                 <h2 class="font-serif text-4xl font-bold text-white leading-tight" data-i18n="title_chta">
                   Vêtements d'Hiver
                 </h2>
-
                 <p class="text-xs sm:text-sm text-slate-200 font-medium max-w-[260px] leading-relaxed" data-i18n="desc_chta">
                   Ensembles chauds, jupes, pantalons et hijabs d'hiver élégants et confortables.
                 </p>
@@ -458,7 +531,7 @@
     <!-- VUE 2 : ARTICLES -->
     <section id="view-category" class="hidden view-enter space-y-6">
       <div class="flex items-center justify-between gap-3 flex-wrap">
-        <button onclick="goHome()" class="px-4 py-2 rounded-full bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition" data-i18n="back_home">
+        <button onclick="goHome()" class="back-pill px-4 py-2 rounded-full bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition" data-i18n="back_home">
           &larr; Retour aux 2 nuages
         </button>
         <span id="category-badge" class="px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm"></span>
@@ -475,13 +548,13 @@
     <!-- VUE 3 : LANDING PAGE -->
     <section id="view-product" class="hidden view-enter space-y-5 max-w-4xl mx-auto">
       <div class="flex items-center justify-between gap-2">
-        <button onclick="backToCategory()" class="px-4 py-2 rounded-full bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition" data-i18n="back">
+        <button onclick="backToCategory()" class="back-pill px-4 py-2 rounded-full bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition" data-i18n="back">
           &larr; Retour
         </button>
-        <span id="product-cat-pill" class="px-3.5 py-1.5 rounded-full bg-white/85 text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm"></span>
+        <span id="product-cat-pill" class="px-3.5 py-1.5 rounded-full bg-white/90 text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm"></span>
       </div>
 
-      <div class="bg-white/95 backdrop-blur-md rounded-[48px] p-5 sm:p-7 shadow-2xl border-2 border-white space-y-6">
+      <div class="bg-white/95 text-slate-900 backdrop-blur-md rounded-[48px] p-5 sm:p-7 shadow-2xl border-2 border-white space-y-6">
         <!-- Galerie Photos -->
         <div class="space-y-3">
           <div id="product-main-photo" class="aspect-[4/5] w-full rounded-[38px] bg-sky-50 border border-sky-100 flex flex-col items-center justify-center p-6 overflow-hidden relative"></div>
@@ -513,7 +586,7 @@
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900" data-i18n="ship_fee">Frais de livraison</h3>
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <button type="button" id="ship-bureau-btn" onclick="selectShipping('bureau')" class="p-3 rounded-2xl border-2 text-left transition">
-              <span class="block font-extrabold text-slate-900" data-i18n="ship_stopdesk">Stop Desk (Nord-Ouest)</span>
+              <span class="block font-extrabold text-slate-900" data-i18n="ship_stopdesk">Stop Desk (Noest)</span>
               <span id="ship-bureau-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">400 DA</span>
             </button>
             <button type="button" id="ship-domicile-btn" onclick="selectShipping('domicile')" class="p-3 rounded-2xl border-2 text-left transition">
@@ -528,19 +601,30 @@
           <h3 class="font-serif text-2xl font-bold text-slate-900" data-i18n="order_title">Commander maintenant</h3>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input id="cust-name" type="text" required placeholder="Nom complet" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm focus:outline-none focus:border-sky-500" />
-            <input id="cust-phone" type="tel" required placeholder="Téléphone (ex: 0550...)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm focus:outline-none focus:border-sky-500" />
+            <input id="cust-name" type="text" required placeholder="Nom complet" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500" />
+            <input id="cust-phone" type="tel" required placeholder="Téléphone (ex: 0550...)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <select id="wilaya-select" onchange="onWilayaChange()" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm focus:outline-none focus:border-sky-500"></select>
+              <label for="wilaya-select" class="block text-[11px] font-bold uppercase text-slate-500 mb-1 px-1">Wilaya</label>
+              <select id="wilaya-select" onchange="onWilayaChange()" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500"></select>
             </div>
             <div>
-              <select id="commune-select" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm focus:outline-none focus:border-sky-500">
+              <label for="commune-select" class="block text-[11px] font-bold uppercase text-slate-500 mb-1 px-1">Commune</label>
+              <select id="commune-select" onchange="onCommuneChange()" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
                 <option value="" disabled selected>Choisir une commune...</option>
               </select>
             </div>
+          </div>
+
+          <!-- NOUVELLE OPTION : Sélection Stop Desk Noest (visible seulement si Stop Desk choisi) -->
+          <div id="stopdesk-wrapper" class="rounded-2xl bg-slate-50 border border-sky-200 p-3.5 space-y-2">
+            <label for="stopdesk-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
+              Point Stop Desk Noest
+            </label>
+            <p id="stopdesk-notice" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></p>
+            <select id="stopdesk-select" class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500"></select>
           </div>
 
           <!-- Récapitulatif Total -->
@@ -563,31 +647,31 @@
 
   </main>
 
-  <footer class="relative z-10 text-center pb-8 px-4 text-xs text-slate-800 font-semibold">
+  <footer id="site-footer" class="relative z-10 text-center pb-8 px-4 text-xs text-slate-800 font-semibold transition-colors">
     &copy; <span id="footer-year"></span> Fashion Cloud — <span data-i18n="rights">Tous droits réservés</span>
   </footer>
 
   <script>
     // =========================================================================
-    // 58 WILAYAS ET COMMUNES
+    // 58 WILAYAS (Fallback inline) + chargement automatique des 1541 communes
     // =========================================================================
     const ALGERIA_DATA = [
-      { code: "01", name: "01 - Adrar", communes: ["Adrar", "Fenoughil", "Reggane", "In Salah", "Tsabit", "Zaouiet Kounta", "Timimoun", "Ouled Said", "Charouine", "Metarfa", "Ouled Aissa", "Deldoul"] },
-      { code: "02", name: "02 - Chlef", communes: ["Chlef", "Tenes", "Ouled Fares", "Benairia", "Boukadir", "Sobha", "Ouled Ben Abdelkader", "Ouled Abbes", "Ouled Mohamed", "Sedjerara", "Oued Fodda", "Ammi Moussa"] },
-      { code: "03", name: "03 - Laghouat", communes: ["Laghouat", "Ksar El Hirane", "Aflou", "Gueltat Sidi Saad", "El Ghicha", "Brida", "Tadjrouna", "Sidi Makhlouf", "Hassi R'Mel"] },
+      { code: "01", name: "01 - Adrar", communes: ["Adrar", "Fenoughil", "Reggane", "Tsabit", "Zaouiet Kounta", "Charouine", "Aoulef", "Tamest"] },
+      { code: "02", name: "02 - Chlef", communes: ["Chlef", "Tenes", "Ouled Fares", "Benairia", "Boukadir", "Sobha", "Ouled Ben Abdelkader", "Ouled Abbes", "Oued Fodda", "El Karimia"] },
+      { code: "03", name: "03 - Laghouat", communes: ["Laghouat", "Ksar El Hirane", "Aflou", "Gueltat Sidi Saad", "El Ghicha", "Brida", "Sidi Makhlouf", "Hassi R'Mel"] },
       { code: "04", name: "04 - Oum El Bouaghi", communes: ["Oum El Bouaghi", "Ain Beida", "Ain M'lila", "Meskiana", "Souk Naamane", "Sigus", "Fkirina", "Ksar Sbahi", "Ain Fakroun"] },
       { code: "05", name: "05 - Batna", communes: ["Batna", "Barika", "Merouana", "Ain Touta", "N'Gaous", "Arris", "Tkout", "Timgad", "Djezzar", "Ras El Aioun"] },
       { code: "06", name: "06 - Béjaïa", communes: ["Bejaia", "Akbou", "Kherrata", "El Kseur", "Seddouk", "Tichy", "Sidi Aich", "Amizour", "Souk El Tenine"] },
-      { code: "07", name: "07 - Biskra", communes: ["Biskra", "Tolga", "Sidi Okba", "Ouled Djellal", "El Kantara", "Zeribet El Oued", "M'Chouneche", "Foughala"] },
+      { code: "07", name: "07 - Biskra", communes: ["Biskra", "Tolga", "Sidi Okba", "El Kantara", "Zeribet El Oued", "M'Chouneche", "Foughala"] },
       { code: "08", name: "08 - Béchar", communes: ["Bechar", "Abadla", "Kenadsa", "Taghit", "Lahmar", "Mechraa Houari Boumedienne"] },
       { code: "09", name: "09 - Blida", communes: ["Blida", "Boufarik", "Larbaa", "El Affroun", "Beni Mered", "Meftah", "Bouinan", "Mouzaia", "Oued Alleug"] },
       { code: "10", name: "10 - Bouira", communes: ["Bouira", "Sour El Ghozlane", "Lakhdaria", "Ain Bessem", "Kadiria", "Djebahia", "M'Chedallah", "Bechloul"] },
-      { code: "11", name: "11 - Tamanrasset", communes: ["Tamanrasset", "In Ghar", "In Amguel", "Idles", "Abalessa", "Tazrouk"] },
+      { code: "11", name: "11 - Tamanrasset", communes: ["Tamanrasset", "In Amguel", "Idles", "Abalessa", "Tazrouk"] },
       { code: "12", name: "12 - Tébessa", communes: ["Tebessa", "Bir El Ater", "Cheria", "Ouenza", "El Aouinet", "Morsott", "Negrine", "Bedjene"] },
       { code: "13", name: "13 - Tlemcen", communes: ["Tlemcen", "Maghnia", "Ghazaouet", "Nedroma", "Remchi", "Hennaya", "Sabra", "Beni Snous"] },
       { code: "14", name: "14 - Tiaret", communes: ["Tiaret", "Frenda", "Sougueur", "Ksar Chellala", "Hamadia", "Ain Deheb", "Mehdia"] },
       { code: "15", name: "15 - Tizi Ouzou", communes: ["Tizi Ouzou", "Azazga", "Draa Ben Khedda", "Boghni", "Draa El Mizan", "Ouacif", "Ain El Hammam", "Larbaa Nath Irathen"] },
-      { code: "16", name: "16 - Alger", communes: ["Alger-Centre", "El Biar", "Chereaga", "Dely Ibrahim", "Bab Ezzouar", "Dar El Beida", "Baraki", "Rouiba", "Zeralda", "Sidi M'Hamed", "Bordj El Kiffan", "Draria"] },
+      { code: "16", name: "16 - Alger", communes: ["Alger Centre", "Bir Mourad Rais", "Bab Ezzouar", "Cheraga", "El Biar", "Dely Ibrahim", "Dar El Beida", "Baraki", "Rouiba", "Zeralda", "Sidi M'Hamed", "Bordj El Kiffan", "Draria", "Kouba", "Hydra", "Hussein Dey"] },
       { code: "17", name: "17 - Djelfa", communes: ["Djelfa", "Ain Oussara", "Messaad", "Hassi Bahbah", "Sidi Laadjel", "Birine", "Ain El Ibel"] },
       { code: "18", name: "18 - Jijel", communes: ["Jijel", "El Milia", "Taher", "Chekfa", "Ziama Mansouriah", "Texenna", "El Ancer"] },
       { code: "19", name: "19 - Sétif", communes: ["Setif", "El Eulma", "Ain Arnat", "Ain Oulmene", "Bougaa", "Beni Ourtilane", "Amoucha", "Hammam Guergour"] },
@@ -597,40 +681,126 @@
       { code: "23", name: "23 - Annaba", communes: ["Annaba", "El Hadjar", "El Bouni", "Berrahal", "Sidi Amar", "Ain Berda"] },
       { code: "24", name: "24 - Guelma", communes: ["Guelma", "Heliopolis", "Guelaat Bou Sbaa", "Bouchegouf", "Ain Makhlouf", "Hammam Debagh"] },
       { code: "25", name: "25 - Constantine", communes: ["Constantine", "El Khroub", "Ain Smara", "Didouche Mourad", "Zighoud Youcef", "Ibn Ziad"] },
-      { code: "26", name: "26 - Médéa", communes: ["Medea", "Berrouaghia", "Ksar El Boukhari", "El Omaria", "Sidi Naamane", "Ouled Antar", "Tablat"] },
-      { code: "27", name: "27 - Mostaganem", communes: ["Mostaganem", "Ain Tedles", "Sidi Ali", "Mesra", "Hachana Ghelada", "Bouguirat"] },
+      { code: "26", name: "26 - Médéa", communes: ["Medea", "Berrouaghia", "Ksar El Boukhari", "El Omaria", "Sidi Naamane", "Tablat"] },
+      { code: "27", name: "27 - Mostaganem", communes: ["Mostaganem", "Ain Tedles", "Sidi Ali", "Mesra", "Bouguirat"] },
       { code: "28", name: "28 - M'Sila", communes: ["M'Sila", "Bou Saada", "Chellal", "Sidi Aissa", "Ain El Hadjel", "Magra"] },
       { code: "29", name: "29 - Mascara", communes: ["Mascara", "Mohammadia", "Sig", "Ghriss", "Tighennif", "Zahana"] },
-      { code: "30", name: "30 - Ouargla", communes: ["Ouargla", "Touggourt", "Hassi Messaoud", "El Hedjira", "N'Goussa", "Temacine"] },
+      { code: "30", name: "30 - Ouargla", communes: ["Ouargla", "Hassi Messaoud", "N'Goussa", "Rouissat"] },
       { code: "31", name: "31 - Oran", communes: ["Oran", "Es Senia", "Bir El Djir", "Arzew", "Bethioua", "Mers El Kebir", "Ain El Turck", "Boutlelis"] },
       { code: "32", name: "32 - El Bayadh", communes: ["El Bayadh", "Bougtoub", "Brezina", "Chellala", "Labiodh Sidi Cheikh"] },
-      { code: "33", name: "33 - Illizi", communes: ["Illizi", "Djanet", "Debdeb", "In Aménas"] },
+      { code: "33", name: "33 - Illizi", communes: ["Illizi", "Debdeb", "In Amenas"] },
       { code: "34", name: "34 - Bordj Bou Arreridj", communes: ["Bordj Bou Arreridj", "Ras El Oued", "Mansoura", "Bordj Ghedir", "Colla"] },
       { code: "35", name: "35 - Boumerdès", communes: ["Boumerdes", "Thenia", "Dellys", "Boudouaou", "Khemis El Khechna", "Baghlia", "Issers"] },
       { code: "36", name: "36 - El Tarf", communes: ["El Tarf", "El Kala", "Besbes", "Drean", "Bouhadjar"] },
-      { code: "37", name: "37 - Tindouf", communes: ["Tindouf"] },
+      { code: "37", name: "37 - Tindouf", communes: ["Tindouf", "Oum El Assel"] },
       { code: "38", name: "38 - Tissemsilt", communes: ["Tissemsilt", "Theniet El Had", "Lardjem", "Khemisti"] },
-      { code: "39", name: "39 - El Oued", communes: ["El Oued", "Guemar", "Debila", "Mih Ouansa", "Reguiba", "Djamaa"] },
+      { code: "39", name: "39 - El Oued", communes: ["El Oued", "Guemar", "Debila", "Mih Ouansa", "Reguiba"] },
       { code: "40", name: "40 - Khenchela", communes: ["Khenchela", "Kais", "Babbar", "Ouled Rechache", "Chechar"] },
-      { code: "41", name: "41 - Souk Ahras", communes: ["Souk Ahras", "Sedrata", "Taoura", "Mdaukheuch", "Khemissa"] },
+      { code: "41", name: "41 - Souk Ahras", communes: ["Souk Ahras", "Sedrata", "Taoura", "Khemissa"] },
       { code: "42", name: "42 - Tipaza", communes: ["Tipaza", "Cherchell", "Hadjout", "Kolea", "Damous", "Bou Ismail", "Fouka"] },
       { code: "43", name: "43 - Mila", communes: ["Mila", "Chelghoum Laid", "Ferdjioua", "Tadjenanet", "Teleghma", "Grarem Gouga"] },
-      { code: "44", name: "44 - Aïn Defla", communes: ["Ain Defla", "Khemis Miliana", "Miliana", "Attatba", "Riba", "El Attaf"] },
+      { code: "44", name: "44 - Aïn Defla", communes: ["Ain Defla", "Khemis Miliana", "Miliana", "El Attaf"] },
       { code: "45", name: "45 - Naâma", communes: ["Naama", "Mecheria", "Ain Sefra", "Tiout", "Asla"] },
       { code: "46", name: "46 - Aïn Témouchent", communes: ["Ain Temouchent", "Beni Saf", "Hammam Bou Hadjar", "El Malah"] },
-      { code: "47", name: "47 - Ghardaïa", communes: ["Ghardaia", "Berriane", "Metlili", "El Guerrara", "Zelfana", "El Menea"] },
-      { code: "48", name: "48 - Relizane", communes: ["Relizane", "Oued Rhiou", "Mazouna", "Mendès", "Yellel", "Zemmora"] },
+      { code: "47", name: "47 - Ghardaïa", communes: ["Ghardaia", "Berriane", "Metlili", "El Guerrara", "Zelfana"] },
+      { code: "48", name: "48 - Relizane", communes: ["Relizane", "Oued Rhiou", "Mazouna", "Mendes", "Yellel", "Zemmora"] },
       { code: "49", name: "49 - Timimoun", communes: ["Timimoun", "Ouled Said", "Charouine", "Metarfa", "Ouled Aissa", "Deldoul"] },
       { code: "50", name: "50 - Bordj Badji Mokhtar", communes: ["Bordj Badji Mokhtar", "Timiaouine"] },
       { code: "51", name: "51 - Ouled Djellal", communes: ["Ouled Djellal", "Sidi Khaled", "Ras El Miad", "Besbes"] },
       { code: "52", name: "52 - Béni Abbès", communes: ["Beni Abbes", "Ouled Khoudir", "Kerzaz", "Timoudi"] },
-      { code: "53", name: "53 - In Salah", communes: ["In Salah", "Foggaret Ezzoua", "Hassi Gara"] },
+      { code: "53", name: "53 - In Salah", communes: ["In Salah", "Foggaret Ezzoua", "In Ghar"] },
       { code: "54", name: "54 - In Guezzam", communes: ["In Guezzam", "Tin Zaouatine"] },
       { code: "55", name: "55 - Touggourt", communes: ["Touggourt", "Tebesbest", "Nezla", "Temacine"] },
-      { code: "56", name: "56 - Djanet", communes: ["Djanet", "Borj El Haouas"] },
+      { code: "56", name: "56 - Djanet", communes: ["Djanet", "Bordj El Haouas"] },
       { code: "57", name: "57 - El M'Ghair", communes: ["El M'Ghair", "Djamaa", "Oum Touyour"] },
       { code: "58", name: "58 - El Meniaa", communes: ["El Meniaa", "Hassi Gara", "Hassi Lefahal"] }
     ];
+
+    // =========================================================================
+    // STATIONS STOP DESK NOEST (par code wilaya)
+    // Les wilayas 01 à 19 contiennent les stations vérifiées;
+    // tu peux ajouter/modifier facilement n'importe quelle agence ici.
+    // =========================================================================
+    const NOEST_STOPDESKS = {
+      "01": [{ commune: "Adrar", label: "Noest Adrar — 02, Rue Nouari Miloud" }],
+      "02": [{ commune: "Chlef", label: "Noest Chlef — Rue Lac des Forêts (à côté du CNRC)" }],
+      "03": [{ commune: "Laghouat", label: "Noest Laghouat — Cité Al Ouiam (en face mosquée Hmmani)" }],
+      "04": [{ commune: "Ain M'lila", label: "Noest Ain Mlila — Cité Gazali, Bir Riche" }],
+      "05": [{ commune: "Batna", label: "Noest Batna — Cité 500 Logements, Kechida (en face mosquée El Ghoufran)" }],
+      "06": [{ commune: "Bejaia", label: "Noest Béjaïa — Bâtiment H, Promotion Somacob (Edimco)" }],
+      "07": [{ commune: "Biskra", label: "Noest Biskra — Cité 350 Logements, Bloc 09, Zone Ouest" }],
+      "08": [{ commune: "Bechar", label: "Noest Béchar — Cité 622 Logements Albadr N°02, Bloc 52" }],
+      "09": [{ commune: "Blida", label: "Noest Blida — El Ramoule (à côté de la nouvelle gare routière)" }],
+      "10": [{ commune: "Bouira", label: "Noest Bouira — Cité 72 Logements Ammar Khoudja" }],
+      "11": [{ commune: "Tamanrasset", label: "Noest Tamanrasset — Cité El Houfra Sarsouf" }],
+      "12": [{ commune: "Tebessa", label: "Noest Tébessa — Boulevard Houari Boumediene (à côté AGB)" }],
+      "13": [{ commune: "Tlemcen", label: "Noest Tlemcen — Les Dhalias 426, El Kiffane" }],
+      "14": [{ commune: "Tiaret", label: "Noest Tiaret — Cité Kaïd Ahmed 500 Logements, Bâtiment 20" }],
+      "15": [{ commune: "Tizi Ouzou", label: "Noest Tizi Ouzou — Cité 450 Logements, Nouvelle Ville" }],
+      "16": [
+        { commune: "Bir Mourad Rais", label: "Noest Alger (Bir Mourad Raïs) — 02, Lot. Beau Séjour" },
+        { commune: "Bab Ezzouar", label: "Noest Alger (Bab Ezzouar) — Cité 2038 Logements, Bt 43 RDC" },
+        { commune: "Cheraga", label: "Noest Alger (Chéraga) — Place Iben Badis N°03 RDC" }
+      ],
+      "17": [{ commune: "Djelfa", label: "Noest Djelfa — Cité Boutrifis (en face gendarmerie)" }],
+      "18": [{ commune: "Jijel", label: "Noest Jijel — 26, Avenue Kaoula Mokhtar" }],
+      "19": [
+        { commune: "Setif", label: "Noest Sétif — Cité Mesoudi Edhouadi 1014-614 Logements" },
+        { commune: "El Eulma", label: "Noest El Eulma — Cité Tassouhami, 160 Logements, Bt 11" }
+      ]
+    };
+
+    // Normalise les noms de communes (accents, casse, tirets) pour le matching Noest
+    function normalizeText(str) {
+      return (str || '')
+        .toString()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    // Charge les 1 541 communes complètes depuis GitHub (AbderrahmeneDZ/Wilaya-Of-Algeria)
+    async function loadAllAlgeriaCommunes() {
+      try {
+        const res = await fetch('https://raw.githubusercontent.com/AbderrahmeneDZ/Wilaya-Of-Algeria/master/Commune_Of_Algeria.json');
+        if (!res.ok) return;
+        const rows = await res.json();
+        const grouped = {};
+        rows.forEach(item => {
+          const code = String(item.wilaya_id || '').padStart(2, '0');
+          if (!grouped[code]) grouped[code] = [];
+          const name = (item.name || '').trim();
+          if (name && !grouped[code].includes(name)) {
+            grouped[code].push(name);
+          }
+        });
+        ALGERIA_DATA.forEach(w => {
+          if (grouped[w.code] && grouped[w.code].length > 0) {
+            w.communes = grouped[w.code].sort((a, b) => a.localeCompare(b, 'fr'));
+          }
+        });
+        // Rafraîchit la liste de la wilaya actuellement affichée
+        onWilayaChange();
+      } catch (err) {
+        // Garde le fallback inline ALGERIA_DATA si hors-ligne
+      }
+    }
+
+    // Génère les gouttes de pluie de l'arrière-plan orageux
+    function initStormRain() {
+      const layer = document.getElementById('sky-rain-layer');
+      if (!layer) return;
+      const drops = [];
+      for (let i = 0; i < 48; i++) {
+        const left = (Math.random() * 110 - 5).toFixed(2);
+        const duration = (0.75 + Math.random() * 0.7).toFixed(2);
+        const delay = (Math.random() * 2.2).toFixed(2);
+        const height = Math.round(45 + Math.random() * 50);
+        drops.push(`<span class="sky-rain" style="left:${left}%; height:${height}px; animation-duration:${duration}s; animation-delay:${delay}s;"></span>`);
+      }
+      layer.innerHTML = drops.join('');
+    }
 
     // TRADUCTIONS
     const TRANSLATIONS = {
@@ -655,7 +825,7 @@
         colors: "Couleur",
         sizes: "Taille",
         ship_fee: "Frais de livraison",
-        ship_stopdesk: "Stop Desk (Nord-Ouest)",
+        ship_stopdesk: "Stop Desk (Noest)",
         ship_home: "À Domicile",
         order_title: "Commander maintenant",
         total_pay: "Total à payer",
@@ -683,7 +853,7 @@
         colors: "اللون",
         sizes: "المقاس",
         ship_fee: "مصاريف التوصيل",
-        ship_stopdesk: "نقطة استلام Nord-Ouest",
+        ship_stopdesk: "نقطة استلام Noest",
         ship_home: "إلى المنزل",
         order_title: "اطلب الآن",
         total_pay: "الإجمالي للدفع",
@@ -736,6 +906,10 @@
 
     function formatDA(n) { return Number(n || 0).toLocaleString('fr-DZ') + ' DA'; }
 
+    function setWinterTheme(enable) {
+      document.body.classList.toggle('winter-theme', Boolean(enable));
+    }
+
     function showSection(id) {
       ['view-home', 'view-category', 'view-product'].forEach(secId => {
         document.getElementById(secId).classList.toggle('hidden', secId !== id);
@@ -743,11 +917,16 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function goHome() { showSection('view-home'); }
+    function goHome() {
+      setWinterTheme(false);
+      showSection('view-home');
+    }
 
     function openCategory(cat) {
       activeCategory = cat;
       const isSummer = cat === 'summer';
+      setWinterTheme(!isSummer);
+
       const items = PRODUCTS.filter(p => p.category === cat);
 
       document.getElementById('category-title').textContent = isSummer ? "Vêtements d'Été" : "Vêtements d'Hiver";
@@ -758,7 +937,7 @@
       badge.textContent = isSummer ? 'Collection Été' : 'Collection Hiver';
       badge.className = isSummer
         ? 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-sky-100 text-slate-900'
-        : 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-slate-900 text-white';
+        : 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-white/15 border border-white/25 text-sky-100 backdrop-blur-sm';
 
       const grid = document.getElementById('articles-grid');
       grid.innerHTML = items.map(item => `
@@ -771,8 +950,8 @@
             </div>
             <div class="mini-seam"></div>
             <div class="relative z-10 flex flex-col items-center justify-center w-full">
-              <span class="font-serif text-xl sm:text-2xl font-bold text-slate-900 leading-tight">${item.name}</span>
-              <span class="mt-2.5 px-3.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-extrabold tabular-nums shadow-sm group-hover:bg-sky-600 transition">${formatDA(item.price)}</span>
+              <span class="font-serif text-xl sm:text-2xl font-bold ${isSummer ? 'text-slate-900' : 'text-white'} leading-tight">${item.name}</span>
+              <span class="mt-2.5 px-3.5 py-1 rounded-full ${isSummer ? 'bg-slate-900 text-white group-hover:bg-sky-600' : 'bg-white text-slate-900 group-hover:bg-sky-200'} text-[11px] font-extrabold tabular-nums shadow-sm transition">${formatDA(item.price)}</span>
             </div>
           </button>
         </div>
@@ -789,6 +968,8 @@
 
       activeProduct = prod;
       activeCategory = prod.category;
+      setWinterTheme(prod.category === 'winter');
+
       selectedOfferIdx = 0;
       selectedColor1 = prod.colors[0] || '';
       selectedSize1 = '38';
@@ -808,6 +989,7 @@
       renderProductOffers();
       renderDynamicVariants();
       updateShippingUI();
+      updateStopDeskOptions();
       updateOrderTotal();
 
       showSection('view-product');
@@ -919,7 +1101,12 @@
     function selectColor2(col) { selectedColor2 = col; renderDynamicVariants(); updateOrderTotal(); }
     function selectSize2(sz) { selectedSize2 = sz; renderDynamicVariants(); updateOrderTotal(); }
 
-    function selectShipping(type) { selectedShipping = type; updateShippingUI(); updateOrderTotal(); }
+    function selectShipping(type) {
+      selectedShipping = type;
+      updateShippingUI();
+      updateStopDeskOptions();
+      updateOrderTotal();
+    }
 
     function updateShippingUI() {
       document.getElementById('ship-bureau-btn').className = selectedShipping === 'bureau'
@@ -930,6 +1117,51 @@
         : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
     }
 
+    function getWilayaStopDesks(wilayaObj) {
+      const list = NOEST_STOPDESKS[wilayaObj.code];
+      if (list && list.length > 0) return list;
+      const cleanName = wilayaObj.name.replace(/^\d+\s*-\s*/, '');
+      return [{ commune: wilayaObj.communes[0] || cleanName, label: `Noest ${cleanName} (Station principale)` }];
+    }
+
+    // Affiche uniquement les Stop Desk Noest de la commune choisie ;
+    // sinon affiche un message + tous les Stop Desk de la wilaya
+    function updateStopDeskOptions() {
+      const wrapper = document.getElementById('stopdesk-wrapper');
+      const notice = document.getElementById('stopdesk-notice');
+      const select = document.getElementById('stopdesk-select');
+
+      if (selectedShipping !== 'bureau') {
+        wrapper.classList.add('hidden');
+        select.removeAttribute('required');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      select.setAttribute('required', 'required');
+
+      const wIdx = document.getElementById('wilaya-select').value;
+      const wilaya = ALGERIA_DATA[wIdx];
+      if (!wilaya) return;
+
+      const selectedCommune = document.getElementById('commune-select').value || '';
+      const normCommune = normalizeText(selectedCommune);
+      const allWilayaDesks = getWilayaStopDesks(wilaya);
+
+      const exactMatches = allWilayaDesks.filter(d => normalizeText(d.commune) === normCommune);
+
+      if (exactMatches.length > 0) {
+        notice.classList.add('hidden');
+        select.innerHTML = exactMatches.map(d => `<option value="${d.label}">${d.label}</option>`).join('');
+      } else {
+        notice.classList.remove('hidden');
+        notice.textContent = userLang === 'ar'
+          ? `لا توجد نقطة استلام Noest في بلدية "${selectedCommune}". هذه جميع نقاط Noest المتوفرة في الولاية :`
+          : `Aucun Stop Desk Noest dans la commune « ${selectedCommune} ». Voici tous les Stop Desk Noest disponibles dans cette wilaya :`;
+        select.innerHTML = allWilayaDesks.map(d => `<option value="${d.label}">${d.label}</option>`).join('');
+      }
+    }
+
     function updateOrderTotal() {
       if (!activeProduct) return;
       const isDuo = selectedOfferIdx === 1;
@@ -937,9 +1169,10 @@
       const shipFee = DELIVERY_FEES[selectedShipping];
       const total = itemPrice + shipFee;
       document.getElementById('order-total-price').textContent = formatDA(total);
+      const modeText = selectedShipping === 'bureau' ? 'Stop Desk Noest' : 'À domicile';
       document.getElementById('order-summary-detail').textContent = isDuo
-        ? `2 pièces (${selectedColor1} T.${selectedSize1} / ${selectedColor2} T.${selectedSize2}) + livraison`
-        : `1 pièce (${selectedColor1}, T.${selectedSize1}) + livraison`;
+        ? `2 pièces (${selectedColor1} T.${selectedSize1} / ${selectedColor2} T.${selectedSize2}) + ${modeText}`
+        : `1 pièce (${selectedColor1}, T.${selectedSize1}) + ${modeText}`;
     }
 
     function initWilayas() {
@@ -951,20 +1184,33 @@
     function onWilayaChange() {
       const idx = document.getElementById('wilaya-select').value;
       const wilaya = ALGERIA_DATA[idx];
+      if (!wilaya) return;
       const communeSelect = document.getElementById('commune-select');
+      const prev = communeSelect.value;
       communeSelect.innerHTML = wilaya.communes.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (wilaya.communes.includes(prev)) communeSelect.value = prev;
+      updateStopDeskOptions();
+    }
+
+    function onCommuneChange() {
+      updateStopDeskOptions();
     }
 
     function submitDemoOrder(e) {
       e.preventDefault();
       const fb = document.getElementById('order-feedback');
-      fb.textContent = "Commande enregistrée !";
+      const deskInfo = selectedShipping === 'bureau'
+        ? ` — Stop Desk : ${document.getElementById('stopdesk-select').value}`
+        : ' — Livraison à domicile';
+      fb.textContent = "Commande enregistrée !" + deskInfo;
       fb.classList.remove('hidden');
     }
 
     window.onload = function() {
       initLang();
+      initStormRain();
       initWilayas();
+      loadAllAlgeriaCommunes();
       document.getElementById('count-summer').textContent = PRODUCTS.filter(p => p.category === 'summer').length + ' articles';
       document.getElementById('count-winter').textContent = PRODUCTS.filter(p => p.category === 'winter').length + ' articles';
       document.getElementById('footer-year').textContent = new Date().getFullYear();
