@@ -27,7 +27,7 @@
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(180deg, #5BB8F5 0%, #8FD3FE 42%, #CBEBFF 78%, #F0F9FF 100%);
+      background: linear-gradient(180deg, #4EA8ED 0%, #83CBFA 38%, #CBEBFF 74%, #F0F9FF 100%);
       background-attachment: fixed;
       color: #0F172A;
       min-height: 100vh;
@@ -75,123 +75,246 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-9px); }
     }
-    .float-slow { animation: floatSlow 4.5s ease-in-out infinite; }
-    .float-delay { animation: floatSlow 5.2s ease-in-out infinite; animation-delay: 0.8s; }
+    .float-slow { animation: floatSlow 4.8s ease-in-out infinite; }
+    .float-delay { animation: floatSlow 5.4s ease-in-out infinite; animation-delay: 0.9s; }
 
-    /* Cartes d'accueil en vraie forme de nuage */
-    .cloud-hero-btn {
+    /* =====================================================================
+       CARTES COLLECTION — VRAI STYLE NUAGE 3D (Sans aucune déformation)
+       ===================================================================== */
+    .cloud-3d-wrap {
       position: relative;
-      background: transparent;
-      border: none;
+      padding-top: 44px;
       width: 100%;
-      min-height: 300px;
-      padding: 64px 44px 46px;
+    }
+
+    .cloud-3d-card {
+      position: relative;
+      width: 100%;
+      border: none;
+      border-radius: 56px;
+      padding: 40px 32px 34px;
+      text-align: center;
       display: flex;
       flex-direction: column;
+      align-items: center;
       justify-content: space-between;
-      text-align: left;
+      min-height: 250px;
       cursor: pointer;
-      transition: transform 0.25s ease;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
-    .cloud-hero-btn:hover {
-      transform: translateY(-6px) scale(1.015);
+
+    .cloud-3d-card:hover {
+      transform: translateY(-8px) scale(1.015);
     }
-    .cloud-hero-btn:active {
+    .cloud-3d-card:active {
       transform: scale(0.98);
     }
-    .cloud-hero-svg {
+
+    /* Boules (puffs) rondes parfaites en haut du nuage */
+    .cloud-puffs {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      pointer-events: none;
       z-index: 0;
-      pointer-events: none;
-      overflow: visible;
     }
-    .cloud-hero-summer .cloud-hero-svg {
-      filter: drop-shadow(0 20px 30px rgba(15, 23, 42, 0.16));
-    }
-    .cloud-hero-winter .cloud-hero-svg {
-      filter: drop-shadow(0 22px 34px rgba(15, 23, 42, 0.42));
-    }
-
-    @media (max-width: 640px) {
-      .cloud-hero-btn {
-        min-height: 280px;
-        padding: 58px 34px 40px;
-      }
-    }
-
-    /* Gouttes de pluie à l'intérieur du nuage hiver */
-    .rain-layer {
+    .cloud-puff {
       position: absolute;
-      inset: 20% 18% 12% 18%;
-      overflow: hidden;
-      pointer-events: none;
+      border-radius: 50%;
+    }
+
+    /* --- Nuage Été 3D (Blanc laiteux + reflet ciel) --- */
+    .cloud-summer {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 58%, #DFF2FE 100%);
+      box-shadow:
+        0 26px 48px -14px rgba(14, 116, 144, 0.32),
+        0 8px 18px -6px rgba(14, 116, 144, 0.16),
+        inset 0 10px 22px rgba(255, 255, 255, 1),
+        inset 0 -16px 28px rgba(125, 211, 252, 0.52);
+    }
+    .cloud-summer .cloud-puff {
+      background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F4FAFF 62%, #E0F2FE 100%);
+      box-shadow:
+        inset 0 10px 18px rgba(255, 255, 255, 1),
+        0 -8px 20px rgba(255, 255, 255, 0.35);
+    }
+    .cloud-summer .puff-1 { width: 112px; height: 112px; top: -42px; left: 10%; }
+    .cloud-summer .puff-2 { width: 144px; height: 144px; top: -60px; left: 50%; transform: translateX(-50%); }
+    .cloud-summer .puff-3 { width: 104px; height: 104px; top: -38px; right: 10%; }
+
+    /* Masque lisse pour fusionner les boules avec le corps */
+    .cloud-seam-summer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      border-radius: 56px 56px 0 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
       z-index: 1;
+      pointer-events: none;
+    }
+
+    /* --- Nuage Hiver 3D (Gris ardoise profond + reflet lune) --- */
+    .cloud-winter {
+      background: linear-gradient(180deg, #475569 0%, #273449 52%, #0F172A 100%);
+      box-shadow:
+        0 28px 52px -14px rgba(15, 23, 42, 0.62),
+        0 10px 20px -8px rgba(15, 23, 42, 0.45),
+        inset 0 10px 20px rgba(203, 213, 225, 0.25),
+        inset 0 -18px 30px rgba(2, 6, 23, 0.8);
+    }
+    .cloud-winter .cloud-puff {
+      background: radial-gradient(circle at 38% 28%, #64748B 0%, #3E4D63 58%, #273449 100%);
+      box-shadow:
+        inset 0 10px 18px rgba(226, 232, 240, 0.24),
+        0 -8px 20px rgba(15, 23, 42, 0.22);
+    }
+    .cloud-winter .puff-1 { width: 112px; height: 112px; top: -42px; left: 10%; }
+    .cloud-winter .puff-2 { width: 144px; height: 144px; top: -60px; left: 50%; transform: translateX(-50%); }
+    .cloud-winter .puff-3 { width: 104px; height: 104px; top: -38px; right: 10%; }
+
+    .cloud-seam-winter {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 76px;
+      border-radius: 56px 56px 0 0;
+      background: linear-gradient(180deg, #475569 0%, #324156 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Ombre douce au sol sous le nuage 3D */
+    .cloud-floor-shadow {
+      width: 72%;
+      height: 18px;
+      margin: 14px auto 0;
       border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0) 75%);
+      pointer-events: none;
+    }
+
+    /* Pluie subtile sous le nuage hiver */
+    .rain-container {
+      position: absolute;
+      left: 16%;
+      right: 16%;
+      bottom: -24px;
+      height: 36px;
+      pointer-events: none;
+      z-index: 0;
     }
     .rain-drop {
       position: absolute;
-      width: 2px;
-      height: 16px;
-      background: linear-gradient(180deg, rgba(186, 230, 253, 0), rgba(186, 230, 253, 0.8));
+      width: 3px;
+      height: 14px;
       border-radius: 999px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.9), rgba(56, 189, 248, 0.25));
       animation: fall linear infinite;
-      pointer-events: none;
     }
     @keyframes fall {
-      0% { transform: translateY(-20px); opacity: 0; }
-      25% { opacity: 1; }
-      100% { transform: translateY(220px); opacity: 0; }
+      0% { transform: translateY(-6px); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(26px); opacity: 0; }
     }
 
-    /* Articles en vraie forme de nuage */
-    .article-cloud-btn {
+    /* Halo du soleil */
+    .sun-badge {
+      position: absolute;
+      top: -66px;
+      right: 12%;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FEF08A 0%, #FACC15 55%, #F59E0B 100%);
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.7), inset 0 -4px 8px rgba(217, 119, 6, 0.4);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       CARTES PRODUITS — MINI NUAGES 3D GONFLÉS (Zero déformation)
+       ===================================================================== */
+    .mini-cloud-wrap {
       position: relative;
-      background: transparent;
-      border: none;
+      padding-top: 26px;
       width: 100%;
-      min-height: 185px;
-      padding: 46px 26px 32px;
+    }
+    .mini-cloud-card {
+      position: relative;
+      width: 100%;
+      border: none;
+      border-radius: 36px;
+      padding: 26px 18px 22px;
+      min-height: 132px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.22s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
     }
-    .article-cloud-btn:hover {
-      transform: translateY(-5px) scale(1.03);
+    .mini-cloud-card:hover {
+      transform: translateY(-6px) scale(1.025);
     }
-    .article-cloud-btn:active {
+    .mini-cloud-card:active {
       transform: scale(0.96);
     }
-    .article-cloud-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      filter: drop-shadow(0 12px 20px rgba(15, 23, 42, 0.14));
-      transition: filter 0.22s ease;
+
+    .mini-cloud-summer {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 65%, #D8EEFD 100%);
+      box-shadow:
+        0 18px 30px -10px rgba(14, 116, 144, 0.28),
+        inset 0 8px 14px rgba(255, 255, 255, 1),
+        inset 0 -10px 18px rgba(125, 211, 252, 0.48);
     }
-    .article-cloud-btn:hover .article-cloud-svg {
-      filter: drop-shadow(0 16px 26px rgba(15, 23, 42, 0.22));
+    .mini-cloud-winter {
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 72%, #CBD5E1 100%);
+      box-shadow:
+        0 18px 30px -10px rgba(15, 23, 42, 0.32),
+        inset 0 8px 14px rgba(255, 255, 255, 1),
+        inset 0 -10px 18px rgba(148, 163, 184, 0.45);
     }
 
-    .sun-glow {
+    .mini-puffs {
       position: absolute;
-      top: 12px;
-      right: 26px;
-      width: 96px;
-      height: 96px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(253, 224, 71, 0.9) 0%, rgba(251, 191, 36, 0.35) 55%, rgba(251, 191, 36, 0) 75%);
+      inset: 0;
       pointer-events: none;
+      z-index: 0;
+    }
+    .mini-puff {
+      position: absolute;
+      border-radius: 50%;
+    }
+    .mini-cloud-summer .mini-puff {
+      background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F4FAFF 68%, #E0F2FE 100%);
+      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 1);
+    }
+    .mini-cloud-winter .mini-puff {
+      background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F1F5F9 68%, #E2E8F0 100%);
+      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 1);
+    }
+    .mp-1 { width: 58px; height: 58px; top: -20px; left: 16%; }
+    .mp-2 { width: 76px; height: 76px; top: -30px; left: 50%; transform: translateX(-50%); }
+    .mp-3 { width: 54px; height: 54px; top: -18px; right: 16%; }
+
+    .mini-seam {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      border-radius: 36px 36px 0 0;
       z-index: 1;
+      pointer-events: none;
+    }
+    .mini-cloud-summer .mini-seam {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
+    }
+    .mini-cloud-winter .mini-seam {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 100%);
     }
 
     .view-enter {
@@ -237,7 +360,7 @@
     <!-- VUE 1 : ACCUEIL -->
     <section id="view-home" class="view-enter space-y-8">
       <div class="text-center space-y-2 pt-2">
-        <span class="inline-block px-4 py-1 rounded-full bg-white/80 text-slate-900 text-xs font-extrabold uppercase tracking-widest shadow-sm" data-i18n="tag">
+        <span class="inline-block px-4 py-1 rounded-full bg-white/85 text-slate-900 text-xs font-extrabold uppercase tracking-widest shadow-sm" data-i18n="tag">
           Collection Modest Fashion
         </span>
         <h1 class="font-serif text-4xl sm:text-5xl font-bold text-slate-900 drop-shadow-sm" data-i18n="choose_cloud">
@@ -248,96 +371,87 @@
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch pt-4">
-        <!-- Nuage Été -->
-        <button onclick="openCategory('summer')" class="cloud-hero-btn cloud-hero-summer float-slow group">
-          <svg class="cloud-hero-svg" viewBox="0 0 420 270" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="cloudSummerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF" />
-                <stop offset="70%" stop-color="#F0F9FF" />
-                <stop offset="100%" stop-color="#E0F2FE" />
-              </linearGradient>
-            </defs>
-            <path d="M72 246 C30 246 8 218 8 184 C8 153 28 128 57 121 C54 78 88 44 132 44 C150 44 166 50 179 60 C196 28 228 8 266 8 C316 8 358 46 364 95 C392 103 412 130 412 162 C412 208 380 246 336 246 Z" fill="url(#cloudSummerGrad)" stroke="rgba(255,255,255,0.95)" stroke-width="4" />
-          </svg>
-          <div class="sun-glow"></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-8 items-start pt-6 max-w-4xl mx-auto">
+        <!-- Nuage Été 3D -->
+        <div class="float-slow">
+          <div class="cloud-3d-wrap">
+            <button onclick="openCategory('summer')" class="cloud-3d-card cloud-summer group">
+              <div class="sun-badge"></div>
+              <div class="cloud-puffs">
+                <span class="cloud-puff puff-1"></span>
+                <span class="cloud-puff puff-2"></span>
+                <span class="cloud-puff puff-3"></span>
+              </div>
+              <div class="cloud-seam-summer"></div>
 
-          <div class="relative z-10 flex items-center justify-between gap-2">
-            <span class="px-3.5 py-1 rounded-full bg-sky-100 text-slate-900 text-[11px] font-extrabold uppercase tracking-wider" data-i18n="col_summer">
-              Collection Été
-            </span>
-            <svg class="w-12 h-12 text-amber-400 drop-shadow-sm shrink-0" viewBox="0 0 64 64" fill="currentColor">
-              <circle cx="42" cy="22" r="11" />
-              <path d="M18 48h28a10 10 0 001.5-19.9A13 13 0 0023 24a10 10 0 00-5 24z" fill="#BAE6FD" />
-            </svg>
+              <div class="relative z-10 flex flex-col items-center gap-3 w-full">
+                <span class="px-4 py-1 rounded-full bg-sky-100/90 text-sky-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm" data-i18n="col_summer">
+                  Collection Été
+                </span>
+
+                <h2 class="font-serif text-4xl font-bold text-slate-900 leading-tight" data-i18n="title_sif">
+                  Vêtements d'Été
+                </h2>
+
+                <p class="text-xs sm:text-sm text-slate-600 font-medium max-w-[260px] leading-relaxed" data-i18n="desc_sif">
+                  Hijabs légers, pulls sans manche, robes et modèles fluides pour les beaux jours.
+                </p>
+              </div>
+
+              <div class="relative z-10 mt-6 flex items-center justify-center gap-4 w-full">
+                <span id="count-summer" class="text-xs font-extrabold text-slate-700">5 articles</span>
+                <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-md group-hover:bg-sky-600 transition" data-i18n="discover">
+                  Découvrir &rarr;
+                </span>
+              </div>
+            </button>
           </div>
+          <div class="cloud-floor-shadow"></div>
+        </div>
 
-          <div class="relative z-10 space-y-2 mt-4">
-            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight" data-i18n="title_sif">
-              Vêtements<br />d'Été
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-700 font-medium max-w-[280px]" data-i18n="desc_sif">
-              Hijabs légers, pulls sans manche, robes et modèles fluides pour les beaux jours.
-            </p>
+        <!-- Nuage Hiver 3D -->
+        <div class="float-delay">
+          <div class="cloud-3d-wrap">
+            <button onclick="openCategory('winter')" class="cloud-3d-card cloud-winter group">
+              <div class="cloud-puffs">
+                <span class="cloud-puff puff-1"></span>
+                <span class="cloud-puff puff-2"></span>
+                <span class="cloud-puff puff-3"></span>
+              </div>
+              <div class="cloud-seam-winter"></div>
+
+              <div class="relative z-10 flex flex-col items-center gap-3 w-full">
+                <span class="px-4 py-1 rounded-full bg-white/15 border border-white/25 text-sky-100 text-[11px] font-extrabold uppercase tracking-wider" data-i18n="col_winter">
+                  Collection Hiver
+                </span>
+
+                <h2 class="font-serif text-4xl font-bold text-white leading-tight" data-i18n="title_chta">
+                  Vêtements d'Hiver
+                </h2>
+
+                <p class="text-xs sm:text-sm text-slate-200 font-medium max-w-[260px] leading-relaxed" data-i18n="desc_chta">
+                  Ensembles chauds, jupes, pantalons et hijabs d'hiver élégants et confortables.
+                </p>
+              </div>
+
+              <div class="relative z-10 mt-6 flex items-center justify-center gap-4 w-full">
+                <span id="count-winter" class="text-xs font-extrabold text-sky-200">6 articles</span>
+                <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-slate-900 text-xs font-extrabold shadow-md group-hover:bg-sky-200 transition" data-i18n="discover">
+                  Découvrir &rarr;
+                </span>
+              </div>
+
+              <div class="rain-container">
+                <span class="rain-drop" style="left: 12%; animation-duration: 1.3s;"></span>
+                <span class="rain-drop" style="left: 30%; animation-duration: 1.6s; animation-delay: 0.4s;"></span>
+                <span class="rain-drop" style="left: 50%; animation-duration: 1.2s; animation-delay: 0.2s;"></span>
+                <span class="rain-drop" style="left: 70%; animation-duration: 1.7s; animation-delay: 0.7s;"></span>
+                <span class="rain-drop" style="left: 88%; animation-duration: 1.4s; animation-delay: 0.5s;"></span>
+              </div>
+            </button>
           </div>
-
-          <div class="relative z-10 mt-5 flex items-center justify-between gap-2">
-            <span id="count-summer" class="text-xs font-extrabold text-slate-900">5 articles</span>
-            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold group-hover:bg-sky-700 transition" data-i18n="discover">
-              Découvrir &rarr;
-            </span>
-          </div>
-        </button>
-
-        <!-- Nuage Hiver -->
-        <button onclick="openCategory('winter')" class="cloud-hero-btn cloud-hero-winter float-delay group">
-          <svg class="cloud-hero-svg" viewBox="0 0 420 270" preserveAspectRatio="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="cloudWinterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#334155" />
-                <stop offset="55%" stop-color="#1E293B" />
-                <stop offset="100%" stop-color="#0F172A" />
-              </linearGradient>
-            </defs>
-            <path d="M72 246 C30 246 8 218 8 184 C8 153 28 128 57 121 C54 78 88 44 132 44 C150 44 166 50 179 60 C196 28 228 8 266 8 C316 8 358 46 364 95 C392 103 412 130 412 162 C412 208 380 246 336 246 Z" fill="url(#cloudWinterGrad)" stroke="rgba(148,163,184,0.4)" stroke-width="4" />
-          </svg>
-
-          <div class="rain-layer">
-            <span class="rain-drop" style="left: 12%; animation-duration: 1.5s;"></span>
-            <span class="rain-drop" style="left: 31%; animation-duration: 1.9s; animation-delay: 0.6s;"></span>
-            <span class="rain-drop" style="left: 52%; animation-duration: 1.4s; animation-delay: 0.3s;"></span>
-            <span class="rain-drop" style="left: 74%; animation-duration: 1.8s; animation-delay: 0.9s;"></span>
-          </div>
-
-          <div class="relative z-10 flex items-center justify-between gap-2">
-            <span class="px-3.5 py-1 rounded-full bg-white/15 border border-white/25 text-sky-100 text-[11px] font-extrabold uppercase tracking-wider" data-i18n="col_winter">
-              Collection Hiver
-            </span>
-            <svg class="w-12 h-12 text-sky-200 shrink-0" viewBox="0 0 64 64" fill="currentColor">
-              <path d="M18 39h28a10 10 0 001.5-19.9A13 13 0 0023 15a10 10 0 00-5 24z" fill="#64748B" />
-              <line x1="22" y1="45" x2="19" y2="54" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
-              <line x1="33" y1="45" x2="30" y2="54" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
-              <line x1="44" y1="45" x2="41" y2="54" stroke="#BAE6FD" stroke-width="3" stroke-linecap="round" />
-            </svg>
-          </div>
-
-          <div class="relative z-10 space-y-2 mt-4">
-            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white leading-tight" data-i18n="title_chta">
-              Vêtements<br />d'Hiver
-            </h2>
-            <p class="text-xs sm:text-sm text-slate-200 font-medium max-w-[280px]" data-i18n="desc_chta">
-              Ensembles chauds, jupes, pantalons et hijabs d'hiver élégants et confortables.
-            </p>
-          </div>
-
-          <div class="relative z-10 mt-5 flex items-center justify-between gap-2">
-            <span id="count-winter" class="text-xs font-extrabold text-sky-200">6 articles</span>
-            <span class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white text-slate-900 text-xs font-extrabold group-hover:bg-sky-200 transition" data-i18n="discover">
-              Découvrir &rarr;
-            </span>
-          </div>
-        </button>
+          <div class="cloud-floor-shadow"></div>
+        </div>
       </div>
     </section>
 
@@ -355,7 +469,7 @@
         <p id="category-subtitle" class="text-sm text-slate-800 font-medium"></p>
       </div>
 
-      <div id="articles-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 pt-3"></div>
+      <div id="articles-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-7 pt-4 max-w-4xl mx-auto"></div>
     </section>
 
     <!-- VUE 3 : LANDING PAGE -->
@@ -528,10 +642,10 @@
         choose_cloud: "Choisissez votre nuage",
         home_sub: "Deux univers pensés pour chaque saison. Cliquez sur un nuage pour découvrir nos articles.",
         col_summer: "Collection Été",
-        title_sif: "Vêtements<br />d'Été",
+        title_sif: "Vêtements d'Été",
         desc_sif: "Hijabs légers, pulls sans manche, robes et modèles fluides pour les beaux jours.",
         col_winter: "Collection Hiver",
-        title_chta: "Vêtements<br />d'Hiver",
+        title_chta: "Vêtements d'Hiver",
         desc_chta: "Ensembles chauds, jupes, pantalons et hijabs d'hiver élégants et confortables.",
         discover: "Découvrir →",
         back_home: "← Retour aux 2 nuages",
@@ -556,10 +670,10 @@
         choose_cloud: "اختر غيمتك",
         home_sub: "عالمان مصممان لكل فصل. انقر فوق سحابة لاكتشاف منتجاتنا.",
         col_summer: "مجموعة الصيف",
-        title_sif: "ملابس<br />الصيف",
+        title_sif: "ملابس الصيف",
         desc_sif: "خمارات خفيفة، كنزات بدون أكمام وفساتين انسيابية للأيام المشمسة.",
         col_winter: "مجموعة الشتاء",
-        title_chta: "ملابس<br />الشتاء",
+        title_chta: "ملابس الشتاء",
         desc_chta: "أطقم دافئة، تنانير، سراويل وخمارات شتوية أنيقة ومريحة.",
         discover: "اكتشف ←",
         back_home: "← العودة إلى الغيمتين",
@@ -647,19 +761,21 @@
         : 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-slate-900 text-white';
 
       const grid = document.getElementById('articles-grid');
-      const fillGrad = isSummer ? '#FFFFFF' : '#E2E8F0';
-      const strokeCol = isSummer ? '#FFFFFF' : '#CBD5E1';
-
       grid.innerHTML = items.map(item => `
-        <button onclick="openProduct('${item.id}')" class="article-cloud-btn group">
-          <svg class="article-cloud-svg" viewBox="0 0 320 190" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M56 176 C22 176 6 154 6 128 C6 105 22 86 46 81 C44 48 70 22 104 22 C119 22 133 27 143 35 C156 14 180 4 208 4 C245 4 276 32 280 68 C301 75 314 96 314 120 C314 152 290 176 258 176 Z" fill="${fillGrad}" stroke="${strokeCol}" stroke-width="3" />
-          </svg>
-          <div class="relative z-10 flex flex-col items-center justify-center px-2">
-            <span class="font-serif text-2xl font-bold text-slate-900 leading-tight">${item.name}</span>
-            <span class="mt-2.5 px-3.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-extrabold tabular-nums group-hover:bg-sky-700 transition">${formatDA(item.price)}</span>
-          </div>
-        </button>
+        <div class="mini-cloud-wrap">
+          <button onclick="openProduct('${item.id}')" class="mini-cloud-card ${isSummer ? 'mini-cloud-summer' : 'mini-cloud-winter'} group">
+            <div class="mini-puffs">
+              <span class="mini-puff mp-1"></span>
+              <span class="mini-puff mp-2"></span>
+              <span class="mini-puff mp-3"></span>
+            </div>
+            <div class="mini-seam"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center w-full">
+              <span class="font-serif text-xl sm:text-2xl font-bold text-slate-900 leading-tight">${item.name}</span>
+              <span class="mt-2.5 px-3.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-extrabold tabular-nums shadow-sm group-hover:bg-sky-600 transition">${formatDA(item.price)}</span>
+            </div>
+          </button>
+        </div>
       `).join('');
 
       showSection('view-category');
@@ -741,7 +857,6 @@
       const colorLabel = TRANSLATIONS[userLang].colors || 'Couleur';
       const sizeLabel = TRANSLATIONS[userLang].sizes || 'Taille';
 
-      // Bloc Pièce 1 (Couleur + Taille 38 -> 52)
       let html = `
         <div class="space-y-3 p-4 rounded-3xl bg-white border border-sky-100 shadow-sm">
           <h4 class="text-xs font-extrabold text-slate-900 uppercase">${isDuo ? `Pièce 1 — ${colorLabel} & ${sizeLabel}` : `Option ${colorLabel} & ${sizeLabel}`}</h4>
@@ -768,7 +883,6 @@
         </div>
       `;
 
-      // Bloc Pièce 2 si Duo (Couleur + Taille 38 -> 52)
       if (isDuo) {
         html += `
           <div class="space-y-3 p-4 rounded-3xl bg-sky-50 border border-sky-200 shadow-sm">
@@ -828,7 +942,6 @@
         : `1 pièce (${selectedColor1}, T.${selectedSize1}) + livraison`;
     }
 
-    // Peuplage wilayas et communes
     function initWilayas() {
       const wilayaSelect = document.getElementById('wilaya-select');
       wilayaSelect.innerHTML = ALGERIA_DATA.map((w, idx) => `<option value="${idx}">${w.name}</option>`).join('');
