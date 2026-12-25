@@ -9,6 +9,24 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
+  <!-- Meta Pixel Code (Remplacez TON_PIXEL_ID par votre ID Meta Pixel) -->
+  <script>
+    const META_PIXEL_ID = '1476913491220731';
+    if (META_PIXEL_ID && META_PIXEL_ID !== '1476913491220731') {
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', META_PIXEL_ID);
+      fbq('track', 'PageView');
+    }
+  </script>
+  <!-- End Meta Pixel Code -->
+
   <script>
     tailwind.config = {
       theme: {
@@ -597,7 +615,7 @@
         </div>
 
         <!-- Formulaire de commande -->
-        <form id="order-form" onsubmit="submitDemoOrder(event)" class="space-y-3 pt-1">
+        <form id="order-form" onsubmit="submitOrder(event)" class="space-y-3 pt-1">
           <h3 class="font-serif text-2xl font-bold text-slate-900" data-i18n="order_title">Commander maintenant</h3>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -655,9 +673,12 @@
   </footer>
 
   <script>
+    // URL Google Apps Script (pour lire les Stop Desk Noest & enregistrer les commandes)
+    const ORDER_API_URL = 'https://script.google.com/macros/s/AKfycbxB7yxbHlWmzuvnh_fk2RQDW-2bnei_Zhvcz1BfPNvqWZK3JCiqwI6uG5vtC97VPQP2/exec';
+    const NOEST_DESKS_API_URL = ORDER_API_URL + '?action=desks';
+
     // =========================================================================
     // 58 WILAYAS (Fallback inline) + chargement complet des 1 541 communes
-    // avec cache localStorage (source principale : othmanus/algeria-cities)
     // =========================================================================
     const ALGERIA_DATA = [
       { code: "01", name: "01 - Adrar", communes: ["Adrar", "Fenoughil", "Reggane", "Tsabit", "Zaouiet Kounta", "Charouine", "Aoulef", "Tamest"] },
@@ -720,69 +741,66 @@
       { code: "58", name: "58 - El Meniaa", communes: ["El Meniaa", "Hassi Gara", "Hassi Lefahal"] }
     ];
 
-    // =========================================================================
-    // FRAIS DE LIVRAISON PAR WILAYA (Extrait du fichier Meriem (1) (1).pdf)
-    // bureau: null = Stop Desk non disponible (livraison à domicile uniquement)
-    // =========================================================================
+    // Frais de livraison par wilaya (Extrait de Meriem (1) (1).pdf)
     const DELIVERY_FEES_BY_WILAYA = {
-      "01": { domicile: 1200, bureau: 800 },   // Adrar
-      "02": { domicile: 750,  bureau: 500 },   // Chlef
-      "03": { domicile: 900,  bureau: 600 },   // Laghouat
-      "04": { domicile: 800,  bureau: 500 },   // Oum El Bouaghi
-      "05": { domicile: 800,  bureau: 500 },   // Batna
-      "06": { domicile: 750,  bureau: 500 },   // Béjaïa
-      "07": { domicile: 900,  bureau: 600 },   // Biskra
-      "08": { domicile: 1000, bureau: 800 },   // Béchar
-      "09": { domicile: 500,  bureau: 400 },   // Blida
-      "10": { domicile: 700,  bureau: 500 },   // Bouïra
-      "11": { domicile: 1400, bureau: 1000 },  // Tamanrasset
-      "12": { domicile: 800,  bureau: 500 },   // Tébessa
-      "13": { domicile: 800,  bureau: 500 },   // Tlemcen
-      "14": { domicile: 800,  bureau: 500 },   // Tiaret
-      "15": { domicile: 750,  bureau: 500 },   // Tizi Ouzou
-      "16": { domicile: 500,  bureau: 400 },   // Alger
-      "17": { domicile: 850,  bureau: 600 },   // Djelfa
-      "18": { domicile: 800,  bureau: 500 },   // Jijel
-      "19": { domicile: 750,  bureau: 500 },   // Sétif
-      "20": { domicile: 800,  bureau: 500 },   // Saïda
-      "21": { domicile: 800,  bureau: 500 },   // Skikda
-      "22": { domicile: 800,  bureau: 500 },   // Sidi Bel Abbès
-      "23": { domicile: 800,  bureau: 500 },   // Annaba
-      "24": { domicile: 800,  bureau: 500 },   // Guelma
-      "25": { domicile: 750,  bureau: 500 },   // Constantine
-      "26": { domicile: 650,  bureau: 500 },   // Médéa
-      "27": { domicile: 750,  bureau: 500 },   // Mostaganem
-      "28": { domicile: 800,  bureau: 500 },   // M'Sila
-      "29": { domicile: 800,  bureau: 500 },   // Mascara
-      "30": { domicile: 900,  bureau: 600 },   // Ouargla
-      "31": { domicile: 750,  bureau: 500 },   // Oran
-      "32": { domicile: 1300, bureau: 900 },   // El Bayadh
-      "33": { domicile: 1400, bureau: 1000 },  // Illizi
-      "34": { domicile: 750,  bureau: 500 },   // Bordj Bou Arreridj
-      "35": { domicile: 650,  bureau: 500 },   // Boumerdes
-      "36": { domicile: 800,  bureau: 500 },   // El Tarf
-      "37": { domicile: 1400, bureau: 1000 },  // Tindouf
-      "38": { domicile: 800,  bureau: 500 },   // Tissemsilt
-      "39": { domicile: 900,  bureau: 600 },   // El Oued
-      "40": { domicile: 800,  bureau: 500 },   // Khenchela
-      "41": { domicile: 800,  bureau: 500 },   // Souk Ahras
-      "42": { domicile: 650,  bureau: 500 },   // Tipaza
-      "43": { domicile: 750,  bureau: 500 },   // Mila
-      "44": { domicile: 700,  bureau: 400 },   // Aïn Defla
-      "45": { domicile: 1000, bureau: 600 },   // Naâma
-      "46": { domicile: 800,  bureau: 500 },   // Aïn Témouchent
-      "47": { domicile: 900,  bureau: 600 },   // Ghardaïa
-      "48": { domicile: 800,  bureau: 500 },   // Relizane
-      "49": { domicile: 1200, bureau: 800 },   // Timimoun (54 dans le PDF)
-      "50": { domicile: 1400, bureau: null },  // Bordj Badji Mokhtar (52 dans le PDF)
-      "51": { domicile: 900,  bureau: 600 },   // Ouled Djellal
-      "52": { domicile: 1100, bureau: null },  // Béni Abbès (53 dans le PDF)
-      "53": { domicile: 1200, bureau: 900 },   // In Salah (57 dans le PDF)
-      "54": { domicile: 1400, bureau: null },  // In Guezzam (58 dans le PDF)
-      "55": { domicile: 900,  bureau: 600 },   // Touggourt
-      "56": { domicile: 1200, bureau: null },  // Djanet
-      "57": { domicile: 1000, bureau: 600 },   // El M'Ghair (49 dans le PDF)
-      "58": { domicile: 1000, bureau: 600 }    // El Meniaa (50 dans le PDF)
+      "01": { domicile: 1200, bureau: 800 },
+      "02": { domicile: 750,  bureau: 500 },
+      "03": { domicile: 900,  bureau: 600 },
+      "04": { domicile: 800,  bureau: 500 },
+      "05": { domicile: 800,  bureau: 500 },
+      "06": { domicile: 750,  bureau: 500 },
+      "07": { domicile: 900,  bureau: 600 },
+      "08": { domicile: 1000, bureau: 800 },
+      "09": { domicile: 500,  bureau: 400 },
+      "10": { domicile: 700,  bureau: 500 },
+      "11": { domicile: 1400, bureau: 1000 },
+      "12": { domicile: 800,  bureau: 500 },
+      "13": { domicile: 800,  bureau: 500 },
+      "14": { domicile: 800,  bureau: 500 },
+      "15": { domicile: 750,  bureau: 500 },
+      "16": { domicile: 500,  bureau: 400 },
+      "17": { domicile: 850,  bureau: 600 },
+      "18": { domicile: 800,  bureau: 500 },
+      "19": { domicile: 750,  bureau: 500 },
+      "20": { domicile: 800,  bureau: 500 },
+      "21": { domicile: 800,  bureau: 500 },
+      "22": { domicile: 800,  bureau: 500 },
+      "23": { domicile: 800,  bureau: 500 },
+      "24": { domicile: 800,  bureau: 500 },
+      "25": { domicile: 750,  bureau: 500 },
+      "26": { domicile: 650,  bureau: 500 },
+      "27": { domicile: 750,  bureau: 500 },
+      "28": { domicile: 800,  bureau: 500 },
+      "29": { domicile: 800,  bureau: 500 },
+      "30": { domicile: 900,  bureau: 600 },
+      "31": { domicile: 750,  bureau: 500 },
+      "32": { domicile: 1300, bureau: 900 },
+      "33": { domicile: 1400, bureau: 1000 },
+      "34": { domicile: 750,  bureau: 500 },
+      "35": { domicile: 650,  bureau: 500 },
+      "36": { domicile: 800,  bureau: 500 },
+      "37": { domicile: 1400, bureau: 1000 },
+      "38": { domicile: 800,  bureau: 500 },
+      "39": { domicile: 900,  bureau: 600 },
+      "40": { domicile: 800,  bureau: 500 },
+      "41": { domicile: 800,  bureau: 500 },
+      "42": { domicile: 650,  bureau: 500 },
+      "43": { domicile: 750,  bureau: 500 },
+      "44": { domicile: 700,  bureau: 400 },
+      "45": { domicile: 1000, bureau: 600 },
+      "46": { domicile: 800,  bureau: 500 },
+      "47": { domicile: 900,  bureau: 600 },
+      "48": { domicile: 800,  bureau: 500 },
+      "49": { domicile: 1200, bureau: 800 },
+      "50": { domicile: 1400, bureau: null },
+      "51": { domicile: 900,  bureau: 600 },
+      "52": { domicile: 1100, bureau: null },
+      "53": { domicile: 1200, bureau: 900 },
+      "54": { domicile: 1400, bureau: null },
+      "55": { domicile: 900,  bureau: 600 },
+      "56": { domicile: 1200, bureau: null },
+      "57": { domicile: 1000, bureau: 600 },
+      "58": { domicile: 1000, bureau: 600 }
     };
 
     function getCurrentWilayaFees() {
@@ -856,12 +874,7 @@
       }
     }
 
-    // =========================================================================
-    // STATIONS STOP DESK NOEST (par code wilaya) + MISE À JOUR EN DIRECT
-    // =========================================================================
-    const NOEST_DESKS_API_URL = 'https://script.google.com/macros/s/AKfycbxB7yxbHlWmzuvnh_fk2RQDW-2bnei_Zhvcz1BfPNvqWZK3JCiqwI6uG5vtC97VPQP2/exec?action=desks';
     const DESKS_CACHE_KEY = 'fc_noest_desks_v1';
-
     const NOEST_STOPDESKS = {
       "01": [{ commune: "Adrar", label: "Noest Adrar — 02, Rue Nouari Miloud" }],
       "02": [{ commune: "Chlef", label: "Noest Chlef — Rue Lac des Forêts (à côté du CNRC)" }],
@@ -1128,6 +1141,17 @@
       updateStopDeskOptions();
       updateOrderTotal();
 
+      // Événement ViewContent pour Meta Pixel
+      if (window.fbq) {
+        fbq('track', 'ViewContent', {
+          content_name: prod.name,
+          content_ids: [prod.id],
+          content_type: 'product',
+          value: prod.price,
+          currency: 'DZD'
+        });
+      }
+
       showSection('view-product');
     }
 
@@ -1362,16 +1386,84 @@
       updateStopDeskOptions();
     }
 
-    function submitDemoOrder(e) {
+    // Envoie la commande vers Google Sheet (onglet "Commandes") + déclenche Meta Pixel Purchase
+    async function submitOrder(e) {
       e.preventDefault();
+      if (!activeProduct) return;
+
+      const btn = document.getElementById('order-btn');
       const fb = document.getElementById('order-feedback');
+      btn.disabled = true;
+      btn.textContent = userLang === 'ar' ? 'جاري الإرسال...' : 'Envoi en cours...';
+
+      const isDuo = selectedOfferIdx === 1;
+      const itemPrice = isDuo ? Math.round(activeProduct.price * 1.7) : activeProduct.price;
       const fees = getCurrentWilayaFees();
       const shipFee = selectedShipping === 'bureau' && fees.bureau !== null ? fees.bureau : fees.domicile;
-      const deskInfo = selectedShipping === 'bureau'
-        ? ` — Stop Desk : ${document.getElementById('stopdesk-select').value} (${formatDA(shipFee)})`
-        : ` — Livraison à domicile (${formatDA(shipFee)})`;
-      fb.textContent = "Commande enregistrée !" + deskInfo;
-      fb.classList.remove('hidden');
+      const total = itemPrice + shipFee;
+
+      const wIdx = document.getElementById('wilaya-select').value;
+      const wilayaName = (ALGERIA_DATA[wIdx] || {}).name || '';
+      const communeName = document.getElementById('commune-select').value || '';
+      const stopDeskVal = selectedShipping === 'bureau' ? document.getElementById('stopdesk-select').value : '';
+
+      const details = isDuo
+        ? `${selectedColor1} T.${selectedSize1} / ${selectedColor2} T.${selectedSize2}`
+        : `${selectedColor1} T.${selectedSize1}`;
+
+      const payload = {
+        source: 'storefront',
+        product: activeProduct.name,
+        offer: isDuo ? '2 pièces (Duo)' : '1 pièce',
+        details: details,
+        name: document.getElementById('cust-name').value.trim(),
+        phone: document.getElementById('cust-phone').value.trim(),
+        wilaya: wilayaName,
+        commune: communeName,
+        deliveryType: selectedShipping === 'bureau' ? 'Stop Desk' : 'À domicile',
+        stopDesk: stopDeskVal,
+        shippingFee: shipFee,
+        total: total
+      };
+
+      try {
+        await fetch(ORDER_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        // Événement Purchase pour Meta Ads
+        if (window.fbq) {
+          fbq('track', 'Purchase', {
+            content_name: activeProduct.name,
+            content_ids: [activeProduct.id],
+            content_type: 'product',
+            num_items: isDuo ? 2 : 1,
+            value: total,
+            currency: 'DZD'
+          });
+        }
+
+        fb.textContent = userLang === 'ar'
+          ? 'تم تسجيل طلبك بنجاح! سنتصل بك قريباً.'
+          : 'Commande enregistrée avec succès ! On vous contactera bientôt.';
+        fb.className = 'text-center text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3';
+        fb.classList.remove('hidden');
+
+        document.getElementById('order-form').reset();
+        onWilayaChange();
+      } catch (err) {
+        fb.textContent = userLang === 'ar'
+          ? 'حدث خطأ في الاتصال. يرجى المحاولة مرة أخرى.'
+          : 'Erreur de connexion. Veuillez réessayer.';
+        fb.className = 'text-center text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl p-3';
+        fb.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = TRANSLATIONS[userLang].btn_order || 'Confirmer la commande';
+      }
     }
 
     window.onload = function() {
