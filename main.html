@@ -611,14 +611,17 @@
               <select id="wilaya-select" onchange="onWilayaChange()" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500"></select>
             </div>
             <div>
-              <label for="commune-select" class="block text-[11px] font-bold uppercase text-slate-500 mb-1 px-1">Commune</label>
+              <label for="commune-select" class="flex items-center justify-between text-[11px] font-bold uppercase text-slate-500 mb-1 px-1">
+                <span>Commune</span>
+                <span id="commune-count" class="normal-case font-semibold text-sky-700"></span>
+              </label>
               <select id="commune-select" onchange="onCommuneChange()" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
                 <option value="" disabled selected>Choisir une commune...</option>
               </select>
             </div>
           </div>
 
-          <!-- NOUVELLE OPTION : Sélection Stop Desk Noest (visible seulement si Stop Desk choisi) -->
+          <!-- Sélection Stop Desk Noest (visible seulement si Stop Desk choisi) -->
           <div id="stopdesk-wrapper" class="rounded-2xl bg-slate-50 border border-sky-200 p-3.5 space-y-2">
             <label for="stopdesk-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
               Point Stop Desk Noest
@@ -653,7 +656,8 @@
 
   <script>
     // =========================================================================
-    // 58 WILAYAS (Fallback inline) + chargement automatique des 1541 communes
+    // 58 WILAYAS (Fallback inline) + chargement complet des 1 541 communes
+    // avec cache localStorage (source principale : othmanus/algeria-cities)
     // =========================================================================
     const ALGERIA_DATA = [
       { code: "01", name: "01 - Adrar", communes: ["Adrar", "Fenoughil", "Reggane", "Tsabit", "Zaouiet Kounta", "Charouine", "Aoulef", "Tamest"] },
@@ -716,10 +720,76 @@
       { code: "58", name: "58 - El Meniaa", communes: ["El Meniaa", "Hassi Gara", "Hassi Lefahal"] }
     ];
 
+    const COMMUNES_CACHE_KEY = 'fc_algeria_communes_58_v1';
+    const COMMUNES_SOURCES = [
+      'https://raw.githubusercontent.com/othmanus/algeria-cities/master/json/ascii/algeria_cities.json',
+      'https://raw.githubusercontent.com/AbderrahmeneDZ/Wilaya-Of-Algeria/master/Commune_Of_Algeria.json'
+    ];
+
+    function applyGroupedCommunes(grouped) {
+      let applied = 0;
+      ALGERIA_DATA.forEach(w => {
+        if (grouped[w.code] && grouped[w.code].length > 0) {
+          w.communes = grouped[w.code].sort((a, b) => a.localeCompare(b, 'fr'));
+          applied += w.communes.length;
+        }
+      });
+      return applied;
+    }
+
+    function groupCommunesRows(rows) {
+      const grouped = {};
+      rows.forEach(item => {
+        const rawCode = item.wilaya_code ?? item.wilaya_id ?? '';
+        const code = String(rawCode).trim().padStart(2, '0');
+        const name = String(item.commune_name_ascii || item.commune_name || item.name || '').trim();
+        if (!code || !name) return;
+        if (!grouped[code]) grouped[code] = [];
+        if (!grouped[code].includes(name)) grouped[code].push(name);
+      });
+      return grouped;
+    }
+
+    // Charge les 1 541 communes complètes (cache local -> source principale 58 wilayas -> fallback)
+    async function loadAllAlgeriaCommunes() {
+      // 1) Lecture instantanée depuis le cache local si déjà téléchargé
+      try {
+        const cached = localStorage.getItem(COMMUNES_CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && Object.keys(parsed).length >= 58) {
+            applyGroupedCommunes(parsed);
+            onWilayaChange();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // 2) Téléchargement complet depuis othmanus/algeria-cities (58 wilayas / 1 541 communes)
+      for (const url of COMMUNES_SOURCES) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const rows = await res.json();
+          if (!Array.isArray(rows) || rows.length < 1500) continue;
+
+          const grouped = groupCommunesRows(rows);
+          const total = applyGroupedCommunes(grouped);
+          if (total >= 1500) {
+            try {
+              localStorage.setItem(COMMUNES_CACHE_KEY, JSON.stringify(grouped));
+            } catch (e) {}
+            onWilayaChange();
+            return;
+          }
+        } catch (err) {
+          // Passe à la source suivante
+        }
+      }
+    }
+
     // =========================================================================
     // STATIONS STOP DESK NOEST (par code wilaya)
-    // Les wilayas 01 à 19 contiennent les stations vérifiées;
-    // tu peux ajouter/modifier facilement n'importe quelle agence ici.
     // =========================================================================
     const NOEST_STOPDESKS = {
       "01": [{ commune: "Adrar", label: "Noest Adrar — 02, Rue Nouari Miloud" }],
@@ -758,33 +828,6 @@
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .replace(/[^a-z0-9]/g, '');
-    }
-
-    // Charge les 1 541 communes complètes depuis GitHub (AbderrahmeneDZ/Wilaya-Of-Algeria)
-    async function loadAllAlgeriaCommunes() {
-      try {
-        const res = await fetch('https://raw.githubusercontent.com/AbderrahmeneDZ/Wilaya-Of-Algeria/master/Commune_Of_Algeria.json');
-        if (!res.ok) return;
-        const rows = await res.json();
-        const grouped = {};
-        rows.forEach(item => {
-          const code = String(item.wilaya_id || '').padStart(2, '0');
-          if (!grouped[code]) grouped[code] = [];
-          const name = (item.name || '').trim();
-          if (name && !grouped[code].includes(name)) {
-            grouped[code].push(name);
-          }
-        });
-        ALGERIA_DATA.forEach(w => {
-          if (grouped[w.code] && grouped[w.code].length > 0) {
-            w.communes = grouped[w.code].sort((a, b) => a.localeCompare(b, 'fr'));
-          }
-        });
-        // Rafraîchit la liste de la wilaya actuellement affichée
-        onWilayaChange();
-      } catch (err) {
-        // Garde le fallback inline ALGERIA_DATA si hors-ligne
-      }
     }
 
     // Génère les gouttes de pluie de l'arrière-plan orageux
@@ -1124,8 +1167,6 @@
       return [{ commune: wilayaObj.communes[0] || cleanName, label: `Noest ${cleanName} (Station principale)` }];
     }
 
-    // Affiche uniquement les Stop Desk Noest de la commune choisie ;
-    // sinon affiche un message + tous les Stop Desk de la wilaya
     function updateStopDeskOptions() {
       const wrapper = document.getElementById('stopdesk-wrapper');
       const notice = document.getElementById('stopdesk-notice');
@@ -1189,6 +1230,8 @@
       const prev = communeSelect.value;
       communeSelect.innerHTML = wilaya.communes.map(c => `<option value="${c}">${c}</option>`).join('');
       if (wilaya.communes.includes(prev)) communeSelect.value = prev;
+      const countEl = document.getElementById('commune-count');
+      if (countEl) countEl.textContent = `${wilaya.communes.length} communes`;
       updateStopDeskOptions();
     }
 
