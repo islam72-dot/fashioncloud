@@ -3,1066 +3,1294 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Fashion Cloud — Mode Femme Modeste</title>
+  <title>Fashion Cloud — Boutique</title>
+
+  <link rel="icon" type="image/png" href="images/logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      /* Thème Été (défaut) */
-      --bg-grad: linear-gradient(180deg, #6ec6ff 0%, #bae6fd 45%, #f0f9ff 100%);
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --cloud-bg: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
-      --cloud-shadow: 0 18px 36px rgba(2, 132, 199, 0.22), inset 0 6px 14px rgba(255, 255, 255, 0.95);
-      --cloud-border: rgba(255, 255, 255, 0.9);
-      --accent: #0284c7;
-      --accent-hover: #0369a1;
-      --badge-bg: rgba(2, 132, 199, 0.12);
-      --badge-text: #0369a1;
-      --modal-bg: #ffffff;
-      --input-bg: #f8fafc;
-      --input-border: #cbd5e1;
-      --rain-opacity: 0;
-    }
-
-    body.theme-winter {
-      /* Thème Hiver Orageux */
-      --bg-grad: linear-gradient(180deg, #0b1120 0%, #172554 45%, #1e293b 100%);
-      --text-main: #f1f5f9;
-      --text-muted: #cbd5e1;
-      --cloud-bg: linear-gradient(180deg, #334155 0%, #1e293b 100%);
-      --cloud-shadow: 0 20px 40px rgba(0, 0, 0, 0.55), inset 0 4px 12px rgba(148, 163, 184, 0.25);
-      --cloud-border: rgba(148, 163, 184, 0.35);
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --badge-bg: rgba(56, 189, 248, 0.18);
-      --badge-text: #7dd3fc;
-      --modal-bg: #0f172a;
-      --input-bg: #1e293b;
-      --input-border: #475569;
-      --rain-opacity: 1;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #4EA8ED 0%, #83CBFA 38%, #CBEBFF 74%, #F0F9FF 100%);
+      background-attachment: fixed;
+      color: #0F172A;
       min-height: 100vh;
-      background: var(--bg-grad);
-      color: var(--text-main);
-      transition: background 0.45s ease, color 0.35s ease;
       overflow-x: hidden;
-      padding-bottom: 48px;
+      transition: background 0.6s ease, color 0.4s ease;
     }
 
-    /* Pluie & éclair (Hiver) */
-    #weather-layer {
+    /* =====================================================================
+       MODE ORAGEUX / SOMBRE POUR LA COLLECTION HIVER
+       ===================================================================== */
+    body.winter-theme {
+      background: linear-gradient(180deg, #060B16 0%, #0F172A 32%, #1E293B 68%, #0B1220 100%);
+      color: #F8FAFC;
+    }
+
+    /* Nuages décoratifs en arrière-plan */
+    .bg-cloud {
       position: fixed;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 999px;
+      filter: blur(1px);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.6s ease, opacity 0.6s ease, filter 0.6s ease;
+    }
+    .bg-cloud::before,
+    .bg-cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 999px;
+    }
+    .c1 { width: 170px; height: 54px; top: 8%; left: -30px; animation: drift 26s linear infinite; }
+    .c1::before { width: 70px; height: 70px; top: -32px; left: 26px; }
+    .c1::after { width: 92px; height: 92px; top: -46px; right: 20px; }
+
+    .c2 { width: 220px; height: 64px; top: 26%; right: -50px; opacity: 0.65; animation: drift-rev 34s linear infinite; }
+    .c2::before { width: 88px; height: 88px; top: -42px; left: 34px; }
+    .c2::after { width: 105px; height: 105px; top: -50px; right: 28px; }
+
+    .c3 { width: 150px; height: 46px; bottom: 14%; left: 10%; opacity: 0.55; animation: drift 30s linear infinite; }
+    .c3::before { width: 60px; height: 60px; top: -28px; left: 24px; }
+    .c3::after { width: 76px; height: 76px; top: -34px; right: 18px; }
+
+    /* Nuages sombres (sma msa7ba) en mode hiver */
+    body.winter-theme .bg-cloud {
+      background: rgba(30, 41, 59, 0.92);
+      filter: blur(2px);
+      opacity: 0.85;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.6);
+    }
+
+    /* Couche de pluie & éclair (visible seulement en winter-theme) */
+    #storm-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
+      overflow: hidden;
+    }
+    body.winter-theme #storm-overlay {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* Flash de tonnerre (ra3da) */
+    .lightning-flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 60% 12%, rgba(224, 242, 254, 0.55), rgba(148, 163, 184, 0.14) 45%, rgba(15, 23, 42, 0) 75%);
+      opacity: 0;
+      pointer-events: none;
+      animation: lightning 8.5s infinite;
+    }
+    @keyframes lightning {
+      0%, 84%, 100% { opacity: 0; }
+      85% { opacity: 0.8; }
+      86% { opacity: 0.15; }
+      87.2% { opacity: 0.95; }
+      89% { opacity: 0; }
+    }
+
+    /* Pluie globale qui tombe */
+    .sky-rain {
+      position: absolute;
+      top: -80px;
+      width: 1.5px;
+      height: 75px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0), rgba(186, 230, 253, 0.62));
+      animation: skyFall linear infinite;
+      transform: rotate(10deg);
+    }
+    @keyframes skyFall {
+      0% { transform: translateY(-10vh) translateX(0) rotate(10deg); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.7; }
+      100% { transform: translateY(115vh) translateX(-90px) rotate(10deg); opacity: 0; }
+    }
+
+    /* Adaptation Header & textes en mode sombre */
+    body.winter-theme #site-header-bar {
+      background: rgba(15, 23, 42, 0.82);
+      border-color: rgba(148, 163, 184, 0.25);
+    }
+    body.winter-theme #brand-text {
+      color: #F8FAFC;
+    }
+    body.winter-theme #category-title {
+      color: #F8FAFC;
+      text-shadow: 0 4px 20px rgba(2, 6, 23, 0.7);
+    }
+    body.winter-theme #category-subtitle {
+      color: #CBD5E1;
+    }
+    body.winter-theme #site-footer {
+      color: #94A3B8;
+    }
+    body.winter-theme .back-pill {
+      background: rgba(30, 41, 59, 0.9);
+      color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    body.winter-theme .back-pill:hover {
+      background: rgba(51, 65, 85, 0.95);
+    }
+
+    @keyframes drift {
+      0% { transform: translateX(-12vw); }
+      100% { transform: translateX(112vw); }
+    }
+    @keyframes drift-rev {
+      0% { transform: translateX(12vw); }
+      100% { transform: translateX(-112vw); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    .float-slow { animation: floatSlow 4.8s ease-in-out infinite; }
+    .float-delay { animation: floatSlow 5.4s ease-in-out infinite; animation-delay: 0.9s; }
+
+    /* =====================================================================
+       CARTES COLLECTION — VRAI STYLE NUAGE 3D (Sans déformation)
+       ===================================================================== */
+    .cloud-3d-wrap {
+      position: relative;
+      padding-top: 44px;
+      width: 100%;
+    }
+
+    .cloud-3d-card {
+      position: relative;
+      width: 100%;
+      border: none;
+      border-radius: 56px;
+      padding: 40px 32px 34px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 250px;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+
+    .cloud-3d-card:hover { transform: translateY(-8px) scale(1.015); }
+    .cloud-3d-card:active { transform: scale(0.98); }
+
+    .cloud-puffs {
+      position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      opacity: var(--rain-opacity);
-      transition: opacity 0.5s ease;
-      overflow: hidden;
+    }
+    .cloud-puff {
+      position: absolute;
+      border-radius: 50%;
     }
 
-    .raindrop {
+    /* Nuage Été 3D */
+    .cloud-summer {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 58%, #DFF2FE 100%);
+      box-shadow:
+        0 26px 48px -14px rgba(14, 116, 144, 0.32),
+        0 8px 18px -6px rgba(14, 116, 144, 0.16),
+        inset 0 10px 22px rgba(255, 255, 255, 1),
+        inset 0 -16px 28px rgba(125, 211, 252, 0.52);
+    }
+    .cloud-summer .cloud-puff {
+      background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F4FAFF 62%, #E0F2FE 100%);
+      box-shadow: inset 0 10px 18px rgba(255, 255, 255, 1), 0 -8px 20px rgba(255, 255, 255, 0.35);
+    }
+    .cloud-summer .puff-1 { width: 112px; height: 112px; top: -42px; left: 10%; }
+    .cloud-summer .puff-2 { width: 144px; height: 144px; top: -60px; left: 50%; transform: translateX(-50%); }
+    .cloud-summer .puff-3 { width: 104px; height: 104px; top: -38px; right: 10%; }
+
+    .cloud-seam-summer {
       position: absolute;
-      top: -20px;
-      width: 2px;
+      top: 0; left: 0; right: 0;
+      height: 76px;
+      border-radius: 56px 56px 0 0;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Nuage Hiver 3D */
+    .cloud-winter {
+      background: linear-gradient(180deg, #475569 0%, #273449 52%, #0F172A 100%);
+      box-shadow:
+        0 28px 52px -14px rgba(15, 23, 42, 0.62),
+        0 10px 20px -8px rgba(15, 23, 42, 0.45),
+        inset 0 10px 20px rgba(203, 213, 225, 0.25),
+        inset 0 -18px 30px rgba(2, 6, 23, 0.8);
+    }
+    .cloud-winter .cloud-puff {
+      background: radial-gradient(circle at 38% 28%, #64748B 0%, #3E4D63 58%, #273449 100%);
+      box-shadow: inset 0 10px 18px rgba(226, 232, 240, 0.24), 0 -8px 20px rgba(15, 23, 42, 0.22);
+    }
+    .cloud-winter .puff-1 { width: 112px; height: 112px; top: -42px; left: 10%; }
+    .cloud-winter .puff-2 { width: 144px; height: 144px; top: -60px; left: 50%; transform: translateX(-50%); }
+    .cloud-winter .puff-3 { width: 104px; height: 104px; top: -38px; right: 10%; }
+
+    .cloud-seam-winter {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 76px;
+      border-radius: 56px 56px 0 0;
+      background: linear-gradient(180deg, #475569 0%, #324156 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .cloud-floor-shadow {
+      width: 72%;
       height: 18px;
-      background: linear-gradient(180deg, transparent, rgba(186, 230, 253, 0.65));
+      margin: 14px auto 0;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22) 0%, rgba(15, 23, 42, 0) 75%);
+      pointer-events: none;
+    }
+
+    .rain-container {
+      position: absolute;
+      left: 16%; right: 16%; bottom: -24px;
+      height: 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .rain-drop {
+      position: absolute;
+      width: 3px; height: 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.9), rgba(56, 189, 248, 0.25));
       animation: fall linear infinite;
     }
-
     @keyframes fall {
-      to { transform: translateY(110vh) translateX(-18px); }
+      0% { transform: translateY(-6px); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(26px); opacity: 0; }
     }
 
-    #lightning {
-      position: fixed;
-      inset: 0;
-      background: rgba(224, 242, 254, 0.55);
-      opacity: 0;
+    .sun-badge {
+      position: absolute;
+      top: -66px; right: 12%;
+      width: 58px; height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FEF08A 0%, #FACC15 55%, #F59E0B 100%);
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.7), inset 0 -4px 8px rgba(217, 119, 6, 0.4);
+      z-index: 0;
       pointer-events: none;
-      z-index: 1;
     }
 
-    #lightning.flash {
-      animation: flashAnim 0.45s ease;
-    }
-
-    @keyframes flashAnim {
-      0% { opacity: 0; }
-      18% { opacity: 0.7; }
-      35% { opacity: 0.1; }
-      55% { opacity: 0.5; }
-      100% { opacity: 0; }
-    }
-
-    .container {
+    /* =====================================================================
+       CARTES PRODUITS — MINI NUAGES 3D (Clairs en Été, Foncés en Hiver)
+       ===================================================================== */
+    .mini-cloud-wrap {
       position: relative;
-      z-index: 2;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 16px;
+      padding-top: 26px;
+      width: 100%;
     }
-
-    /* Header */
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0 20px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .brand-icon {
-      font-size: 2rem;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
-    }
-
-    .brand h1 {
-      font-size: 1.45rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .brand span {
-      display: block;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .season-switch {
-      display: flex;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.25);
-      backdrop-filter: blur(8px);
-      padding: 5px;
-      border-radius: 999px;
-      border: 1px solid var(--cloud-border);
-    }
-
-    .season-btn {
+    .mini-cloud-card {
+      position: relative;
+      width: 100%;
       border: none;
-      background: transparent;
-      color: var(--text-main);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    .season-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
-    }
-
-    /* Hero */
-    .hero {
-      text-align: center;
-      margin: 8px 0 28px;
-    }
-
-    .hero h2 {
-      font-size: 1.7rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-    }
-
-    /* Cartes Collections en forme de nuage 3D */
-    .collections-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 24px;
-      margin-bottom: 34px;
-    }
-
-    .cloud-card {
-      position: relative;
-      background: var(--cloud-bg);
-      border: 1.5px solid var(--cloud-border);
-      border-radius: 42px;
-      padding: 28px 22px;
-      text-align: center;
-      box-shadow: var(--cloud-shadow);
-      cursor: pointer;
-      transition: transform 0.28s ease, box-shadow 0.28s ease;
+      border-radius: 36px;
+      padding: 26px 18px 22px;
+      min-height: 132px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 150px;
-    }
-
-    .cloud-card::before,
-    .cloud-card::after {
-      content: '';
-      position: absolute;
-      background: var(--cloud-bg);
-      border-radius: 50%;
-      z-index: -1;
-      border-top: 1.5px solid var(--cloud-border);
-    }
-
-    .cloud-card::before {
-      width: 96px;
-      height: 62px;
-      top: -22px;
-      left: 22%;
-    }
-
-    .cloud-card::after {
-      width: 78px;
-      height: 52px;
-      top: -16px;
-      right: 20%;
-    }
-
-    .cloud-card:hover {
-      transform: translateY(-5px) scale(1.015);
-    }
-
-    .cloud-card .col-emoji {
-      font-size: 2.2rem;
-      margin-bottom: 8px;
-    }
-
-    .cloud-card h3 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .cloud-card p {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    /* Barre filtres */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-    }
-
-    .section-header h3 {
-      font-size: 1.25rem;
-      font-weight: 800;
-    }
-
-    .status-pill {
-      font-size: 0.78rem;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: var(--badge-bg);
-      color: var(--badge-text);
-      font-weight: 700;
-    }
-
-    /* Grille Produits (nuages compacts 3D) */
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 20px;
-    }
-
-    .product-cloud {
-      background: var(--cloud-bg);
-      border: 1.5px solid var(--cloud-border);
-      border-radius: 30px;
-      padding: 18px;
-      box-shadow: var(--cloud-shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: transform 0.25s ease;
-    }
-
-    .product-cloud:hover {
-      transform: translateY(-4px);
-    }
-
-    .product-art {
-      height: 130px;
-      border-radius: 22px;
-      background: rgba(148, 163, 184, 0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 3rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .product-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .product-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-    }
-
-    .product-cat {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-    }
-
-    .product-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: auto;
-      padding-top: 6px;
-    }
-
-    .product-price {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    .btn-order {
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
+      text-align: center;
       cursor: pointer;
-      transition: background 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .mini-cloud-card:hover { transform: translateY(-6px) scale(1.025); }
+    .mini-cloud-card:active { transform: scale(0.96); }
+
+    .mini-cloud-summer {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 65%, #D8EEFD 100%);
+      box-shadow:
+        0 18px 30px -10px rgba(14, 116, 144, 0.28),
+        inset 0 8px 14px rgba(255, 255, 255, 1),
+        inset 0 -10px 18px rgba(125, 211, 252, 0.48);
     }
 
-    .btn-order:hover {
-      background: var(--accent-hover);
+    /* Mini nuage 3D FONCÉ pour Collection Hiver */
+    .mini-cloud-winter {
+      background: linear-gradient(180deg, #475569 0%, #273449 55%, #0F172A 100%);
+      box-shadow:
+        0 20px 34px -10px rgba(2, 6, 23, 0.72),
+        0 4px 12px rgba(15, 23, 42, 0.45),
+        inset 0 8px 14px rgba(203, 213, 225, 0.24),
+        inset 0 -12px 20px rgba(2, 6, 23, 0.85);
     }
 
-    /* Modal Commande */
-    .modal-overlay {
-      position: fixed;
+    .mini-puffs {
+      position: absolute;
       inset: 0;
-      background: rgba(2, 6, 23, 0.68);
-      backdrop-filter: blur(5px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 14px;
+      pointer-events: none;
+      z-index: 0;
     }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 520px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: var(--modal-bg);
-      color: var(--text-main);
-      border-radius: 26px;
-      padding: 20px;
-      border: 1px solid var(--cloud-border);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-header h3 {
-      font-size: 1.2rem;
-      font-weight: 800;
-    }
-
-    .close-btn {
-      border: none;
-      background: var(--badge-bg);
-      color: var(--text-main);
-      width: 34px;
-      height: 34px;
+    .mini-puff {
+      position: absolute;
       border-radius: 50%;
-      font-size: 1.2rem;
-      cursor: pointer;
+    }
+    .mini-cloud-summer .mini-puff {
+      background: radial-gradient(circle at 38% 30%, #FFFFFF 0%, #F4FAFF 68%, #E0F2FE 100%);
+      box-shadow: inset 0 6px 12px rgba(255, 255, 255, 1);
+    }
+    .mini-cloud-winter .mini-puff {
+      background: radial-gradient(circle at 38% 28%, #64748B 0%, #3E4D63 60%, #273449 100%);
+      box-shadow: inset 0 6px 12px rgba(226, 232, 240, 0.22);
+    }
+    .mp-1 { width: 58px; height: 58px; top: -20px; left: 16%; }
+    .mp-2 { width: 76px; height: 76px; top: -30px; left: 50%; transform: translateX(-50%); }
+    .mp-3 { width: 54px; height: 54px; top: -18px; right: 16%; }
+
+    .mini-seam {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      border-radius: 36px 36px 0 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .mini-cloud-summer .mini-seam {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
+    }
+    .mini-cloud-winter .mini-seam {
+      background: linear-gradient(180deg, #475569 0%, #334155 100%);
     }
 
-    .form-group {
-      margin-bottom: 13px;
+    .view-enter {
+      animation: fadeUp 0.28s ease;
     }
-
-    .form-group label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--input-border);
-      background: var(--input-bg);
-      color: var(--text-main);
-      font-size: 0.94rem;
-      outline: none;
-    }
-
-    .form-control:focus {
-      border-color: var(--accent);
-    }
-
-    .sizes-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .size-btn {
-      padding: 9px 0;
-      border-radius: 10px;
-      border: 1.5px solid var(--input-border);
-      background: var(--input-bg);
-      color: var(--text-main);
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .size-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .delivery-options {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .delivery-card {
-      padding: 11px;
-      border-radius: 14px;
-      border: 1.5px solid var(--input-border);
-      background: var(--input-bg);
-      cursor: pointer;
-      text-align: center;
-      font-weight: 700;
-      font-size: 0.85rem;
-    }
-
-    .delivery-card.active {
-      border-color: var(--accent);
-      background: var(--badge-bg);
-      color: var(--badge-text);
-    }
-
-    .delivery-card span {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      margin-top: 3px;
-      opacity: 0.85;
-    }
-
-    .summary-box {
-      background: var(--badge-bg);
-      padding: 12px 14px;
-      border-radius: 14px;
-      margin: 14px 0;
-      font-size: 0.9rem;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 5px;
-    }
-
-    .summary-total {
-      font-size: 1.08rem;
-      font-weight: 800;
-      border-top: 1px solid var(--input-border);
-      padding-top: 7px;
-      margin-top: 6px;
-      color: var(--accent);
-    }
-
-    .btn-submit {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 14px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-submit:hover {
-      background: var(--accent-hover);
-    }
-
-    .desk-hint {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .success-box {
-      text-align: center;
-      padding: 16px 6px;
-    }
-
-    .success-box .check {
-      font-size: 3rem;
-      margin-bottom: 10px;
-    }
-
-    .hidden {
-      display: none !important;
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body>
-  <div id="weather-layer"></div>
-  <div id="lightning"></div>
+<body class="relative">
 
-  <div class="container">
-    <header>
-      <div class="brand" onclick="setSeason('all')">
-        <div class="brand-icon" id="brand-icon">☁️</div>
-        <div>
-          <h1>Fashion Cloud</h1>
-          <span>Prêt-à-porter Femme Modeste • Algérie</span>
-        </div>
-      </div>
-
-      <div class="season-switch">
-        <button class="season-btn active" id="btn-summer" onclick="setSeason('summer')">☀️ Été</button>
-        <button class="season-btn" id="btn-winter" onclick="setSeason('winter')">⛈️ Hiver</button>
-      </div>
-    </header>
-
-    <section class="hero">
-      <h2 id="hero-title">Collection Été — Légèreté & Élégance</h2>
-      <p id="hero-subtitle">Livraison 58 wilayas • Paiement à la livraison (À Domicile ou Stop Desk Noest)</p>
-    </section>
-
-    <section class="collections-grid">
-      <div class="cloud-card" onclick="setSeason('summer')">
-        <div class="col-emoji">🌤️</div>
-        <h3>Collection Été</h3>
-        <p>Hijabs légers, Abayas fluides & Pull sans manche</p>
-      </div>
-      <div class="cloud-card" onclick="setSeason('winter')">
-        <div class="col-emoji">🌧️</div>
-        <h3>Collection Hiver</h3>
-        <p>Jupes, Pantalons, Ensemble Sidra & coupes chaudes</p>
-      </div>
-    </section>
-
-    <div class="section-header">
-      <h3 id="catalog-title">Articles — Collection Été</h3>
-      <span class="status-pill" id="desks-status">Stop Desk Noest : chargement...</span>
-    </div>
-
-    <section class="products-grid" id="products-grid"></section>
+  <!-- Couche orageuse (pluie + éclair) active uniquement en mode Hiver -->
+  <div id="storm-overlay" aria-hidden="true">
+    <div class="lightning-flash"></div>
+    <div id="sky-rain-layer"></div>
   </div>
 
-  <!-- Modal Commande -->
-  <div class="modal-overlay" id="order-modal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="modal-product-title">Commander</h3>
-        <button class="close-btn" onclick="closeModal()">&times;</button>
-      </div>
+  <div class="bg-cloud c1"></div>
+  <div class="bg-cloud c2"></div>
+  <div class="bg-cloud c3"></div>
 
-      <form id="order-form" onsubmit="submitOrder(event)">
-        <div class="form-group">
-          <label>Taille (38 à 52)</label>
-          <div class="sizes-grid" id="sizes-grid"></div>
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 px-4 pt-3 pb-2">
+    <div id="site-header-bar" class="max-w-4xl mx-auto bg-white/85 backdrop-blur-md border border-white rounded-full px-4 py-2.5 shadow-lg flex items-center justify-between gap-3 transition-all duration-300">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left active:scale-95 transition">
+        <div class="w-10 h-10 rounded-full bg-white border border-sky-200 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+          <img src="images/logo.png" alt="Fashion Cloud" class="w-full h-full object-contain" />
+          <span class="hidden font-serif font-bold text-slate-900 text-lg">FC</span>
         </div>
+        <span id="brand-text" class="font-serif text-2xl font-bold text-slate-900 tracking-tight transition-colors" data-i18n="brand">Fashion Cloud</span>
+      </button>
 
-        <div class="form-group">
-          <label>Nom & Prénom</label>
-          <input type="text" class="form-control" id="cust-name" required placeholder="Ex : Amel Benali" />
-        </div>
-
-        <div class="form-group">
-          <label>Téléphone</label>
-          <input type="tel" class="form-control" id="cust-phone" required pattern="0[567][0-9]{8}" placeholder="Ex : 0550123456" />
-        </div>
-
-        <div class="form-group">
-          <label>Wilaya (58 Wilayas)</label>
-          <select class="form-control" id="cust-wilaya" required onchange="onWilayaChange()">
-            <option value="">-- Sélectionner une wilaya --</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Commune</label>
-          <select class="form-control" id="cust-commune" required onchange="updateStopDeskOptions()">
-            <option value="">-- Choisir d'abord une wilaya --</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Mode de livraison</label>
-          <div class="delivery-options">
-            <div class="delivery-card active" id="opt-home" onclick="setDeliveryType('home')">
-              🏠 À Domicile
-              <span>600 DA</span>
-            </div>
-            <div class="delivery-card" id="opt-desk" onclick="setDeliveryType('desk')">
-              🏢 Stop Desk (Noest)
-              <span>400 DA</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="form-group hidden" id="desk-group">
-          <label>Station Stop Desk (Noest)</label>
-          <select class="form-control" id="cust-desk"></select>
-          <div class="desk-hint" id="desk-hint"></div>
-        </div>
-
-        <div class="form-group" id="address-group">
-          <label>Adresse complète</label>
-          <input type="text" class="form-control" id="cust-address" placeholder="Quartier, rue, repère..." />
-        </div>
-
-        <div class="form-group">
-          <label>Quantité</label>
-          <input type="number" class="form-control" id="cust-qty" min="1" max="10" value="1" onchange="updateSummary()" />
-        </div>
-
-        <div class="summary-box">
-          <div class="summary-row">
-            <span>Sous-total</span>
-            <strong id="sum-subtotal">0 DA</strong>
-          </div>
-          <div class="summary-row">
-            <span>Livraison</span>
-            <strong id="sum-shipping">600 DA</strong>
-          </div>
-          <div class="summary-row summary-total">
-            <span>Total à payer</span>
-            <strong id="sum-total">0 DA</strong>
-          </div>
-        </div>
-
-        <button type="submit" class="btn-submit">Confirmer la commande</button>
-      </form>
-
-      <div id="order-success" class="success-box hidden">
-        <div class="check">✅</div>
-        <h3>Commande enregistrée !</h3>
-        <p id="success-details" style="margin: 10px 0 18px; color: var(--text-muted); font-size: 0.92rem;"></p>
-        <button class="btn-submit" onclick="closeModal()">Retour à la boutique</button>
+      <div class="flex items-center gap-2">
+        <button onclick="openCategory('summer')" class="px-3.5 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-slate-900 text-xs font-bold transition">
+          <span data-i18n="nav_sif">Été</span>
+        </button>
+        <button onclick="openCategory('winter')" class="px-3.5 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition border border-slate-700">
+          <span data-i18n="nav_chta">Hiver</span>
+        </button>
       </div>
     </div>
-  </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 pt-5 pb-16">
+
+    <!-- VUE 1 : ACCUEIL -->
+    <section id="view-home" class="view-enter space-y-8">
+      <div class="text-center space-y-2 pt-2">
+        <span class="inline-block px-4 py-1 rounded-full bg-white/85 text-slate-900 text-xs font-extrabold uppercase tracking-widest shadow-sm" data-i18n="tag">
+          Collection Modest Fashion
+        </span>
+        <h1 class="font-serif text-4xl sm:text-5xl font-bold text-slate-900 drop-shadow-sm" data-i18n="choose_cloud">
+          Choisissez votre nuage
+        </h1>
+        <p class="text-sm sm:text-base text-slate-800 max-w-md mx-auto font-medium" data-i18n="home_sub">
+          Deux univers pensés pour chaque saison. Cliquez sur un nuage pour découvrir nos articles.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-8 items-start pt-6 max-w-4xl mx-auto">
+        <!-- Nuage Été 3D -->
+        <div class="float-slow">
+          <div class="cloud-3d-wrap">
+            <button onclick="openCategory('summer')" class="cloud-3d-card cloud-summer group">
+              <div class="sun-badge"></div>
+              <div class="cloud-puffs">
+                <span class="cloud-puff puff-1"></span>
+                <span class="cloud-puff puff-2"></span>
+                <span class="cloud-puff puff-3"></span>
+              </div>
+              <div class="cloud-seam-summer"></div>
+
+              <div class="relative z-10 flex flex-col items-center gap-3 w-full">
+                <span class="px-4 py-1 rounded-full bg-sky-100/90 text-sky-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm" data-i18n="col_summer">
+                  Collection Été
+                </span>
+                <h2 class="font-serif text-4xl font-bold text-slate-900 leading-tight" data-i18n="title_sif">
+                  Vêtements d'Été
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium max-w-[260px] leading-relaxed" data-i18n="desc_sif">
+                  Hijabs légers, pulls sans manche, robes et modèles fluides pour les beaux jours.
+                </p>
+              </div>
+
+              <div class="relative z-10 mt-6 flex items-center justify-center gap-4 w-full">
+                <span id="count-summer" class="text-xs font-extrabold text-slate-700">5 articles</span>
+                <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-md group-hover:bg-sky-600 transition" data-i18n="discover">
+                  Découvrir &rarr;
+                </span>
+              </div>
+            </button>
+          </div>
+          <div class="cloud-floor-shadow"></div>
+        </div>
+
+        <!-- Nuage Hiver 3D -->
+        <div class="float-delay">
+          <div class="cloud-3d-wrap">
+            <button onclick="openCategory('winter')" class="cloud-3d-card cloud-winter group">
+              <div class="cloud-puffs">
+                <span class="cloud-puff puff-1"></span>
+                <span class="cloud-puff puff-2"></span>
+                <span class="cloud-puff puff-3"></span>
+              </div>
+              <div class="cloud-seam-winter"></div>
+
+              <div class="relative z-10 flex flex-col items-center gap-3 w-full">
+                <span class="px-4 py-1 rounded-full bg-white/15 border border-white/25 text-sky-100 text-[11px] font-extrabold uppercase tracking-wider" data-i18n="col_winter">
+                  Collection Hiver
+                </span>
+                <h2 class="font-serif text-4xl font-bold text-white leading-tight" data-i18n="title_chta">
+                  Vêtements d'Hiver
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-200 font-medium max-w-[260px] leading-relaxed" data-i18n="desc_chta">
+                  Ensembles chauds, jupes, pantalons et hijabs d'hiver élégants et confortables.
+                </p>
+              </div>
+
+              <div class="relative z-10 mt-6 flex items-center justify-center gap-4 w-full">
+                <span id="count-winter" class="text-xs font-extrabold text-sky-200">6 articles</span>
+                <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-slate-900 text-xs font-extrabold shadow-md group-hover:bg-sky-200 transition" data-i18n="discover">
+                  Découvrir &rarr;
+                </span>
+              </div>
+
+              <div class="rain-container">
+                <span class="rain-drop" style="left: 12%; animation-duration: 1.3s;"></span>
+                <span class="rain-drop" style="left: 30%; animation-duration: 1.6s; animation-delay: 0.4s;"></span>
+                <span class="rain-drop" style="left: 50%; animation-duration: 1.2s; animation-delay: 0.2s;"></span>
+                <span class="rain-drop" style="left: 70%; animation-duration: 1.7s; animation-delay: 0.7s;"></span>
+                <span class="rain-drop" style="left: 88%; animation-duration: 1.4s; animation-delay: 0.5s;"></span>
+              </div>
+            </button>
+          </div>
+          <div class="cloud-floor-shadow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VUE 2 : ARTICLES -->
+    <section id="view-category" class="hidden view-enter space-y-6">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <button onclick="goHome()" class="back-pill px-4 py-2 rounded-full bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition" data-i18n="back_home">
+          &larr; Retour aux 2 nuages
+        </button>
+        <span id="category-badge" class="px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm"></span>
+      </div>
+
+      <div class="text-center space-y-1">
+        <h2 id="category-title" class="font-serif text-4xl font-bold text-slate-900"></h2>
+        <p id="category-subtitle" class="text-sm text-slate-800 font-medium"></p>
+      </div>
+
+      <div id="articles-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-7 pt-4 max-w-4xl mx-auto"></div>
+    </section>
+
+    <!-- VUE 3 : LANDING PAGE -->
+    <section id="view-product" class="hidden view-enter space-y-5 max-w-4xl mx-auto">
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="backToCategory()" class="back-pill px-4 py-2 rounded-full bg-white/95 hover:bg-white text-slate-900 text-xs font-extrabold shadow-sm active:scale-95 transition" data-i18n="back">
+          &larr; Retour
+        </button>
+        <span id="product-cat-pill" class="px-3.5 py-1.5 rounded-full bg-white/90 text-slate-900 text-[11px] font-extrabold uppercase tracking-wider shadow-sm"></span>
+      </div>
+
+      <div class="bg-white/95 text-slate-900 backdrop-blur-md rounded-[48px] p-5 sm:p-7 shadow-2xl border-2 border-white space-y-6">
+        <!-- Galerie Photos -->
+        <div class="space-y-3">
+          <div id="product-main-photo" class="aspect-[4/5] w-full rounded-[38px] bg-sky-50 border border-sky-100 flex flex-col items-center justify-center p-6 overflow-hidden relative"></div>
+          <div id="product-thumbs" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Titre & Prix -->
+        <div class="space-y-2 border-b border-slate-200 pb-4">
+          <h2 id="product-title" class="font-serif text-3xl sm:text-4xl font-bold text-slate-900 leading-tight"></h2>
+          <p id="product-desc" class="text-sm text-slate-700 leading-relaxed"></p>
+          <div class="flex items-baseline gap-3 pt-1">
+            <span id="product-price" class="text-3xl font-extrabold text-slate-900 tabular-nums"></span>
+            <span id="product-old-price" class="text-base text-slate-400 line-through font-semibold tabular-nums"></span>
+            <span id="product-offer-badge" class="px-2.5 py-1 rounded-full bg-sky-100 text-slate-900 text-[11px] font-extrabold" data-i18n="special_offer">Offre spéciale</span>
+          </div>
+        </div>
+
+        <!-- Offre Quantité -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900" data-i18n="choose_offer">Choisir votre offre</h3>
+          <div id="product-offers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Couleurs & Tailles Dynamiques -->
+        <div id="dynamic-variants" class="space-y-4"></div>
+
+        <!-- Frais de livraison -->
+        <div class="rounded-3xl bg-sky-50 border border-sky-200 p-4 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900" data-i18n="ship_fee">Frais de livraison</h3>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <button type="button" id="ship-bureau-btn" onclick="selectShipping('bureau')" class="p-3 rounded-2xl border-2 text-left transition">
+              <span class="block font-extrabold text-slate-900" data-i18n="ship_stopdesk">Stop Desk (Noest)</span>
+              <span id="ship-bureau-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">400 DA</span>
+            </button>
+            <button type="button" id="ship-domicile-btn" onclick="selectShipping('domicile')" class="p-3 rounded-2xl border-2 text-left transition">
+              <span class="block font-extrabold text-slate-900" data-i18n="ship_home">À Domicile</span>
+              <span id="ship-domicile-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">600 DA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulaire de commande -->
+        <form id="order-form" onsubmit="submitDemoOrder(event)" class="space-y-3 pt-1">
+          <h3 class="font-serif text-2xl font-bold text-slate-900" data-i18n="order_title">Commander maintenant</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input id="cust-name" type="text" required placeholder="Nom complet" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500" />
+            <input id="cust-phone" type="tel" required placeholder="Téléphone (ex: 0550...)" class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="wilaya-select" class="block text-[11px] font-bold uppercase text-slate-500 mb-1 px-1">Wilaya</label>
+              <select id="wilaya-select" onchange="onWilayaChange()" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500"></select>
+            </div>
+            <div>
+              <label for="commune-select" class="flex items-center justify-between text-[11px] font-bold uppercase text-slate-500 mb-1 px-1">
+                <span>Commune</span>
+                <span id="commune-count" class="normal-case font-semibold text-sky-700"></span>
+              </label>
+              <select id="commune-select" onchange="onCommuneChange()" required class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500">
+                <option value="" disabled selected>Choisir une commune...</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Sélection Stop Desk Noest (visible seulement si Stop Desk choisi) -->
+          <div id="stopdesk-wrapper" class="rounded-2xl bg-slate-50 border border-sky-200 p-3.5 space-y-2">
+            <label for="stopdesk-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
+              Point Stop Desk Noest
+            </label>
+            <p id="stopdesk-notice" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></p>
+            <select id="stopdesk-select" class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500"></select>
+          </div>
+
+          <!-- Récapitulatif Total -->
+          <div class="rounded-2xl bg-slate-900 text-white p-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="block text-[11px] text-sky-200 uppercase font-bold" data-i18n="total_pay">Total à payer</span>
+              <span id="order-summary-detail" class="block text-xs text-slate-300 mt-0.5">1 article + livraison</span>
+            </div>
+            <span id="order-total-price" class="text-2xl font-extrabold tabular-nums shrink-0">0 DA</span>
+          </div>
+
+          <button id="order-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-lg active:scale-[0.99] transition" data-i18n="btn_order">
+            Confirmer la commande
+          </button>
+
+          <p id="order-feedback" class="hidden text-center text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3"></p>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="site-footer" class="relative z-10 text-center pb-8 px-4 text-xs text-slate-800 font-semibold transition-colors">
+    &copy; <span id="footer-year"></span> Fashion Cloud — <span data-i18n="rights">Tous droits réservés</span>
+  </footer>
 
   <script>
-    const NOEST_DESKS_API_URL = 'https://script.google.com/macros/s/AKfycbxB7yxbHlWmzuvnh_fk2RQDW-2bnei_Zhvcz1BfPNvqWZK3JCiqwI6uG5vtC97VPQP2/exec?action=desks';
-    const DESKS_CACHE_KEY = 'fc_noest_desks_v1';
-    const COMMUNES_CACHE_KEY = 'fc_algeria_cities_v1';
-
-    const DELIVERY_FEES = {
-      home: 600,
-      desk: 400
-    };
-
-    const SIZES = ['38', '40', '42', '44', '46', '48', '50', '52'];
-
-    const PRODUCTS = [
-      // Été
-      { id: 'pull-sans-manche', title: 'Pull sans manche', category: 'Hauts Été', season: 'summer', price: 2200, emoji: '👚', badge: 'Été' },
-      { id: 'hijab-chahd', title: 'Hijab Chahd', category: 'Hijabs Fluides', season: 'summer', price: 2900, emoji: '🧕', badge: 'Best-seller' },
-      { id: 'abaya-leen', title: 'Abaya Leen', category: 'Abayas Été', season: 'summer', price: 3800, emoji: '👗', badge: 'Nouveau' },
-      { id: 'robe-luna', title: 'Robe Luna', category: 'Robes Été', season: 'summer', price: 3500, emoji: '✨', badge: 'Été' },
-      // Hiver
-      { id: 'jupe-hiver', title: 'Jupe', category: 'Bas Hiver', season: 'winter', price: 2800, emoji: '🧥', badge: 'Hiver' },
-      { id: 'pantalon-hiver', title: 'Pantalon', category: 'Bas Hiver', season: 'winter', price: 2900, emoji: '👖', badge: 'Hiver' },
-      { id: 'ensemble-sidra', title: 'Ensemble Sidra', category: 'Ensembles Hiver', season: 'winter', price: 4800, emoji: '🧣', badge: 'Premium' },
-      { id: 'abaya-papillon', title: 'Abaya Papillon', category: 'Abayas Hiver', season: 'winter', price: 4200, emoji: '🖤', badge: 'Hiver' }
+    // =========================================================================
+    // 58 WILAYAS (Fallback inline) + chargement complet des 1 541 communes
+    // avec cache localStorage (source principale : othmanus/algeria-cities)
+    // =========================================================================
+    const ALGERIA_DATA = [
+      { code: "01", name: "01 - Adrar", communes: ["Adrar", "Fenoughil", "Reggane", "Tsabit", "Zaouiet Kounta", "Charouine", "Aoulef", "Tamest"] },
+      { code: "02", name: "02 - Chlef", communes: ["Chlef", "Tenes", "Ouled Fares", "Benairia", "Boukadir", "Sobha", "Ouled Ben Abdelkader", "Ouled Abbes", "Oued Fodda", "El Karimia"] },
+      { code: "03", name: "03 - Laghouat", communes: ["Laghouat", "Ksar El Hirane", "Aflou", "Gueltat Sidi Saad", "El Ghicha", "Brida", "Sidi Makhlouf", "Hassi R'Mel"] },
+      { code: "04", name: "04 - Oum El Bouaghi", communes: ["Oum El Bouaghi", "Ain Beida", "Ain M'lila", "Meskiana", "Souk Naamane", "Sigus", "Fkirina", "Ksar Sbahi", "Ain Fakroun"] },
+      { code: "05", name: "05 - Batna", communes: ["Batna", "Barika", "Merouana", "Ain Touta", "N'Gaous", "Arris", "Tkout", "Timgad", "Djezzar", "Ras El Aioun"] },
+      { code: "06", name: "06 - Béjaïa", communes: ["Bejaia", "Akbou", "Kherrata", "El Kseur", "Seddouk", "Tichy", "Sidi Aich", "Amizour", "Souk El Tenine"] },
+      { code: "07", name: "07 - Biskra", communes: ["Biskra", "Tolga", "Sidi Okba", "El Kantara", "Zeribet El Oued", "M'Chouneche", "Foughala"] },
+      { code: "08", name: "08 - Béchar", communes: ["Bechar", "Abadla", "Kenadsa", "Taghit", "Lahmar", "Mechraa Houari Boumedienne"] },
+      { code: "09", name: "09 - Blida", communes: ["Blida", "Boufarik", "Larbaa", "El Affroun", "Beni Mered", "Meftah", "Bouinan", "Mouzaia", "Oued Alleug"] },
+      { code: "10", name: "10 - Bouira", communes: ["Bouira", "Sour El Ghozlane", "Lakhdaria", "Ain Bessem", "Kadiria", "Djebahia", "M'Chedallah", "Bechloul"] },
+      { code: "11", name: "11 - Tamanrasset", communes: ["Tamanrasset", "In Amguel", "Idles", "Abalessa", "Tazrouk"] },
+      { code: "12", name: "12 - Tébessa", communes: ["Tebessa", "Bir El Ater", "Cheria", "Ouenza", "El Aouinet", "Morsott", "Negrine", "Bedjene"] },
+      { code: "13", name: "13 - Tlemcen", communes: ["Tlemcen", "Maghnia", "Ghazaouet", "Nedroma", "Remchi", "Hennaya", "Sabra", "Beni Snous"] },
+      { code: "14", name: "14 - Tiaret", communes: ["Tiaret", "Frenda", "Sougueur", "Ksar Chellala", "Hamadia", "Ain Deheb", "Mehdia"] },
+      { code: "15", name: "15 - Tizi Ouzou", communes: ["Tizi Ouzou", "Azazga", "Draa Ben Khedda", "Boghni", "Draa El Mizan", "Ouacif", "Ain El Hammam", "Larbaa Nath Irathen"] },
+      { code: "16", name: "16 - Alger", communes: ["Alger Centre", "Bir Mourad Rais", "Bab Ezzouar", "Cheraga", "El Biar", "Dely Ibrahim", "Dar El Beida", "Baraki", "Rouiba", "Zeralda", "Sidi M'Hamed", "Bordj El Kiffan", "Draria", "Kouba", "Hydra", "Hussein Dey"] },
+      { code: "17", name: "17 - Djelfa", communes: ["Djelfa", "Ain Oussara", "Messaad", "Hassi Bahbah", "Sidi Laadjel", "Birine", "Ain El Ibel"] },
+      { code: "18", name: "18 - Jijel", communes: ["Jijel", "El Milia", "Taher", "Chekfa", "Ziama Mansouriah", "Texenna", "El Ancer"] },
+      { code: "19", name: "19 - Sétif", communes: ["Setif", "El Eulma", "Ain Arnat", "Ain Oulmene", "Bougaa", "Beni Ourtilane", "Amoucha", "Hammam Guergour"] },
+      { code: "20", name: "20 - Saïda", communes: ["Saida", "Ain El Hadjar", "Youb", "Maamora", "Ouled Brahim", "Sidi Boubekeur"] },
+      { code: "21", name: "21 - Skikda", communes: ["Skikda", "Azzaba", "El Harrouch", "Collo", "Ramdane Djamel", "Tamalous", "Ben Azzouz"] },
+      { code: "22", name: "22 - Sidi Bel Abbès", communes: ["Sidi Bel Abbes", "Sfisef", "Telagh", "Ras El Ma", "Ben Badis", "Moulay Slissen", "Merine"] },
+      { code: "23", name: "23 - Annaba", communes: ["Annaba", "El Hadjar", "El Bouni", "Berrahal", "Sidi Amar", "Ain Berda"] },
+      { code: "24", name: "24 - Guelma", communes: ["Guelma", "Heliopolis", "Guelaat Bou Sbaa", "Bouchegouf", "Ain Makhlouf", "Hammam Debagh"] },
+      { code: "25", name: "25 - Constantine", communes: ["Constantine", "El Khroub", "Ain Smara", "Didouche Mourad", "Zighoud Youcef", "Ibn Ziad"] },
+      { code: "26", name: "26 - Médéa", communes: ["Medea", "Berrouaghia", "Ksar El Boukhari", "El Omaria", "Sidi Naamane", "Tablat"] },
+      { code: "27", name: "27 - Mostaganem", communes: ["Mostaganem", "Ain Tedles", "Sidi Ali", "Mesra", "Bouguirat"] },
+      { code: "28", name: "28 - M'Sila", communes: ["M'Sila", "Bou Saada", "Chellal", "Sidi Aissa", "Ain El Hadjel", "Magra"] },
+      { code: "29", name: "29 - Mascara", communes: ["Mascara", "Mohammadia", "Sig", "Ghriss", "Tighennif", "Zahana"] },
+      { code: "30", name: "30 - Ouargla", communes: ["Ouargla", "Hassi Messaoud", "N'Goussa", "Rouissat"] },
+      { code: "31", name: "31 - Oran", communes: ["Oran", "Es Senia", "Bir El Djir", "Arzew", "Bethioua", "Mers El Kebir", "Ain El Turck", "Boutlelis"] },
+      { code: "32", name: "32 - El Bayadh", communes: ["El Bayadh", "Bougtoub", "Brezina", "Chellala", "Labiodh Sidi Cheikh"] },
+      { code: "33", name: "33 - Illizi", communes: ["Illizi", "Debdeb", "In Amenas"] },
+      { code: "34", name: "34 - Bordj Bou Arreridj", communes: ["Bordj Bou Arreridj", "Ras El Oued", "Mansoura", "Bordj Ghedir", "Colla"] },
+      { code: "35", name: "35 - Boumerdès", communes: ["Boumerdes", "Thenia", "Dellys", "Boudouaou", "Khemis El Khechna", "Baghlia", "Issers"] },
+      { code: "36", name: "36 - El Tarf", communes: ["El Tarf", "El Kala", "Besbes", "Drean", "Bouhadjar"] },
+      { code: "37", name: "37 - Tindouf", communes: ["Tindouf", "Oum El Assel"] },
+      { code: "38", name: "38 - Tissemsilt", communes: ["Tissemsilt", "Theniet El Had", "Lardjem", "Khemisti"] },
+      { code: "39", name: "39 - El Oued", communes: ["El Oued", "Guemar", "Debila", "Mih Ouansa", "Reguiba"] },
+      { code: "40", name: "40 - Khenchela", communes: ["Khenchela", "Kais", "Babbar", "Ouled Rechache", "Chechar"] },
+      { code: "41", name: "41 - Souk Ahras", communes: ["Souk Ahras", "Sedrata", "Taoura", "Khemissa"] },
+      { code: "42", name: "42 - Tipaza", communes: ["Tipaza", "Cherchell", "Hadjout", "Kolea", "Damous", "Bou Ismail", "Fouka"] },
+      { code: "43", name: "43 - Mila", communes: ["Mila", "Chelghoum Laid", "Ferdjioua", "Tadjenanet", "Teleghma", "Grarem Gouga"] },
+      { code: "44", name: "44 - Aïn Defla", communes: ["Ain Defla", "Khemis Miliana", "Miliana", "El Attaf"] },
+      { code: "45", name: "45 - Naâma", communes: ["Naama", "Mecheria", "Ain Sefra", "Tiout", "Asla"] },
+      { code: "46", name: "46 - Aïn Témouchent", communes: ["Ain Temouchent", "Beni Saf", "Hammam Bou Hadjar", "El Malah"] },
+      { code: "47", name: "47 - Ghardaïa", communes: ["Ghardaia", "Berriane", "Metlili", "El Guerrara", "Zelfana"] },
+      { code: "48", name: "48 - Relizane", communes: ["Relizane", "Oued Rhiou", "Mazouna", "Mendes", "Yellel", "Zemmora"] },
+      { code: "49", name: "49 - Timimoun", communes: ["Timimoun", "Ouled Said", "Charouine", "Metarfa", "Ouled Aissa", "Deldoul"] },
+      { code: "50", name: "50 - Bordj Badji Mokhtar", communes: ["Bordj Badji Mokhtar", "Timiaouine"] },
+      { code: "51", name: "51 - Ouled Djellal", communes: ["Ouled Djellal", "Sidi Khaled", "Ras El Miad", "Besbes"] },
+      { code: "52", name: "52 - Béni Abbès", communes: ["Beni Abbes", "Ouled Khoudir", "Kerzaz", "Timoudi"] },
+      { code: "53", name: "53 - In Salah", communes: ["In Salah", "Foggaret Ezzoua", "In Ghar"] },
+      { code: "54", name: "54 - In Guezzam", communes: ["In Guezzam", "Tin Zaouatine"] },
+      { code: "55", name: "55 - Touggourt", communes: ["Touggourt", "Tebesbest", "Nezla", "Temacine"] },
+      { code: "56", name: "56 - Djanet", communes: ["Djanet", "Bordj El Haouas"] },
+      { code: "57", name: "57 - El M'Ghair", communes: ["El M'Ghair", "Djamaa", "Oum Touyour"] },
+      { code: "58", name: "58 - El Meniaa", communes: ["El Meniaa", "Hassi Gara", "Hassi Lefahal"] }
     ];
 
-    const WILAYAS = [
-      ['01','Adrar'],['02','Chlef'],['03','Laghouat'],['04','Oum El Bouaghi'],['05','Batna'],
-      ['06','Béjaïa'],['07','Biskra'],['08','Béchar'],['09','Blida'],['10','Bouira'],
-      ['11','Tamanrasset'],['12','Tébessa'],['13','Tlemcen'],['14','Tiaret'],['15','Tizi Ouzou'],
-      ['16','Alger'],['17','Djelfa'],['18','Jijel'],['19','Sétif'],['20','Saïda'],
-      ['21','Skikda'],['22','Sidi Bel Abbès'],['23','Annaba'],['24','Guelma'],['25','Constantine'],
-      ['26','Médéa'],['27','Mostaganem'],['28',"M'Sila"],['29','Mascara'],['30','Ouargla'],
-      ['31','Oran'],['32','El Bayadh'],['33','Illizi'],['34','Bordj Bou Arréridj'],['35','Boumerdès'],
-      ['36','El Tarf'],['37','Tindouf'],['38','Tissemsilt'],['39','El Oued'],['40','Khenchela'],
-      ['41','Souk Ahras'],['42','Tipaza'],['43','Mila'],['44','Aïn Defla'],['45','Naâma'],
-      ['46','Aïn Témouchent'],['47','Ghardaïa'],['48','Relizane'],['49','Timimoun'],['50','Bordj Badji Mokhtar'],
-      ['51','Ouled Djellal'],['52','Béni Abbès'],['53','In Salah'],['54','In Guezzam'],['55','Touggourt'],
-      ['56','Djanet'],['57',"El M'Ghair"],['58','El Meniaa']
+    const COMMUNES_CACHE_KEY = 'fc_algeria_communes_58_v1';
+    const COMMUNES_SOURCES = [
+      'https://raw.githubusercontent.com/othmanus/algeria-cities/master/json/ascii/algeria_cities.json',
+      'https://raw.githubusercontent.com/AbderrahmeneDZ/Wilaya-Of-Algeria/master/Commune_Of_Algeria.json'
     ];
 
-    const ALGERIA_COMMUNES = {};
-    const NOEST_STOPDESKS = {};
-
-    let currentSeason = 'summer';
-    let selectedProduct = null;
-    let selectedSize = '42';
-    let deliveryType = 'home';
-    let lightningTimer = null;
-
-    function normalizeText(str) {
-      return String(str || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]/g, '');
-    }
-
-    function initRain() {
-      const layer = document.getElementById('weather-layer');
-      layer.innerHTML = '';
-      for (let i = 0; i < 65; i++) {
-        const drop = document.createElement('div');
-        drop.className = 'raindrop';
-        drop.style.left = Math.random() * 100 + 'vw';
-        drop.style.animationDuration = (0.55 + Math.random() * 0.55) + 's';
-        drop.style.animationDelay = Math.random() * 2 + 's';
-        drop.style.height = (14 + Math.random() * 14) + 'px';
-        layer.appendChild(drop);
-      }
-    }
-
-    function startLightning() {
-      stopLightning();
-      const flashEl = document.getElementById('lightning');
-      lightningTimer = setInterval(() => {
-        if (!document.body.classList.contains('theme-winter')) return;
-        flashEl.classList.remove('flash');
-        void flashEl.offsetWidth;
-        flashEl.classList.add('flash');
-      }, 6500);
-    }
-
-    function stopLightning() {
-      if (lightningTimer) {
-        clearInterval(lightningTimer);
-        lightningTimer = null;
-      }
-    }
-
-    function setSeason(season) {
-      currentSeason = season === 'all' ? 'summer' : season;
-      const isWinter = currentSeason === 'winter';
-
-      document.body.classList.toggle('theme-winter', isWinter);
-      document.getElementById('btn-summer').classList.toggle('active', !isWinter);
-      document.getElementById('btn-winter').classList.toggle('active', isWinter);
-      document.getElementById('brand-icon').textContent = isWinter ? '⛈️' : '☁️';
-      document.getElementById('hero-title').textContent = isWinter
-        ? 'Collection Hiver — Chaleur & Caractère'
-        : 'Collection Été — Légèreté & Élégance';
-      document.getElementById('catalog-title').textContent = isWinter
-        ? 'Articles — Collection Hiver'
-        : 'Articles — Collection Été';
-
-      if (isWinter) startLightning();
-      else stopLightning();
-
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const grid = document.getElementById('products-grid');
-      const items = PRODUCTS.filter(p => p.season === currentSeason);
-      grid.innerHTML = items.map(p => `
-        <article class="product-cloud">
-          <div class="product-art">
-            <span class="product-badge">${p.badge}</span>
-            <span>${p.emoji}</span>
-          </div>
-          <div class="product-title">${p.title}</div>
-          <div class="product-cat">${p.category} • Tailles 38–52</div>
-          <div class="product-bottom">
-            <div class="product-price">${p.price.toLocaleString('fr-FR')} DA</div>
-            <button class="btn-order" onclick="openOrderModal('${p.id}')">Commander</button>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function populateWilayas() {
-      const sel = document.getElementById('cust-wilaya');
-      WILAYAS.forEach(([code, name]) => {
-        const opt = document.createElement('option');
-        opt.value = code;
-        opt.textContent = `${code} — ${name}`;
-        sel.appendChild(opt);
+    function applyGroupedCommunes(grouped) {
+      let applied = 0;
+      ALGERIA_DATA.forEach(w => {
+        if (grouped[w.code] && grouped[w.code].length > 0) {
+          w.communes = grouped[w.code].sort((a, b) => a.localeCompare(b, 'fr'));
+          applied += w.communes.length;
+        }
       });
+      return applied;
     }
 
-    function renderSizes() {
-      const grid = document.getElementById('sizes-grid');
-      grid.innerHTML = SIZES.map(sz => `
-        <button type="button" class="size-btn ${sz === selectedSize ? 'active' : ''}" onclick="selectSize('${sz}')">${sz}</button>
-      `).join('');
-    }
-
-    function selectSize(sz) {
-      selectedSize = sz;
-      renderSizes();
-    }
-
-    function openOrderModal(productId) {
-      selectedProduct = PRODUCTS.find(p => p.id === productId);
-      if (!selectedProduct) return;
-
-      document.getElementById('modal-product-title').textContent = selectedProduct.title;
-      document.getElementById('order-form').classList.remove('hidden');
-      document.getElementById('order-success').classList.add('hidden');
-      document.getElementById('cust-qty').value = 1;
-      setDeliveryType('home');
-      renderSizes();
-      updateSummary();
-      document.getElementById('order-modal').classList.add('open');
-    }
-
-    function closeModal() {
-      document.getElementById('order-modal').classList.remove('open');
-    }
-
-    function setDeliveryType(type) {
-      deliveryType = type;
-      document.getElementById('opt-home').classList.toggle('active', type === 'home');
-      document.getElementById('opt-desk').classList.toggle('active', type === 'desk');
-      document.getElementById('desk-group').classList.toggle('hidden', type !== 'desk');
-      document.getElementById('address-group').classList.toggle('hidden', type === 'desk');
-      document.getElementById('cust-address').required = (type === 'home');
-      document.getElementById('cust-desk').required = (type === 'desk');
-
-      if (type === 'desk') updateStopDeskOptions();
-      updateSummary();
-    }
-
-    function onWilayaChange() {
-      const wCode = document.getElementById('cust-wilaya').value;
-      const communeSel = document.getElementById('cust-commune');
-      communeSel.innerHTML = '<option value="">-- Sélectionner une commune --</option>';
-
-      const list = ALGERIA_COMMUNES[wCode] || [];
-      list.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        communeSel.appendChild(opt);
+    function groupCommunesRows(rows) {
+      const grouped = {};
+      rows.forEach(item => {
+        const rawCode = item.wilaya_code ?? item.wilaya_id ?? '';
+        const code = String(rawCode).trim().padStart(2, '0');
+        const name = String(item.commune_name_ascii || item.commune_name || item.name || '').trim();
+        if (!code || !name) return;
+        if (!grouped[code]) grouped[code] = [];
+        if (!grouped[code].includes(name)) grouped[code].push(name);
       });
-
-      if (wCode && list.length === 0) {
-        const wName = (WILAYAS.find(w => w[0] === wCode) || ['', 'Chef-lieu'])[1];
-        const opt = document.createElement('option');
-        opt.value = wName;
-        opt.textContent = wName;
-        communeSel.appendChild(opt);
-      }
-
-      updateStopDeskOptions();
+      return grouped;
     }
 
-    function updateStopDeskOptions() {
-      const wCode = document.getElementById('cust-wilaya').value;
-      const selectedCommune = document.getElementById('cust-commune').value;
-      const deskSel = document.getElementById('cust-desk');
-      const hintEl = document.getElementById('desk-hint');
-
-      deskSel.innerHTML = '';
-
-      if (!wCode) {
-        deskSel.innerHTML = '<option value="">-- Choisir d’abord une wilaya --</option>';
-        hintEl.textContent = '';
-        return;
-      }
-
-      const desks = NOEST_STOPDESKS[wCode] || [];
-      if (desks.length === 0) {
-        deskSel.innerHTML = '<option value="">Aucun Stop Desk trouvé pour cette wilaya</option>';
-        hintEl.textContent = 'Choisissez "À Domicile" ou vérifiez votre connexion.';
-        return;
-      }
-
-      const normCommune = normalizeText(selectedCommune);
-      let sorted = desks.slice();
-      let exactMatch = 0;
-
-      if (normCommune) {
-        const matches = sorted.filter(d => {
-          const nc = normalizeText(d.commune);
-          const nl = normalizeText(d.label);
-          return nc === normCommune || nc.includes(normCommune) || nl.includes(normCommune);
-        });
-        exactMatch = matches.length;
-        const others = sorted.filter(d => !matches.includes(d));
-        sorted = matches.concat(others);
-      }
-
-      sorted.forEach(d => {
-        const opt = document.createElement('option');
-        opt.value = `${d.code} | ${d.label}`;
-        opt.textContent = `[${d.code}] ${d.label}`;
-        deskSel.appendChild(opt);
-      });
-
-      hintEl.textContent = exactMatch > 0
-        ? `${exactMatch} station(s) proche(s) de ${selectedCommune} affichée(s) en premier.`
-        : `${desks.length} station(s) Stop Desk Noest disponible(s) dans cette wilaya.`;
-    }
-
-    function updateSummary() {
-      if (!selectedProduct) return;
-      const qty = Math.max(1, parseInt(document.getElementById('cust-qty').value, 10) || 1);
-      const subtotal = selectedProduct.price * qty;
-      const shipping = DELIVERY_FEES[deliveryType] || 600;
-      const total = subtotal + shipping;
-
-      document.getElementById('sum-subtotal').textContent = `${subtotal.toLocaleString('fr-FR')} DA`;
-      document.getElementById('sum-shipping').textContent = `${shipping.toLocaleString('fr-FR')} DA`;
-      document.getElementById('sum-total').textContent = `${total.toLocaleString('fr-FR')} DA`;
-    }
-
-    function submitOrder(e) {
-      e.preventDefault();
-      if (!selectedProduct) return;
-
-      const name = document.getElementById('cust-name').value.trim();
-      const phone = document.getElementById('cust-phone').value.trim();
-      const wCode = document.getElementById('cust-wilaya').value;
-      const wName = (WILAYAS.find(w => w[0] === wCode) || ['', ''])[1];
-      const commune = document.getElementById('cust-commune').value;
-      const qty = Math.max(1, parseInt(document.getElementById('cust-qty').value, 10) || 1);
-      const shipping = DELIVERY_FEES[deliveryType];
-      const total = selectedProduct.price * qty + shipping;
-      const dest = deliveryType === 'desk'
-        ? `Stop Desk Noest : ${document.getElementById('cust-desk').value}`
-        : `À Domicile : ${document.getElementById('cust-address').value.trim()}`;
-
-      document.getElementById('success-details').innerHTML =
-        `<strong>${selectedProduct.title}</strong> (Taille ${selectedSize}, Qté ${qty})<br>` +
-        `${name} • ${phone}<br>` +
-        `${wName} — ${commune}<br>${dest}<br>` +
-        `<strong>Total : ${total.toLocaleString('fr-FR')} DA</strong>`;
-
-      document.getElementById('order-form').classList.add('hidden');
-      document.getElementById('order-success').classList.remove('hidden');
-    }
-
+    // Charge les 1 541 communes complètes (cache local -> source principale 58 wilayas -> fallback)
     async function loadAllAlgeriaCommunes() {
+      // 1) Lecture instantanée depuis le cache local si déjà téléchargé
       try {
         const cached = localStorage.getItem(COMMUNES_CACHE_KEY);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (parsed && Object.keys(parsed).length >= 50) {
-            Object.assign(ALGERIA_COMMUNES, parsed);
+          if (parsed && Object.keys(parsed).length >= 58) {
+            applyGroupedCommunes(parsed);
+            onWilayaChange();
             return;
           }
         }
       } catch (e) {}
 
-      try {
-        const res = await fetch('https://raw.githubusercontent.com/othmanus/algeria-cities/master/json/ascii/algeria_cities.json');
-        if (!res.ok) return;
-        const rows = await res.json();
-        const grouped = {};
-        rows.forEach(item => {
-          const code = String(item.wilaya_code).padStart(2, '0');
-          if (!grouped[code]) grouped[code] = [];
-          const name = (item.commune_name_ascii || item.commune_name || '').trim();
-          if (name && !grouped[code].includes(name)) grouped[code].push(name);
-        });
-        Object.keys(grouped).forEach(k => grouped[k].sort((a, b) => a.localeCompare(b)));
-        Object.assign(ALGERIA_COMMUNES, grouped);
-        try { localStorage.setItem(COMMUNES_CACHE_KEY, JSON.stringify(grouped)); } catch (e) {}
-      } catch (e) {}
+      // 2) Téléchargement complet depuis othmanus/algeria-cities (58 wilayas / 1 541 communes)
+      for (const url of COMMUNES_SOURCES) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const rows = await res.json();
+          if (!Array.isArray(rows) || rows.length < 1500) continue;
+
+          const grouped = groupCommunesRows(rows);
+          const total = applyGroupedCommunes(grouped);
+          if (total >= 1500) {
+            try {
+              localStorage.setItem(COMMUNES_CACHE_KEY, JSON.stringify(grouped));
+            } catch (e) {}
+            onWilayaChange();
+            return;
+          }
+        } catch (err) {
+          // Passe à la source suivante
+        }
+      }
     }
 
-    async function loadAllNoestDesks() {
-      const statusEl = document.getElementById('desks-status');
+    // =========================================================================
+    // STATIONS STOP DESK NOEST (par code wilaya) + MISE À JOUR EN DIRECT
+    // =========================================================================
+    const NOEST_DESKS_API_URL = 'https://script.google.com/macros/s/AKfycbxB7yxbHlWmzuvnh_fk2RQDW-2bnei_Zhvcz1BfPNvqWZK3JCiqwI6uG5vtC97VPQP2/exec?action=desks';
+    const DESKS_CACHE_KEY = 'fc_noest_desks_v1';
 
+    const NOEST_STOPDESKS = {
+      "01": [{ commune: "Adrar", label: "Noest Adrar — 02, Rue Nouari Miloud" }],
+      "02": [{ commune: "Chlef", label: "Noest Chlef — Rue Lac des Forêts (à côté du CNRC)" }],
+      "03": [{ commune: "Laghouat", label: "Noest Laghouat — Cité Al Ouiam (en face mosquée Hmmani)" }],
+      "04": [{ commune: "Ain M'lila", label: "Noest Ain Mlila — Cité Gazali, Bir Riche" }],
+      "05": [{ commune: "Batna", label: "Noest Batna — Cité 500 Logements, Kechida (en face mosquée El Ghoufran)" }],
+      "06": [{ commune: "Bejaia", label: "Noest Béjaïa — Bâtiment H, Promotion Somacob (Edimco)" }],
+      "07": [{ commune: "Biskra", label: "Noest Biskra — Cité 350 Logements, Bloc 09, Zone Ouest" }],
+      "08": [{ commune: "Bechar", label: "Noest Béchar — Cité 622 Logements Albadr N°02, Bloc 52" }],
+      "09": [{ commune: "Blida", label: "Noest Blida — El Ramoule (à côté de la nouvelle gare routière)" }],
+      "10": [{ commune: "Bouira", label: "Noest Bouira — Cité 72 Logements Ammar Khoudja" }],
+      "11": [{ commune: "Tamanrasset", label: "Noest Tamanrasset — Cité El Houfra Sarsouf" }],
+      "12": [{ commune: "Tebessa", label: "Noest Tébessa — Boulevard Houari Boumediene (à côté AGB)" }],
+      "13": [{ commune: "Tlemcen", label: "Noest Tlemcen — Les Dhalias 426, El Kiffane" }],
+      "14": [{ commune: "Tiaret", label: "Noest Tiaret — Cité Kaïd Ahmed 500 Logements, Bâtiment 20" }],
+      "15": [{ commune: "Tizi Ouzou", label: "Noest Tizi Ouzou — Cité 450 Logements, Nouvelle Ville" }],
+      "16": [
+        { commune: "Bir Mourad Rais", label: "Noest Alger (Bir Mourad Raïs) — 02, Lot. Beau Séjour" },
+        { commune: "Bab Ezzouar", label: "Noest Alger (Bab Ezzouar) — Cité 2038 Logements, Bt 43 RDC" },
+        { commune: "Cheraga", label: "Noest Alger (Chéraga) — Place Iben Badis N°03 RDC" }
+      ],
+      "17": [{ commune: "Djelfa", label: "Noest Djelfa — Cité Boutrifis (en face gendarmerie)" }],
+      "18": [{ commune: "Jijel", label: "Noest Jijel — 26, Avenue Kaoula Mokhtar" }],
+      "19": [
+        { commune: "Setif", label: "Noest Sétif — Cité Mesoudi Edhouadi 1014-614 Logements" },
+        { commune: "El Eulma", label: "Noest El Eulma — Cité Tassouhami, 160 Logements, Bt 11" }
+      ]
+    };
+
+    async function loadAllNoestDesks() {
+      // 1) Cache local pour affichage immédiat
       try {
         const cached = localStorage.getItem(DESKS_CACHE_KEY);
         if (cached) {
           const parsed = JSON.parse(cached);
           if (parsed && Object.keys(parsed).length > 0) {
             Object.assign(NOEST_STOPDESKS, parsed);
-            statusEl.textContent = `Stop Desk Noest : ${Object.keys(parsed).length} wilayas (cache)`;
             updateStopDeskOptions();
           }
         }
       } catch (e) {}
 
+      // 2) Mise à jour en direct depuis Google Apps Script (tous les Stop Desk Noest)
       try {
         const res = await fetch(NOEST_DESKS_API_URL);
         if (!res.ok) return;
         const data = await res.json();
         if (data && !data.error && Object.keys(data).length > 0) {
           Object.assign(NOEST_STOPDESKS, data);
-          try { localStorage.setItem(DESKS_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
-          statusEl.textContent = `Stop Desk Noest : ${Object.keys(data).length} wilayas à jour`;
+          try {
+            localStorage.setItem(DESKS_CACHE_KEY, JSON.stringify(data));
+          } catch (e) {}
           updateStopDeskOptions();
         }
       } catch (e) {
-        if (Object.keys(NOEST_STOPDESKS).length === 0) {
-          statusEl.textContent = 'Stop Desk Noest : hors ligne';
-        }
+        // Garde les stations locales en cas de problème réseau
       }
     }
 
-    window.onload = function () {
-      initRain();
-      populateWilayas();
-      renderProducts();
+    // Normalise les noms de communes (accents, casse, tirets) pour le matching Noest
+    function normalizeText(str) {
+      return (str || '')
+        .toString()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    }
+
+    // Génère les gouttes de pluie de l'arrière-plan orageux
+    function initStormRain() {
+      const layer = document.getElementById('sky-rain-layer');
+      if (!layer) return;
+      const drops = [];
+      for (let i = 0; i < 48; i++) {
+        const left = (Math.random() * 110 - 5).toFixed(2);
+        const duration = (0.75 + Math.random() * 0.7).toFixed(2);
+        const delay = (Math.random() * 2.2).toFixed(2);
+        const height = Math.round(45 + Math.random() * 50);
+        drops.push(`<span class="sky-rain" style="left:${left}%; height:${height}px; animation-duration:${duration}s; animation-delay:${delay}s;"></span>`);
+      }
+      layer.innerHTML = drops.join('');
+    }
+
+    // TRADUCTIONS
+    const TRANSLATIONS = {
+      fr: {
+        brand: "Fashion Cloud",
+        nav_sif: "Été",
+        nav_chta: "Hiver",
+        tag: "Collection Modest Fashion",
+        choose_cloud: "Choisissez votre nuage",
+        home_sub: "Deux univers pensés pour chaque saison. Cliquez sur un nuage pour découvrir nos articles.",
+        col_summer: "Collection Été",
+        title_sif: "Vêtements d'Été",
+        desc_sif: "Hijabs légers, pulls sans manche, robes et modèles fluides pour les beaux jours.",
+        col_winter: "Collection Hiver",
+        title_chta: "Vêtements d'Hiver",
+        desc_chta: "Ensembles chauds, jupes, pantalons et hijabs d'hiver élégants et confortables.",
+        discover: "Découvrir →",
+        back_home: "← Retour aux 2 nuages",
+        back: "← Retour",
+        special_offer: "Offre Spéciale",
+        choose_offer: "Choisir votre offre",
+        colors: "Couleur",
+        sizes: "Taille",
+        ship_fee: "Frais de livraison",
+        ship_stopdesk: "Stop Desk (Noest)",
+        ship_home: "À Domicile",
+        order_title: "Commander maintenant",
+        total_pay: "Total à payer",
+        btn_order: "Confirmer la commande",
+        rights: "Tous droits réservés"
+      },
+      ar: {
+        brand: "Fashion Cloud",
+        nav_sif: "الصيف",
+        nav_chta: "الشتاء",
+        tag: "مجموعة الأزياء المحتشمة",
+        choose_cloud: "اختر غيمتك",
+        home_sub: "عالمان مصممان لكل فصل. انقر فوق سحابة لاكتشاف منتجاتنا.",
+        col_summer: "مجموعة الصيف",
+        title_sif: "ملابس الصيف",
+        desc_sif: "خمارات خفيفة، كنزات بدون أكمام وفساتين انسيابية للأيام المشمسة.",
+        col_winter: "مجموعة الشتاء",
+        title_chta: "ملابس الشتاء",
+        desc_chta: "أطقم دافئة، تنانير، سراويل وخمارات شتوية أنيقة ومريحة.",
+        discover: "اكتشف ←",
+        back_home: "← العودة إلى الغيمتين",
+        back: "← رجوع",
+        special_offer: "عرض خاص",
+        choose_offer: "اختر عرضك",
+        colors: "اللون",
+        sizes: "المقاس",
+        ship_fee: "مصاريف التوصيل",
+        ship_stopdesk: "نقطة استلام Noest",
+        ship_home: "إلى المنزل",
+        order_title: "اطلب الآن",
+        total_pay: "الإجمالي للدفع",
+        btn_order: "تأكيد الطلب",
+        rights: "جميع الحقوق محفوظة"
+      }
+    };
+
+    const SIZES = ['38', '40', '42', '44', '46', '48', '50', '52'];
+    const DELIVERY_FEES = { bureau: 400, domicile: 600 };
+
+    const PRODUCTS = [
+      // COLLECTION ÉTÉ (5 articles)
+      { id: 'hijab_arqa', name: 'Hijab Arqa', category: 'summer', price: 2200, oldPrice: 2800, description: 'Hijab fluide et léger...', colors: ['Noir', 'Beige', 'Blanc'], images: ['images/hijab_arqa_1.jpg'] },
+      { id: 'hijab_large', name: 'Hijab Large', category: 'summer', price: 2600, oldPrice: 3200, description: 'Coupe large et confortable...', colors: ['Noir', 'Taupe', 'Rose poudre'], images: ['images/hijab_large_1.jpg'] },
+      { id: 'p_pantalon', name: 'P Pantalon', category: 'summer', price: 2400, oldPrice: 2900, description: 'Modèle P Pantalon...', colors: ['Noir', 'Gris'], images: ['images/p_pantalon_1.jpg'] },
+      { id: 'robe_sans_manche', name: 'Robe sans manche', category: 'summer', price: 2500, oldPrice: 3100, description: 'Robe sans manche...', colors: ['Noir', 'Écru'], images: ['images/robe_sans_manche_1.jpg'] },
+      { id: 'pull_sans_manche', name: 'Pull sans manche', category: 'summer', price: 1800, oldPrice: 2300, description: 'Pull sans manche facile...', colors: ['Noir', 'Gris'], images: ['images/pull_sans_manche_1.jpg'] },
+
+      // COLLECTION HIVER (6 articles)
+      { id: 'hijab_chta', name: 'Hijab Chta', category: 'winter', price: 2800, oldPrice: 3500, description: 'Hijab d’hiver chaud...', colors: ['Noir', 'Marron'], images: ['images/hijab_chta_1.jpg'] },
+      { id: 'ensemble_maram', name: 'Ensemble Maram', category: 'winter', price: 3200, oldPrice: 3900, description: 'Ensemble Maram duotone...', colors: ['Noir', 'Beige'], images: ['images/ensemble_maram_1.jpg'], isSet: true },
+      { id: 'ensemble_affaf', name: 'Ensemble Affaf', category: 'winter', price: 3400, oldPrice: 4100, description: 'Ensemble Affaf saison froide...', colors: ['Noir', 'Chocolat'], images: ['images/ensemble_affaf_1.jpg'], isSet: true },
+      { id: 'jupe', name: 'Jupe', category: 'winter', price: 2000, oldPrice: 2600, description: 'Jupe fluide...', colors: ['Noir', 'Beige'], images: ['images/jupe_1.jpg'] },
+      { id: 'pantalon', name: 'Pantalon', category: 'winter', price: 2200, oldPrice: 2700, description: 'Pantalon ample et confortable...', colors: ['Noir', 'Beige'], images: ['images/pantalon_1.jpg'] },
+      { id: 'ensemble_sidra', name: 'Ensemble Sidra', category: 'winter', price: 3500, oldPrice: 4200, description: 'Ensemble Sidra chic...', colors: ['Beige', 'Noir'], images: ['images/ensemble_sidra_1.jpg'], isSet: true }
+    ];
+
+    let userLang = 'fr';
+    let activeCategory = 'summer';
+    let activeProduct = null;
+    let selectedOfferIdx = 0;
+    let selectedColor1 = '';
+    let selectedSize1 = '38';
+    let selectedColor2 = '';
+    let selectedSize2 = '38';
+    let selectedShipping = 'bureau';
+    let selectedPhotoIdx = 0;
+
+    function initLang() {
+      const browserLang = navigator.language.slice(0, 2).toLowerCase();
+      userLang = TRANSLATIONS[browserLang] ? browserLang : 'fr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (TRANSLATIONS[userLang][key]) {
+          el.innerHTML = TRANSLATIONS[userLang][key];
+        }
+      });
+    }
+
+    function formatDA(n) { return Number(n || 0).toLocaleString('fr-DZ') + ' DA'; }
+
+    function setWinterTheme(enable) {
+      document.body.classList.toggle('winter-theme', Boolean(enable));
+    }
+
+    function showSection(id) {
+      ['view-home', 'view-category', 'view-product'].forEach(secId => {
+        document.getElementById(secId).classList.toggle('hidden', secId !== id);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      setWinterTheme(false);
+      showSection('view-home');
+    }
+
+    function openCategory(cat) {
+      activeCategory = cat;
+      const isSummer = cat === 'summer';
+      setWinterTheme(!isSummer);
+
+      const items = PRODUCTS.filter(p => p.category === cat);
+
+      document.getElementById('category-title').textContent = isSummer ? "Vêtements d'Été" : "Vêtements d'Hiver";
+      document.getElementById('category-subtitle').textContent = isSummer
+        ? 'Cliquez sur un nuage pour commander votre article.'
+        : 'Nos pièces chaudes et élégantes pour la saison froide.';
+      const badge = document.getElementById('category-badge');
+      badge.textContent = isSummer ? 'Collection Été' : 'Collection Hiver';
+      badge.className = isSummer
+        ? 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-sky-100 text-slate-900'
+        : 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-white/15 border border-white/25 text-sky-100 backdrop-blur-sm';
+
+      const grid = document.getElementById('articles-grid');
+      grid.innerHTML = items.map(item => `
+        <div class="mini-cloud-wrap">
+          <button onclick="openProduct('${item.id}')" class="mini-cloud-card ${isSummer ? 'mini-cloud-summer' : 'mini-cloud-winter'} group">
+            <div class="mini-puffs">
+              <span class="mini-puff mp-1"></span>
+              <span class="mini-puff mp-2"></span>
+              <span class="mini-puff mp-3"></span>
+            </div>
+            <div class="mini-seam"></div>
+            <div class="relative z-10 flex flex-col items-center justify-center w-full">
+              <span class="font-serif text-xl sm:text-2xl font-bold ${isSummer ? 'text-slate-900' : 'text-white'} leading-tight">${item.name}</span>
+              <span class="mt-2.5 px-3.5 py-1 rounded-full ${isSummer ? 'bg-slate-900 text-white group-hover:bg-sky-600' : 'bg-white text-slate-900 group-hover:bg-sky-200'} text-[11px] font-extrabold tabular-nums shadow-sm transition">${formatDA(item.price)}</span>
+            </div>
+          </button>
+        </div>
+      `).join('');
+
+      showSection('view-category');
+    }
+
+    function backToCategory() { openCategory(activeCategory); }
+
+    function openProduct(productId) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+
+      activeProduct = prod;
+      activeCategory = prod.category;
+      setWinterTheme(prod.category === 'winter');
+
+      selectedOfferIdx = 0;
+      selectedColor1 = prod.colors[0] || '';
+      selectedSize1 = '38';
+      selectedColor2 = prod.colors[0] || '';
+      selectedSize2 = '38';
+      selectedShipping = 'bureau';
+      selectedPhotoIdx = 0;
+
+      document.getElementById('product-title').textContent = prod.name;
+      document.getElementById('product-desc').textContent = prod.description;
+      document.getElementById('product-price').textContent = formatDA(prod.price);
+      document.getElementById('product-old-price').textContent = formatDA(prod.oldPrice);
+      document.getElementById('product-cat-pill').textContent = prod.category === 'summer' ? 'Collection Été' : 'Collection Hiver';
+      document.getElementById('order-feedback').classList.add('hidden');
+
+      renderProductGallery();
+      renderProductOffers();
+      renderDynamicVariants();
+      updateShippingUI();
+      updateStopDeskOptions();
+      updateOrderTotal();
+
+      showSection('view-product');
+    }
+
+    function renderProductGallery() {
+      if (!activeProduct) return;
+      const src = activeProduct.images[selectedPhotoIdx];
+      const mainBox = document.getElementById('product-main-photo');
+      mainBox.innerHTML = `<img src="${src}" alt="${activeProduct.name}" class="w-full h-full object-cover">`;
+
+      const thumbs = document.getElementById('product-thumbs');
+      thumbs.innerHTML = activeProduct.images.map((imgSrc, idx) => `
+        <button type="button" onclick="selectPhoto(${idx})" class="aspect-square rounded-2xl overflow-hidden border-2 ${idx === selectedPhotoIdx ? 'border-slate-900 shadow-md' : 'border-sky-200'}">
+          <img src="${imgSrc}" class="w-full h-full object-cover">
+        </button>
+      `).join('');
+    }
+
+    function selectPhoto(idx) { selectedPhotoIdx = idx; renderProductGallery(); }
+
+    function renderProductOffers() {
+      const offers = [
+        { qty: 1, label: userLang === 'fr' ? '1 pièce' : 'قطعة واحدة', price: activeProduct.price },
+        { qty: 2, label: userLang === 'fr' ? '2 pièces (Offre Duo)' : 'قطعتان (عرض ثنائي)', price: Math.round(activeProduct.price * 1.7) }
+      ];
+
+      const box = document.getElementById('product-offers-list');
+      box.innerHTML = offers.map((of, idx) => `
+        <button type="button" onclick="selectOffer(${idx})" class="p-3 rounded-2xl border-2 text-left transition flex items-center justify-between ${idx === selectedOfferIdx ? 'border-slate-900 bg-sky-50 shadow-sm' : 'border-slate-200 bg-white'}">
+          <span class="text-xs font-extrabold text-slate-900">${of.label}</span>
+          <span class="text-sm font-extrabold text-slate-900 tabular-nums">${formatDA(of.price)}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectOffer(idx) {
+      selectedOfferIdx = idx;
+      renderProductOffers();
+      renderDynamicVariants();
+      updateOrderTotal();
+    }
+
+    function renderDynamicVariants() {
+      const container = document.getElementById('dynamic-variants');
+      const isDuo = selectedOfferIdx === 1;
+      const colorLabel = TRANSLATIONS[userLang].colors || 'Couleur';
+      const sizeLabel = TRANSLATIONS[userLang].sizes || 'Taille';
+
+      let html = `
+        <div class="space-y-3 p-4 rounded-3xl bg-white border border-sky-100 shadow-sm">
+          <h4 class="text-xs font-extrabold text-slate-900 uppercase">${isDuo ? `Pièce 1 — ${colorLabel} & ${sizeLabel}` : `Option ${colorLabel} & ${sizeLabel}`}</h4>
+          <div class="space-y-1.5">
+            <span class="block text-[11px] font-bold text-slate-500 uppercase">${colorLabel}</span>
+            <div class="flex flex-wrap gap-2">
+              ${activeProduct.colors.map(col => `
+                <button type="button" onclick="selectColor1('${col}')" class="px-3.5 py-2 rounded-full text-xs font-bold border-2 transition ${col === selectedColor1 ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-800'}">
+                  ${col}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <span class="block text-[11px] font-bold text-slate-500 uppercase">${sizeLabel}</span>
+            <div class="flex flex-wrap gap-2">
+              ${SIZES.map(sz => `
+                <button type="button" onclick="selectSize1('${sz}')" class="w-11 h-10 rounded-xl text-xs font-extrabold border-2 transition ${sz === selectedSize1 ? 'border-slate-900 bg-slate-900 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-800 hover:border-sky-400'}">
+                  ${sz}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (isDuo) {
+        html += `
+          <div class="space-y-3 p-4 rounded-3xl bg-sky-50 border border-sky-200 shadow-sm">
+            <h4 class="text-xs font-extrabold text-slate-900 uppercase">Pièce 2 — ${colorLabel} & ${sizeLabel}</h4>
+            <div class="space-y-1.5">
+              <span class="block text-[11px] font-bold text-slate-500 uppercase">${colorLabel}</span>
+              <div class="flex flex-wrap gap-2">
+                ${activeProduct.colors.map(col => `
+                  <button type="button" onclick="selectColor2('${col}')" class="px-3.5 py-2 rounded-full text-xs font-bold border-2 transition ${col === selectedColor2 ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-800'}">
+                    ${col}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <span class="block text-[11px] font-bold text-slate-500 uppercase">${sizeLabel}</span>
+              <div class="flex flex-wrap gap-2">
+                ${SIZES.map(sz => `
+                  <button type="button" onclick="selectSize2('${sz}')" class="w-11 h-10 rounded-xl text-xs font-extrabold border-2 transition ${sz === selectedSize2 ? 'border-slate-900 bg-slate-900 text-white shadow-sm' : 'border-slate-300 bg-white text-slate-800 hover:border-sky-400'}">
+                    ${sz}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function selectColor1(col) { selectedColor1 = col; renderDynamicVariants(); updateOrderTotal(); }
+    function selectSize1(sz) { selectedSize1 = sz; renderDynamicVariants(); updateOrderTotal(); }
+    function selectColor2(col) { selectedColor2 = col; renderDynamicVariants(); updateOrderTotal(); }
+    function selectSize2(sz) { selectedSize2 = sz; renderDynamicVariants(); updateOrderTotal(); }
+
+    function selectShipping(type) {
+      selectedShipping = type;
+      updateShippingUI();
+      updateStopDeskOptions();
+      updateOrderTotal();
+    }
+
+    function updateShippingUI() {
+      document.getElementById('ship-bureau-btn').className = selectedShipping === 'bureau'
+        ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
+        : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
+      document.getElementById('ship-domicile-btn').className = selectedShipping === 'domicile'
+        ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
+        : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
+    }
+
+    function getWilayaStopDesks(wilayaObj) {
+      const list = NOEST_STOPDESKS[wilayaObj.code];
+      if (list && list.length > 0) return list;
+      const cleanName = wilayaObj.name.replace(/^\d+\s*-\s*/, '');
+      return [{ commune: wilayaObj.communes[0] || cleanName, label: `Noest ${cleanName} (Station principale)` }];
+    }
+
+    function updateStopDeskOptions() {
+      const wrapper = document.getElementById('stopdesk-wrapper');
+      const notice = document.getElementById('stopdesk-notice');
+      const select = document.getElementById('stopdesk-select');
+
+      if (selectedShipping !== 'bureau') {
+        wrapper.classList.add('hidden');
+        select.removeAttribute('required');
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      select.setAttribute('required', 'required');
+
+      const wIdx = document.getElementById('wilaya-select').value;
+      const wilaya = ALGERIA_DATA[wIdx];
+      if (!wilaya) return;
+
+      const selectedCommune = document.getElementById('commune-select').value || '';
+      const normCommune = normalizeText(selectedCommune);
+      const allWilayaDesks = getWilayaStopDesks(wilaya);
+
+      const exactMatches = allWilayaDesks.filter(d => normalizeText(d.commune) === normCommune);
+
+      if (exactMatches.length > 0) {
+        notice.classList.add('hidden');
+        select.innerHTML = exactMatches.map(d => `<option value="${d.label}">${d.label}</option>`).join('');
+      } else {
+        notice.classList.remove('hidden');
+        notice.textContent = userLang === 'ar'
+          ? `لا توجد نقطة استلام Noest في بلدية "${selectedCommune}". هذه جميع نقاط Noest المتوفرة في الولاية :`
+          : `Aucun Stop Desk Noest dans la commune « ${selectedCommune} ». Voici tous les Stop Desk Noest disponibles dans cette wilaya :`;
+        select.innerHTML = allWilayaDesks.map(d => `<option value="${d.label}">${d.label}</option>`).join('');
+      }
+    }
+
+    function updateOrderTotal() {
+      if (!activeProduct) return;
+      const isDuo = selectedOfferIdx === 1;
+      const itemPrice = isDuo ? Math.round(activeProduct.price * 1.7) : activeProduct.price;
+      const shipFee = DELIVERY_FEES[selectedShipping];
+      const total = itemPrice + shipFee;
+      document.getElementById('order-total-price').textContent = formatDA(total);
+      const modeText = selectedShipping === 'bureau' ? 'Stop Desk Noest' : 'À domicile';
+      document.getElementById('order-summary-detail').textContent = isDuo
+        ? `2 pièces (${selectedColor1} T.${selectedSize1} / ${selectedColor2} T.${selectedSize2}) + ${modeText}`
+        : `1 pièce (${selectedColor1}, T.${selectedSize1}) + ${modeText}`;
+    }
+
+    function initWilayas() {
+      const wilayaSelect = document.getElementById('wilaya-select');
+      wilayaSelect.innerHTML = ALGERIA_DATA.map((w, idx) => `<option value="${idx}">${w.name}</option>`).join('');
+      onWilayaChange();
+    }
+
+    function onWilayaChange() {
+      const idx = document.getElementById('wilaya-select').value;
+      const wilaya = ALGERIA_DATA[idx];
+      if (!wilaya) return;
+      const communeSelect = document.getElementById('commune-select');
+      const prev = communeSelect.value;
+      communeSelect.innerHTML = wilaya.communes.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (wilaya.communes.includes(prev)) communeSelect.value = prev;
+      const countEl = document.getElementById('commune-count');
+      if (countEl) countEl.textContent = `${wilaya.communes.length} communes`;
+      updateStopDeskOptions();
+    }
+
+    function onCommuneChange() {
+      updateStopDeskOptions();
+    }
+
+    function submitDemoOrder(e) {
+      e.preventDefault();
+      const fb = document.getElementById('order-feedback');
+      const deskInfo = selectedShipping === 'bureau'
+        ? ` — Stop Desk : ${document.getElementById('stopdesk-select').value}`
+        : ' — Livraison à domicile';
+      fb.textContent = "Commande enregistrée !" + deskInfo;
+      fb.classList.remove('hidden');
+    }
+
+    window.onload = function() {
+      initLang();
+      initStormRain();
+      initWilayas();
       loadAllAlgeriaCommunes();
       loadAllNoestDesks();
+      document.getElementById('count-summer').textContent = PRODUCTS.filter(p => p.category === 'summer').length + ' articles';
+      document.getElementById('count-winter').textContent = PRODUCTS.filter(p => p.category === 'winter').length + ' articles';
+      document.getElementById('footer-year').textContent = new Date().getFullYear();
     };
   </script>
 </body>
