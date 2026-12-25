@@ -591,7 +591,7 @@
             </button>
             <button type="button" id="ship-domicile-btn" onclick="selectShipping('domicile')" class="p-3 rounded-2xl border-2 text-left transition">
               <span class="block font-extrabold text-slate-900" data-i18n="ship_home">À Domicile</span>
-              <span id="ship-domicile-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">600 DA</span>
+              <span id="ship-domicile-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">500 DA</span>
             </button>
           </div>
         </div>
@@ -720,6 +720,79 @@
       { code: "58", name: "58 - El Meniaa", communes: ["El Meniaa", "Hassi Gara", "Hassi Lefahal"] }
     ];
 
+    // =========================================================================
+    // FRAIS DE LIVRAISON PAR WILAYA (Extrait du fichier Meriem (1) (1).pdf)
+    // bureau: null = Stop Desk non disponible (livraison à domicile uniquement)
+    // =========================================================================
+    const DELIVERY_FEES_BY_WILAYA = {
+      "01": { domicile: 1200, bureau: 800 },   // Adrar
+      "02": { domicile: 750,  bureau: 500 },   // Chlef
+      "03": { domicile: 900,  bureau: 600 },   // Laghouat
+      "04": { domicile: 800,  bureau: 500 },   // Oum El Bouaghi
+      "05": { domicile: 800,  bureau: 500 },   // Batna
+      "06": { domicile: 750,  bureau: 500 },   // Béjaïa
+      "07": { domicile: 900,  bureau: 600 },   // Biskra
+      "08": { domicile: 1000, bureau: 800 },   // Béchar
+      "09": { domicile: 500,  bureau: 400 },   // Blida
+      "10": { domicile: 700,  bureau: 500 },   // Bouïra
+      "11": { domicile: 1400, bureau: 1000 },  // Tamanrasset
+      "12": { domicile: 800,  bureau: 500 },   // Tébessa
+      "13": { domicile: 800,  bureau: 500 },   // Tlemcen
+      "14": { domicile: 800,  bureau: 500 },   // Tiaret
+      "15": { domicile: 750,  bureau: 500 },   // Tizi Ouzou
+      "16": { domicile: 500,  bureau: 400 },   // Alger
+      "17": { domicile: 850,  bureau: 600 },   // Djelfa
+      "18": { domicile: 800,  bureau: 500 },   // Jijel
+      "19": { domicile: 750,  bureau: 500 },   // Sétif
+      "20": { domicile: 800,  bureau: 500 },   // Saïda
+      "21": { domicile: 800,  bureau: 500 },   // Skikda
+      "22": { domicile: 800,  bureau: 500 },   // Sidi Bel Abbès
+      "23": { domicile: 800,  bureau: 500 },   // Annaba
+      "24": { domicile: 800,  bureau: 500 },   // Guelma
+      "25": { domicile: 750,  bureau: 500 },   // Constantine
+      "26": { domicile: 650,  bureau: 500 },   // Médéa
+      "27": { domicile: 750,  bureau: 500 },   // Mostaganem
+      "28": { domicile: 800,  bureau: 500 },   // M'Sila
+      "29": { domicile: 800,  bureau: 500 },   // Mascara
+      "30": { domicile: 900,  bureau: 600 },   // Ouargla
+      "31": { domicile: 750,  bureau: 500 },   // Oran
+      "32": { domicile: 1300, bureau: 900 },   // El Bayadh
+      "33": { domicile: 1400, bureau: 1000 },  // Illizi
+      "34": { domicile: 750,  bureau: 500 },   // Bordj Bou Arreridj
+      "35": { domicile: 650,  bureau: 500 },   // Boumerdes
+      "36": { domicile: 800,  bureau: 500 },   // El Tarf
+      "37": { domicile: 1400, bureau: 1000 },  // Tindouf
+      "38": { domicile: 800,  bureau: 500 },   // Tissemsilt
+      "39": { domicile: 900,  bureau: 600 },   // El Oued
+      "40": { domicile: 800,  bureau: 500 },   // Khenchela
+      "41": { domicile: 800,  bureau: 500 },   // Souk Ahras
+      "42": { domicile: 650,  bureau: 500 },   // Tipaza
+      "43": { domicile: 750,  bureau: 500 },   // Mila
+      "44": { domicile: 700,  bureau: 400 },   // Aïn Defla
+      "45": { domicile: 1000, bureau: 600 },   // Naâma
+      "46": { domicile: 800,  bureau: 500 },   // Aïn Témouchent
+      "47": { domicile: 900,  bureau: 600 },   // Ghardaïa
+      "48": { domicile: 800,  bureau: 500 },   // Relizane
+      "49": { domicile: 1200, bureau: 800 },   // Timimoun (54 dans le PDF)
+      "50": { domicile: 1400, bureau: null },  // Bordj Badji Mokhtar (52 dans le PDF)
+      "51": { domicile: 900,  bureau: 600 },   // Ouled Djellal
+      "52": { domicile: 1100, bureau: null },  // Béni Abbès (53 dans le PDF)
+      "53": { domicile: 1200, bureau: 900 },   // In Salah (57 dans le PDF)
+      "54": { domicile: 1400, bureau: null },  // In Guezzam (58 dans le PDF)
+      "55": { domicile: 900,  bureau: 600 },   // Touggourt
+      "56": { domicile: 1200, bureau: null },  // Djanet
+      "57": { domicile: 1000, bureau: 600 },   // El M'Ghair (49 dans le PDF)
+      "58": { domicile: 1000, bureau: 600 }    // El Meniaa (50 dans le PDF)
+    };
+
+    function getCurrentWilayaFees() {
+      const sel = document.getElementById('wilaya-select');
+      const idx = sel ? sel.value : 0;
+      const wilaya = ALGERIA_DATA[idx] || ALGERIA_DATA[0];
+      const fees = DELIVERY_FEES_BY_WILAYA[wilaya.code];
+      return fees || { domicile: 800, bureau: 500 };
+    }
+
     const COMMUNES_CACHE_KEY = 'fc_algeria_communes_58_v1';
     const COMMUNES_SOURCES = [
       'https://raw.githubusercontent.com/othmanus/algeria-cities/master/json/ascii/algeria_cities.json',
@@ -750,9 +823,7 @@
       return grouped;
     }
 
-    // Charge les 1 541 communes complètes (cache local -> source principale 58 wilayas -> fallback)
     async function loadAllAlgeriaCommunes() {
-      // 1) Lecture instantanée depuis le cache local si déjà téléchargé
       try {
         const cached = localStorage.getItem(COMMUNES_CACHE_KEY);
         if (cached) {
@@ -765,7 +836,6 @@
         }
       } catch (e) {}
 
-      // 2) Téléchargement complet depuis othmanus/algeria-cities (58 wilayas / 1 541 communes)
       for (const url of COMMUNES_SOURCES) {
         try {
           const res = await fetch(url);
@@ -782,9 +852,7 @@
             onWilayaChange();
             return;
           }
-        } catch (err) {
-          // Passe à la source suivante
-        }
+        } catch (err) {}
       }
     }
 
@@ -824,7 +892,6 @@
     };
 
     async function loadAllNoestDesks() {
-      // 1) Cache local pour affichage immédiat
       try {
         const cached = localStorage.getItem(DESKS_CACHE_KEY);
         if (cached) {
@@ -836,7 +903,6 @@
         }
       } catch (e) {}
 
-      // 2) Mise à jour en direct depuis Google Apps Script (tous les Stop Desk Noest)
       try {
         const res = await fetch(NOEST_DESKS_API_URL);
         if (!res.ok) return;
@@ -848,12 +914,9 @@
           } catch (e) {}
           updateStopDeskOptions();
         }
-      } catch (e) {
-        // Garde les stations locales en cas de problème réseau
-      }
+      } catch (e) {}
     }
 
-    // Normalise les noms de communes (accents, casse, tirets) pour le matching Noest
     function normalizeText(str) {
       return (str || '')
         .toString()
@@ -863,7 +926,6 @@
         .replace(/[^a-z0-9]/g, '');
     }
 
-    // Génère les gouttes de pluie de l'arrière-plan orageux
     function initStormRain() {
       const layer = document.getElementById('sky-rain-layer');
       if (!layer) return;
@@ -878,7 +940,6 @@
       layer.innerHTML = drops.join('');
     }
 
-    // TRADUCTIONS
     const TRANSLATIONS = {
       fr: {
         brand: "Fashion Cloud",
@@ -939,7 +1000,6 @@
     };
 
     const SIZES = ['38', '40', '42', '44', '46', '48', '50', '52'];
-    const DELIVERY_FEES = { bureau: 400, domicile: 600 };
 
     const PRODUCTS = [
       // COLLECTION ÉTÉ (5 articles)
@@ -1051,7 +1111,7 @@
       selectedSize1 = '38';
       selectedColor2 = prod.colors[0] || '';
       selectedSize2 = '38';
-      selectedShipping = 'bureau';
+      selectedShipping = getCurrentWilayaFees().bureau !== null ? 'bureau' : 'domicile';
       selectedPhotoIdx = 0;
 
       document.getElementById('product-title').textContent = prod.name;
@@ -1178,6 +1238,8 @@
     function selectSize2(sz) { selectedSize2 = sz; renderDynamicVariants(); updateOrderTotal(); }
 
     function selectShipping(type) {
+      const fees = getCurrentWilayaFees();
+      if (type === 'bureau' && fees.bureau === null) return;
       selectedShipping = type;
       updateShippingUI();
       updateStopDeskOptions();
@@ -1185,10 +1247,35 @@
     }
 
     function updateShippingUI() {
-      document.getElementById('ship-bureau-btn').className = selectedShipping === 'bureau'
-        ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
-        : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
-      document.getElementById('ship-domicile-btn').className = selectedShipping === 'domicile'
+      const fees = getCurrentWilayaFees();
+      const bureauAvailable = fees.bureau !== null;
+
+      if (!bureauAvailable && selectedShipping === 'bureau') {
+        selectedShipping = 'domicile';
+      }
+
+      const bureauBtn = document.getElementById('ship-bureau-btn');
+      const domicileBtn = document.getElementById('ship-domicile-btn');
+      const bureauPrice = document.getElementById('ship-bureau-price');
+      const domicilePrice = document.getElementById('ship-domicile-price');
+
+      if (bureauPrice) {
+        bureauPrice.textContent = bureauAvailable ? formatDA(fees.bureau) : (userLang === 'ar' ? 'غير متوفر' : 'Non disponible');
+      }
+      if (domicilePrice) {
+        domicilePrice.textContent = formatDA(fees.domicile);
+      }
+
+      bureauBtn.disabled = !bureauAvailable;
+      if (!bureauAvailable) {
+        bureauBtn.className = 'p-3 rounded-2xl border-2 border-slate-200 bg-slate-100 text-left opacity-55 cursor-not-allowed transition';
+      } else {
+        bureauBtn.className = selectedShipping === 'bureau'
+          ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
+          : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
+      }
+
+      domicileBtn.className = selectedShipping === 'domicile'
         ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
         : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
     }
@@ -1240,10 +1327,11 @@
       if (!activeProduct) return;
       const isDuo = selectedOfferIdx === 1;
       const itemPrice = isDuo ? Math.round(activeProduct.price * 1.7) : activeProduct.price;
-      const shipFee = DELIVERY_FEES[selectedShipping];
+      const fees = getCurrentWilayaFees();
+      const shipFee = selectedShipping === 'bureau' && fees.bureau !== null ? fees.bureau : fees.domicile;
       const total = itemPrice + shipFee;
       document.getElementById('order-total-price').textContent = formatDA(total);
-      const modeText = selectedShipping === 'bureau' ? 'Stop Desk Noest' : 'À domicile';
+      const modeText = selectedShipping === 'bureau' ? `Stop Desk Noest (${formatDA(shipFee)})` : `À domicile (${formatDA(shipFee)})`;
       document.getElementById('order-summary-detail').textContent = isDuo
         ? `2 pièces (${selectedColor1} T.${selectedSize1} / ${selectedColor2} T.${selectedSize2}) + ${modeText}`
         : `1 pièce (${selectedColor1}, T.${selectedSize1}) + ${modeText}`;
@@ -1265,7 +1353,9 @@
       if (wilaya.communes.includes(prev)) communeSelect.value = prev;
       const countEl = document.getElementById('commune-count');
       if (countEl) countEl.textContent = `${wilaya.communes.length} communes`;
+      updateShippingUI();
       updateStopDeskOptions();
+      updateOrderTotal();
     }
 
     function onCommuneChange() {
@@ -1275,9 +1365,11 @@
     function submitDemoOrder(e) {
       e.preventDefault();
       const fb = document.getElementById('order-feedback');
+      const fees = getCurrentWilayaFees();
+      const shipFee = selectedShipping === 'bureau' && fees.bureau !== null ? fees.bureau : fees.domicile;
       const deskInfo = selectedShipping === 'bureau'
-        ? ` — Stop Desk : ${document.getElementById('stopdesk-select').value}`
-        : ' — Livraison à domicile';
+        ? ` — Stop Desk : ${document.getElementById('stopdesk-select').value} (${formatDA(shipFee)})`
+        : ` — Livraison à domicile (${formatDA(shipFee)})`;
       fb.textContent = "Commande enregistrée !" + deskInfo;
       fb.classList.remove('hidden');
     }
