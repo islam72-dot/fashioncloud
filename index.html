@@ -9,9 +9,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Meta Pixel Code (Remplacez TON_PIXEL_ID par votre ID Meta Pixel) -->
+  <!-- Meta Pixel Code (Remplacez TON_PIXEL_ID uniquement sur la ligne 14) -->
   <script>
-    const META_PIXEL_ID = '1476913491220731';
+    const META_PIXEL_ID = 'TON_PIXEL_ID';
     if (META_PIXEL_ID && META_PIXEL_ID !== 'TON_PIXEL_ID') {
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -492,7 +492,7 @@
               </div>
 
               <div class="relative z-10 mt-6 flex items-center justify-center gap-4 w-full">
-                <span id="count-summer" class="text-xs font-extrabold text-slate-700">5 articles</span>
+                <span id="count-summer" class="text-xs font-extrabold text-slate-700">7 articles</span>
                 <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-extrabold shadow-md group-hover:bg-sky-600 transition" data-i18n="discover">
                   Découvrir &rarr;
                 </span>
@@ -526,7 +526,7 @@
               </div>
 
               <div class="relative z-10 mt-6 flex items-center justify-center gap-4 w-full">
-                <span id="count-winter" class="text-xs font-extrabold text-sky-200">6 articles</span>
+                <span id="count-winter" class="text-xs font-extrabold text-sky-200">8 articles</span>
                 <span class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-white text-slate-900 text-xs font-extrabold shadow-md group-hover:bg-sky-200 transition" data-i18n="discover">
                   Découvrir &rarr;
                 </span>
@@ -1014,21 +1014,25 @@
 
     const SIZES = ['38', '40', '42', '44', '46', '48', '50', '52'];
 
+    // categories: ['summer', 'winter'] fait apparaître l'article dans les DEUX collections
     const PRODUCTS = [
-      // COLLECTION ÉTÉ (5 articles)
-      { id: 'hijab_arqa', name: 'Hijab Arqa', category: 'summer', price: 2200, oldPrice: 2800, description: 'Hijab fluide et léger...', colors: ['Noir', 'Beige', 'Blanc'], images: ['images/hijab_arqa_1.jpg'] },
-      { id: 'hijab_large', name: 'Hijab Large', category: 'summer', price: 2600, oldPrice: 3200, description: 'Coupe large et confortable...', colors: ['Noir', 'Taupe', 'Rose poudre'], images: ['images/hijab_large_1.jpg'] },
-      { id: 'p_pantalon', name: 'P Pantalon', category: 'summer', price: 2400, oldPrice: 2900, description: 'Modèle P Pantalon...', colors: ['Noir', 'Gris'], images: ['images/p_pantalon_1.jpg'] },
-      { id: 'robe_sans_manche', name: 'Robe sans manche', category: 'summer', price: 2500, oldPrice: 3100, description: 'Robe sans manche...', colors: ['Noir', 'Écru'], images: ['images/robe_sans_manche_1.jpg'] },
-      { id: 'pull_sans_manche', name: 'Pull sans manche', category: 'summer', price: 1800, oldPrice: 2300, description: 'Pull sans manche facile...', colors: ['Noir', 'Gris'], images: ['images/pull_sans_manche_1.jpg'] },
+      // ARTICLES PRÉSENTS DANS ÉTÉ ET HIVER
+      { id: 'hijab_arqa', name: 'Hijab Arqa', category: 'summer', categories: ['summer', 'winter'], price: 2200, oldPrice: 2800, description: 'Hijab fluide et léger...', colors: ['Noir', 'Beige', 'Blanc'], images: ['images/hijab_arqa_1.jpg'] },
+      { id: 'hijab_rosa', name: 'Hijab Rosa', category: 'summer', categories: ['summer', 'winter'], price: 2400, oldPrice: 3000, description: 'Hijab Rosa élégant et fluide...', colors: ['Noir', 'Beige', 'Rose poudre'], images: ['images/hijab_rosa_1.jpg'] },
+      { id: 'jupe', name: 'Jupe', category: 'winter', categories: ['summer', 'winter'], price: 2000, oldPrice: 2600, description: 'Jupe fluide...', colors: ['Noir', 'Beige'], images: ['images/jupe_1.jpg'] },
 
-      // COLLECTION HIVER (6 articles)
-      { id: 'hijab_chta', name: 'Hijab Chta', category: 'winter', price: 2800, oldPrice: 3500, description: 'Hijab d’hiver chaud...', colors: ['Noir', 'Marron'], images: ['images/hijab_chta_1.jpg'] },
-      { id: 'ensemble_maram', name: 'Ensemble Maram', category: 'winter', price: 3200, oldPrice: 3900, description: 'Ensemble Maram duotone...', colors: ['Noir', 'Beige'], images: ['images/ensemble_maram_1.jpg'], isSet: true },
-      { id: 'ensemble_affaf', name: 'Ensemble Affaf', category: 'winter', price: 3400, oldPrice: 4100, description: 'Ensemble Affaf saison froide...', colors: ['Noir', 'Chocolat'], images: ['images/ensemble_affaf_1.jpg'], isSet: true },
-      { id: 'jupe', name: 'Jupe', category: 'winter', price: 2000, oldPrice: 2600, description: 'Jupe fluide...', colors: ['Noir', 'Beige'], images: ['images/jupe_1.jpg'] },
-      { id: 'pantalon', name: 'Pantalon', category: 'winter', price: 2200, oldPrice: 2700, description: 'Pantalon ample et confortable...', colors: ['Noir', 'Beige'], images: ['images/pantalon_1.jpg'] },
-      { id: 'ensemble_sidra', name: 'Ensemble Sidra', category: 'winter', price: 3500, oldPrice: 4200, description: 'Ensemble Sidra chic...', colors: ['Beige', 'Noir'], images: ['images/ensemble_sidra_1.jpg'], isSet: true }
+      // COLLECTION ÉTÉ
+      { id: 'hijab_large', name: 'Hijab Large', category: 'summer', categories: ['summer'], price: 2600, oldPrice: 3200, description: 'Coupe large et confortable...', colors: ['Noir', 'Taupe', 'Rose poudre'], images: ['images/hijab_large_1.jpg'] },
+      { id: 'p_pantalon', name: 'P Pantalon', category: 'summer', categories: ['summer'], price: 2400, oldPrice: 2900, description: 'Modèle P Pantalon...', colors: ['Noir', 'Gris'], images: ['images/p_pantalon_1.jpg'] },
+      { id: 'robe_sans_manche', name: 'Robe sans manche', category: 'summer', categories: ['summer'], price: 2500, oldPrice: 3100, description: 'Robe sans manche...', colors: ['Noir', 'Écru'], images: ['images/robe_sans_manche_1.jpg'] },
+      { id: 'pull_sans_manche', name: 'Pull sans manche', category: 'summer', categories: ['summer'], price: 1800, oldPrice: 2300, description: 'Pull sans manche facile...', colors: ['Noir', 'Gris'], images: ['images/pull_sans_manche_1.jpg'] },
+
+      // COLLECTION HIVER
+      { id: 'hijab_chta', name: 'Hijab Chta', category: 'winter', categories: ['winter'], price: 2800, oldPrice: 3500, description: 'Hijab d’hiver chaud...', colors: ['Noir', 'Marron'], images: ['images/hijab_chta_1.jpg'] },
+      { id: 'ensemble_maram', name: 'Ensemble Maram', category: 'winter', categories: ['winter'], price: 3200, oldPrice: 3900, description: 'Ensemble Maram duotone...', colors: ['Noir', 'Beige'], images: ['images/ensemble_maram_1.jpg'], isSet: true },
+      { id: 'ensemble_affaf', name: 'Ensemble Affaf', category: 'winter', categories: ['winter'], price: 3400, oldPrice: 4100, description: 'Ensemble Affaf saison froide...', colors: ['Noir', 'Chocolat'], images: ['images/ensemble_affaf_1.jpg'], isSet: true },
+      { id: 'pantalon', name: 'Pantalon', category: 'winter', categories: ['winter'], price: 2200, oldPrice: 2700, description: 'Pantalon ample et confortable...', colors: ['Noir', 'Beige'], images: ['images/pantalon_1.jpg'] },
+      { id: 'ensemble_sidra', name: 'Ensemble Sidra', category: 'winter', categories: ['winter'], price: 3500, oldPrice: 4200, description: 'Ensemble Sidra chic...', colors: ['Beige', 'Noir'], images: ['images/ensemble_sidra_1.jpg'], isSet: true }
     ];
 
     let userLang = 'fr';
@@ -1041,6 +1045,22 @@
     let selectedSize2 = '38';
     let selectedShipping = 'bureau';
     let selectedPhotoIdx = 0;
+
+    function productInCategory(p, cat) {
+      if (Array.isArray(p.categories)) return p.categories.includes(cat);
+      return p.category === cat;
+    }
+
+    function updateBrowserUrl(paramsObj) {
+      try {
+        const url = new URL(window.location.href);
+        url.search = '';
+        Object.keys(paramsObj || {}).forEach(k => {
+          if (paramsObj[k]) url.searchParams.set(k, paramsObj[k]);
+        });
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+    }
 
     function initLang() {
       const browserLang = navigator.language.slice(0, 2).toLowerCase();
@@ -1068,6 +1088,7 @@
 
     function goHome() {
       setWinterTheme(false);
+      updateBrowserUrl({});
       showSection('view-home');
     }
 
@@ -1075,8 +1096,9 @@
       activeCategory = cat;
       const isSummer = cat === 'summer';
       setWinterTheme(!isSummer);
+      updateBrowserUrl({ cat: cat });
 
-      const items = PRODUCTS.filter(p => p.category === cat);
+      const items = PRODUCTS.filter(p => productInCategory(p, cat));
 
       document.getElementById('category-title').textContent = isSummer ? "Vêtements d'Été" : "Vêtements d'Hiver";
       document.getElementById('category-subtitle').textContent = isSummer
@@ -1091,7 +1113,7 @@
       const grid = document.getElementById('articles-grid');
       grid.innerHTML = items.map(item => `
         <div class="mini-cloud-wrap">
-          <button onclick="openProduct('${item.id}')" class="mini-cloud-card ${isSummer ? 'mini-cloud-summer' : 'mini-cloud-winter'} group">
+          <button onclick="openProduct('${item.id}', '${cat}')" class="mini-cloud-card ${isSummer ? 'mini-cloud-summer' : 'mini-cloud-winter'} group">
             <div class="mini-puffs">
               <span class="mini-puff mp-1"></span>
               <span class="mini-puff mp-2"></span>
@@ -1111,13 +1133,26 @@
 
     function backToCategory() { openCategory(activeCategory); }
 
-    function openProduct(productId) {
+    function openProduct(productId, preferredCat) {
       const prod = PRODUCTS.find(p => p.id === productId);
       if (!prod) return;
 
       activeProduct = prod;
-      activeCategory = prod.category;
-      setWinterTheme(prod.category === 'winter');
+      if (preferredCat && productInCategory(prod, preferredCat)) {
+        activeCategory = preferredCat;
+      } else {
+        activeCategory = prod.category || (prod.categories && prod.categories[0]) || 'summer';
+      }
+
+      const isWinter = activeCategory === 'winter';
+      setWinterTheme(isWinter);
+
+      // Met à jour le lien spécial de l'article dans la barre d'adresse
+      const urlParams = { article: prod.id };
+      if (Array.isArray(prod.categories) && prod.categories.length > 1) {
+        urlParams.cat = activeCategory;
+      }
+      updateBrowserUrl(urlParams);
 
       selectedOfferIdx = 0;
       selectedColor1 = prod.colors[0] || '';
@@ -1131,7 +1166,7 @@
       document.getElementById('product-desc').textContent = prod.description;
       document.getElementById('product-price').textContent = formatDA(prod.price);
       document.getElementById('product-old-price').textContent = formatDA(prod.oldPrice);
-      document.getElementById('product-cat-pill').textContent = prod.category === 'summer' ? 'Collection Été' : 'Collection Hiver';
+      document.getElementById('product-cat-pill').textContent = isWinter ? 'Collection Hiver' : 'Collection Été';
       document.getElementById('order-feedback').classList.add('hidden');
 
       renderProductGallery();
@@ -1466,15 +1501,33 @@
       }
     }
 
+    function routeFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const articleId = params.get('article') || params.get('p');
+      const catParam = params.get('cat');
+
+      if (articleId) {
+        const found = PRODUCTS.find(p => p.id === articleId);
+        if (found) {
+          openProduct(found.id, catParam);
+          return;
+        }
+      }
+      if (catParam === 'summer' || catParam === 'winter') {
+        openCategory(catParam);
+      }
+    }
+
     window.onload = function() {
       initLang();
       initStormRain();
       initWilayas();
       loadAllAlgeriaCommunes();
       loadAllNoestDesks();
-      document.getElementById('count-summer').textContent = PRODUCTS.filter(p => p.category === 'summer').length + ' articles';
-      document.getElementById('count-winter').textContent = PRODUCTS.filter(p => p.category === 'winter').length + ' articles';
+      document.getElementById('count-summer').textContent = PRODUCTS.filter(p => productInCategory(p, 'summer')).length + ' articles';
+      document.getElementById('count-winter').textContent = PRODUCTS.filter(p => productInCategory(p, 'winter')).length + ' articles';
       document.getElementById('footer-year').textContent = new Date().getFullYear();
+      routeFromUrl();
     };
   </script>
 </body>
