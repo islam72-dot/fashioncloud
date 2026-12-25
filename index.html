@@ -338,8 +338,8 @@
       width: 100%;
       border: none;
       border-radius: 36px;
-      padding: 26px 18px 22px;
-      min-height: 132px;
+      padding: 20px 14px 20px;
+      min-height: 185px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -698,21 +698,6 @@
         <!-- Couleurs & Tailles Dynamiques -->
         <div id="dynamic-variants" class="space-y-4"></div>
 
-        <!-- Frais de livraison -->
-        <div class="rounded-3xl bg-sky-50 border border-sky-200 p-4 space-y-2.5">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900" data-i18n="ship_fee">Frais de livraison</h3>
-          <div class="grid grid-cols-2 gap-2.5 text-xs">
-            <button type="button" id="ship-bureau-btn" onclick="selectShipping('bureau')" class="p-3 rounded-2xl border-2 text-left transition">
-              <span class="block font-extrabold text-slate-900" data-i18n="ship_stopdesk">Stop Desk (Noest)</span>
-              <span id="ship-bureau-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">— DA</span>
-            </button>
-            <button type="button" id="ship-domicile-btn" onclick="selectShipping('domicile')" class="p-3 rounded-2xl border-2 text-left transition">
-              <span class="block font-extrabold text-slate-900" data-i18n="ship_home">À Domicile</span>
-              <span id="ship-domicile-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">— DA</span>
-            </button>
-          </div>
-        </div>
-
         <!-- Formulaire de commande -->
         <form id="order-form" onsubmit="submitOrder(event)" class="space-y-3 pt-1">
           <h3 class="font-serif text-2xl font-bold text-slate-900" data-i18n="order_title">Commander maintenant</h3>
@@ -745,6 +730,21 @@
             </label>
             <p id="stopdesk-notice" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></p>
             <select id="stopdesk-select" class="w-full px-4 py-3 rounded-2xl bg-white border border-slate-300 text-sm text-slate-900 focus:outline-none focus:border-sky-500"></select>
+          </div>
+
+          <!-- Frais de livraison (placé sous Point Stop Desk Noest) -->
+          <div class="rounded-3xl bg-sky-50 border border-sky-200 p-4 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900" data-i18n="ship_fee">Frais de livraison</h3>
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <button type="button" id="ship-bureau-btn" onclick="selectShipping('bureau')" class="p-3 rounded-2xl border-2 text-left transition">
+                <span class="block font-extrabold text-slate-900" data-i18n="ship_stopdesk">Stop Desk (Noest)</span>
+                <span id="ship-bureau-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">— DA</span>
+              </button>
+              <button type="button" id="ship-domicile-btn" onclick="selectShipping('domicile')" class="p-3 rounded-2xl border-2 text-left transition">
+                <span class="block font-extrabold text-slate-900" data-i18n="ship_home">À Domicile</span>
+                <span id="ship-domicile-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">— DA</span>
+              </button>
+            </div>
           </div>
 
           <!-- Récapitulatif Total -->
@@ -1158,7 +1158,7 @@
         duoOldPrice: 4000,
         defaultOfferIdx: 1,
         cardPriceText: '2 à 3 500 DA',
-        description: 'Jupe fluide...',
+        description: 'Une jupe fluide et raffinée, confectionnée en tissu Maserati 1er choix. Son tombé impeccable, sa douceur et son confort exceptionnel en font la pièce idéale pour sublimer vos tenues au quotidien avec élégance, en été comme en hiver.',
         colors: ['Noir', 'Beige', 'Blanc', 'Marron', 'Bleu nuit', 'Vert', 'Bordeaux', 'Rose'],
         images: [
           'images/facetune-08-11-2024-12-40-32.webp',
@@ -1275,7 +1275,9 @@
         : 'px-4 py-1.5 rounded-full text-xs font-extrabold shadow-sm bg-white/15 border border-white/25 text-sky-100 backdrop-blur-sm';
 
       const grid = document.getElementById('articles-grid');
-      grid.innerHTML = items.map(item => `
+      grid.innerHTML = items.map(item => {
+        const thumb = item.images && item.images.length > 0 ? item.images[0] : '';
+        return `
         <div class="mini-cloud-wrap">
           <button onclick="openProduct('${item.id}', '${cat}')" class="mini-cloud-card ${isSummer ? 'mini-cloud-summer' : 'mini-cloud-winter'} group">
             <div class="mini-puffs">
@@ -1284,13 +1286,18 @@
               <span class="mini-puff mp-3"></span>
             </div>
             <div class="mini-seam"></div>
-            <div class="relative z-10 flex flex-col items-center justify-center w-full">
+            <div class="relative z-10 flex flex-col items-center justify-center w-full gap-2">
+              ${thumb ? `
+              <div class="w-full aspect-[4/5] max-h-[155px] rounded-[24px] overflow-hidden ${isSummer ? 'bg-sky-50 border border-sky-100' : 'bg-slate-800 border border-slate-600/60'} shadow-sm">
+                <img src="${thumb}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" onerror="this.parentElement.style.display='none'" />
+              </div>` : ''}
               <span class="font-serif text-xl sm:text-2xl font-bold ${isSummer ? 'text-slate-900' : 'text-white'} leading-tight">${item.name}</span>
-              <span class="mt-2.5 px-3.5 py-1 rounded-full ${isSummer ? 'bg-slate-900 text-white group-hover:bg-sky-600' : 'bg-white text-slate-900 group-hover:bg-sky-200'} text-[11px] font-extrabold tabular-nums shadow-sm transition">${item.cardPriceText || formatDA(item.price)}</span>
+              <span class="px-3.5 py-1 rounded-full ${isSummer ? 'bg-slate-900 text-white group-hover:bg-sky-600' : 'bg-white text-slate-900 group-hover:bg-sky-200'} text-[11px] font-extrabold tabular-nums shadow-sm transition">${item.cardPriceText || formatDA(item.price)}</span>
             </div>
           </button>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       showSection('view-category');
     }
