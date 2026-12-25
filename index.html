@@ -9,9 +9,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Meta Pixel Code (Remplacez TON_PIXEL_ID uniquement sur la ligne 14) -->
+  <!-- Meta Pixel Code -->
   <script>
-    const META_PIXEL_ID = 'TON_PIXEL_ID';
+    const META_PIXEL_ID = '1476913491220731';
     if (META_PIXEL_ID && META_PIXEL_ID !== 'TON_PIXEL_ID') {
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -406,6 +406,105 @@
       background: linear-gradient(180deg, #475569 0%, #334155 100%);
     }
 
+    /* =====================================================================
+       BOUTON COMMANDER — STYLE NUAGE 3D (Cloud Button)
+       ===================================================================== */
+    .cloud-btn-wrap {
+      position: relative;
+      padding-top: 18px;
+      width: 100%;
+    }
+    .cloud-order-btn {
+      position: relative;
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 18px 28px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #FFFFFF;
+      cursor: pointer;
+      background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 55%, #0284C7 100%);
+      box-shadow:
+        0 18px 30px -10px rgba(2, 132, 199, 0.55),
+        0 6px 14px -4px rgba(14, 165, 233, 0.35),
+        inset 0 6px 12px rgba(255, 255, 255, 0.52),
+        inset 0 -8px 14px rgba(3, 105, 161, 0.48);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease;
+    }
+    .cloud-order-btn::before,
+    .cloud-order-btn::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle at 38% 30%, #7DD3FC 0%, #38BDF8 58%, #0EA5E9 100%);
+      box-shadow: inset 0 5px 10px rgba(255, 255, 255, 0.55);
+      z-index: 0;
+    }
+    .cloud-order-btn::before {
+      width: 48px;
+      height: 48px;
+      top: -17px;
+      left: 16%;
+    }
+    .cloud-order-btn::after {
+      width: 58px;
+      height: 58px;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .cloud-order-puff-r {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      top: -14px;
+      right: 16%;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle at 38% 30%, #7DD3FC 0%, #38BDF8 58%, #0EA5E9 100%);
+      box-shadow: inset 0 5px 10px rgba(255, 255, 255, 0.55);
+      z-index: 0;
+    }
+    .cloud-order-seam {
+      position: absolute;
+      top: 0;
+      left: 14px;
+      right: 14px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #38BDF8 0%, #1CA9F1 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .cloud-order-label {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-shadow: 0 2px 6px rgba(3, 105, 161, 0.35);
+    }
+    .cloud-order-btn:hover {
+      transform: translateY(-3px) scale(1.012);
+      filter: brightness(1.04);
+      box-shadow:
+        0 22px 34px -10px rgba(2, 132, 199, 0.62),
+        inset 0 6px 12px rgba(255, 255, 255, 0.6),
+        inset 0 -8px 14px rgba(3, 105, 161, 0.45);
+    }
+    .cloud-order-btn:active {
+      transform: scale(0.975);
+    }
+    .cloud-order-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .view-enter {
       animation: fadeUp 0.28s ease;
     }
@@ -605,11 +704,11 @@
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <button type="button" id="ship-bureau-btn" onclick="selectShipping('bureau')" class="p-3 rounded-2xl border-2 text-left transition">
               <span class="block font-extrabold text-slate-900" data-i18n="ship_stopdesk">Stop Desk (Noest)</span>
-              <span id="ship-bureau-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">400 DA</span>
+              <span id="ship-bureau-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">— DA</span>
             </button>
             <button type="button" id="ship-domicile-btn" onclick="selectShipping('domicile')" class="p-3 rounded-2xl border-2 text-left transition">
               <span class="block font-extrabold text-slate-900" data-i18n="ship_home">À Domicile</span>
-              <span id="ship-domicile-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">500 DA</span>
+              <span id="ship-domicile-price" class="block text-slate-700 font-bold mt-0.5 tabular-nums">— DA</span>
             </button>
           </div>
         </div>
@@ -639,8 +738,8 @@
             </div>
           </div>
 
-          <!-- Sélection Stop Desk Noest (visible seulement si Stop Desk choisi) -->
-          <div id="stopdesk-wrapper" class="rounded-2xl bg-slate-50 border border-sky-200 p-3.5 space-y-2">
+          <!-- Sélection Stop Desk Noest (visible seulement si Stop Desk choisi et wilaya sélectionnée) -->
+          <div id="stopdesk-wrapper" class="hidden rounded-2xl bg-slate-50 border border-sky-200 p-3.5 space-y-2">
             <label for="stopdesk-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-800">
               Point Stop Desk Noest
             </label>
@@ -652,14 +751,19 @@
           <div class="rounded-2xl bg-slate-900 text-white p-4 flex items-center justify-between gap-3">
             <div>
               <span class="block text-[11px] text-sky-200 uppercase font-bold" data-i18n="total_pay">Total à payer</span>
-              <span id="order-summary-detail" class="block text-xs text-slate-300 mt-0.5">1 article + livraison</span>
+              <span id="order-summary-detail" class="block text-xs text-slate-300 mt-0.5">Sélectionnez une wilaya</span>
             </div>
             <span id="order-total-price" class="text-2xl font-extrabold tabular-nums shrink-0">0 DA</span>
           </div>
 
-          <button id="order-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm shadow-lg active:scale-[0.99] transition" data-i18n="btn_order">
-            Confirmer la commande
-          </button>
+          <!-- Bouton Commander Style Nuage 3D -->
+          <div class="cloud-btn-wrap pt-4">
+            <button id="order-btn" type="submit" class="cloud-order-btn">
+              <span class="cloud-order-puff-r" aria-hidden="true"></span>
+              <span class="cloud-order-seam" aria-hidden="true"></span>
+              <span id="order-btn-text" class="cloud-order-label" data-i18n="btn_order">Confirmer la commande</span>
+            </button>
+          </div>
 
           <p id="order-feedback" class="hidden text-center text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3"></p>
         </form>
@@ -803,12 +907,16 @@
       "58": { domicile: 1000, bureau: 600 }
     };
 
-    function getCurrentWilayaFees() {
+    function getSelectedWilaya() {
       const sel = document.getElementById('wilaya-select');
-      const idx = sel ? sel.value : 0;
-      const wilaya = ALGERIA_DATA[idx] || ALGERIA_DATA[0];
-      const fees = DELIVERY_FEES_BY_WILAYA[wilaya.code];
-      return fees || { domicile: 800, bureau: 500 };
+      if (!sel || sel.value === '') return null;
+      return ALGERIA_DATA[sel.value] || null;
+    }
+
+    function getCurrentWilayaFees() {
+      const wilaya = getSelectedWilaya();
+      if (!wilaya) return null;
+      return DELIVERY_FEES_BY_WILAYA[wilaya.code] || { domicile: 800, bureau: 500 };
     }
 
     const COMMUNES_CACHE_KEY = 'fc_algeria_communes_58_v1';
@@ -848,7 +956,7 @@
           const parsed = JSON.parse(cached);
           if (parsed && Object.keys(parsed).length >= 58) {
             applyGroupedCommunes(parsed);
-            onWilayaChange();
+            if (getSelectedWilaya()) onWilayaChange();
             return;
           }
         }
@@ -867,7 +975,7 @@
             try {
               localStorage.setItem(COMMUNES_CACHE_KEY, JSON.stringify(grouped));
             } catch (e) {}
-            onWilayaChange();
+            if (getSelectedWilaya()) onWilayaChange();
             return;
           }
         } catch (err) {}
@@ -1017,9 +1125,50 @@
     // categories: ['summer', 'winter'] fait apparaître l'article dans les DEUX collections
     const PRODUCTS = [
       // ARTICLES PRÉSENTS DANS ÉTÉ ET HIVER
-      { id: 'hijab_arqa', name: 'Hijab Arqa', category: 'summer', categories: ['summer', 'winter'], price: 2200, oldPrice: 2800, description: 'Hijab fluide et léger...', colors: ['Noir', 'Beige', 'Blanc'], images: ['images/hijab_arqa_1.jpg'] },
-      { id: 'hijab_rosa', name: 'Hijab Rosa', category: 'summer', categories: ['summer', 'winter'], price: 2400, oldPrice: 3000, description: 'Hijab Rosa élégant et fluide...', colors: ['Noir', 'Beige', 'Rose poudre'], images: ['images/hijab_rosa_1.jpg'] },
-      { id: 'jupe', name: 'Jupe', category: 'winter', categories: ['summer', 'winter'], price: 2000, oldPrice: 2600, description: 'Jupe fluide...', colors: ['Noir', 'Beige'], images: ['images/jupe_1.jpg'] },
+      {
+        id: 'hijab_arqa',
+        name: 'Hijab Arqa',
+        category: 'summer',
+        categories: ['summer', 'winter'],
+        price: 2200,
+        oldPrice: 2800,
+        description: 'Hijab fluide et léger...',
+        colors: ['Noir', 'Beige', 'Blanc'],
+        images: ['images/hijab_arqa_1.jpg']
+      },
+      {
+        id: 'hijab_rosa',
+        name: 'Hijab Rosa',
+        category: 'summer',
+        categories: ['summer', 'winter'],
+        price: 2400,
+        oldPrice: 3000,
+        description: 'Hijab Rosa élégant et fluide...',
+        colors: ['Noir', 'Beige', 'Rose poudre'],
+        images: ['images/hijab_rosa_1.jpg']
+      },
+      {
+        id: 'jupe',
+        name: 'Jupe',
+        category: 'winter',
+        categories: ['summer', 'winter'],
+        price: 2000,
+        oldPrice: 2600,
+        duoPrice: 3500,
+        duoOldPrice: 4000,
+        defaultOfferIdx: 1,
+        cardPriceText: '2 à 3 500 DA',
+        description: 'Jupe fluide...',
+        colors: ['Noir', 'Beige', 'Blanc', 'Marron', 'Bleu nuit', 'Vert', 'Bordeaux', 'Rose'],
+        images: [
+          'images/facetune-08-11-2024-12-40-32.webp',
+          'images/facetune-08-11-2024-12-53-25.webp',
+          'images/facetune-17-12-2023-20-48-02.webp',
+          'images/img-9709-2.webp',
+          'images/img-9792.webp',
+          'images/img-9837.webp'
+        ]
+      },
 
       // COLLECTION ÉTÉ
       { id: 'hijab_large', name: 'Hijab Large', category: 'summer', categories: ['summer'], price: 2600, oldPrice: 3200, description: 'Coupe large et confortable...', colors: ['Noir', 'Taupe', 'Rose poudre'], images: ['images/hijab_large_1.jpg'] },
@@ -1045,6 +1194,21 @@
     let selectedSize2 = '38';
     let selectedShipping = 'bureau';
     let selectedPhotoIdx = 0;
+
+    function getDuoPrice(prod) {
+      return typeof prod.duoPrice === 'number' ? prod.duoPrice : Math.round(prod.price * 1.7);
+    }
+
+    function getOfferPrice(prod, offerIdx) {
+      return offerIdx === 1 ? getDuoPrice(prod) : prod.price;
+    }
+
+    function getOfferOldPrice(prod, offerIdx) {
+      if (offerIdx === 1) {
+        return typeof prod.duoOldPrice === 'number' ? prod.duoOldPrice : prod.price * 2;
+      }
+      return prod.oldPrice;
+    }
 
     function productInCategory(p, cat) {
       if (Array.isArray(p.categories)) return p.categories.includes(cat);
@@ -1122,7 +1286,7 @@
             <div class="mini-seam"></div>
             <div class="relative z-10 flex flex-col items-center justify-center w-full">
               <span class="font-serif text-xl sm:text-2xl font-bold ${isSummer ? 'text-slate-900' : 'text-white'} leading-tight">${item.name}</span>
-              <span class="mt-2.5 px-3.5 py-1 rounded-full ${isSummer ? 'bg-slate-900 text-white group-hover:bg-sky-600' : 'bg-white text-slate-900 group-hover:bg-sky-200'} text-[11px] font-extrabold tabular-nums shadow-sm transition">${formatDA(item.price)}</span>
+              <span class="mt-2.5 px-3.5 py-1 rounded-full ${isSummer ? 'bg-slate-900 text-white group-hover:bg-sky-600' : 'bg-white text-slate-900 group-hover:bg-sky-200'} text-[11px] font-extrabold tabular-nums shadow-sm transition">${item.cardPriceText || formatDA(item.price)}</span>
             </div>
           </button>
         </div>
@@ -1132,6 +1296,12 @@
     }
 
     function backToCategory() { openCategory(activeCategory); }
+
+    function updateDisplayedProductPrice() {
+      if (!activeProduct) return;
+      document.getElementById('product-price').textContent = formatDA(getOfferPrice(activeProduct, selectedOfferIdx));
+      document.getElementById('product-old-price').textContent = formatDA(getOfferOldPrice(activeProduct, selectedOfferIdx));
+    }
 
     function openProduct(productId, preferredCat) {
       const prod = PRODUCTS.find(p => p.id === productId);
@@ -1154,21 +1324,21 @@
       }
       updateBrowserUrl(urlParams);
 
-      selectedOfferIdx = 0;
+      selectedOfferIdx = typeof prod.defaultOfferIdx === 'number' ? prod.defaultOfferIdx : 0;
       selectedColor1 = prod.colors[0] || '';
       selectedSize1 = '38';
       selectedColor2 = prod.colors[0] || '';
       selectedSize2 = '38';
-      selectedShipping = getCurrentWilayaFees().bureau !== null ? 'bureau' : 'domicile';
+      const currentFees = getCurrentWilayaFees();
+      selectedShipping = currentFees && currentFees.bureau === null ? 'domicile' : 'bureau';
       selectedPhotoIdx = 0;
 
       document.getElementById('product-title').textContent = prod.name;
       document.getElementById('product-desc').textContent = prod.description;
-      document.getElementById('product-price').textContent = formatDA(prod.price);
-      document.getElementById('product-old-price').textContent = formatDA(prod.oldPrice);
       document.getElementById('product-cat-pill').textContent = isWinter ? 'Collection Hiver' : 'Collection Été';
       document.getElementById('order-feedback').classList.add('hidden');
 
+      updateDisplayedProductPrice();
       renderProductGallery();
       renderProductOffers();
       renderDynamicVariants();
@@ -1182,7 +1352,7 @@
           content_name: prod.name,
           content_ids: [prod.id],
           content_type: 'product',
-          value: prod.price,
+          value: getOfferPrice(prod, selectedOfferIdx),
           currency: 'DZD'
         });
       }
@@ -1194,12 +1364,12 @@
       if (!activeProduct) return;
       const src = activeProduct.images[selectedPhotoIdx];
       const mainBox = document.getElementById('product-main-photo');
-      mainBox.innerHTML = `<img src="${src}" alt="${activeProduct.name}" class="w-full h-full object-cover">`;
+      mainBox.innerHTML = `<img src="${src}" alt="${activeProduct.name}" class="w-full h-full object-cover rounded-[30px]">`;
 
       const thumbs = document.getElementById('product-thumbs');
       thumbs.innerHTML = activeProduct.images.map((imgSrc, idx) => `
         <button type="button" onclick="selectPhoto(${idx})" class="aspect-square rounded-2xl overflow-hidden border-2 ${idx === selectedPhotoIdx ? 'border-slate-900 shadow-md' : 'border-sky-200'}">
-          <img src="${imgSrc}" class="w-full h-full object-cover">
+          <img src="${imgSrc}" alt="${activeProduct.name} ${idx + 1}" class="w-full h-full object-cover">
         </button>
       `).join('');
     }
@@ -1209,7 +1379,7 @@
     function renderProductOffers() {
       const offers = [
         { qty: 1, label: userLang === 'fr' ? '1 pièce' : 'قطعة واحدة', price: activeProduct.price },
-        { qty: 2, label: userLang === 'fr' ? '2 pièces (Offre Duo)' : 'قطعتان (عرض ثنائي)', price: Math.round(activeProduct.price * 1.7) }
+        { qty: 2, label: userLang === 'fr' ? '2 pièces (Offre Duo)' : 'قطعتان (عرض ثنائي)', price: getDuoPrice(activeProduct) }
       ];
 
       const box = document.getElementById('product-offers-list');
@@ -1223,6 +1393,7 @@
 
     function selectOffer(idx) {
       selectedOfferIdx = idx;
+      updateDisplayedProductPrice();
       renderProductOffers();
       renderDynamicVariants();
       updateOrderTotal();
@@ -1298,7 +1469,7 @@
 
     function selectShipping(type) {
       const fees = getCurrentWilayaFees();
-      if (type === 'bureau' && fees.bureau === null) return;
+      if (fees && type === 'bureau' && fees.bureau === null) return;
       selectedShipping = type;
       updateShippingUI();
       updateStopDeskOptions();
@@ -1307,16 +1478,29 @@
 
     function updateShippingUI() {
       const fees = getCurrentWilayaFees();
+      const bureauBtn = document.getElementById('ship-bureau-btn');
+      const domicileBtn = document.getElementById('ship-domicile-btn');
+      const bureauPrice = document.getElementById('ship-bureau-price');
+      const domicilePrice = document.getElementById('ship-domicile-price');
+
+      if (!fees) {
+        if (bureauPrice) bureauPrice.textContent = '— DA';
+        if (domicilePrice) domicilePrice.textContent = '— DA';
+        bureauBtn.disabled = false;
+        bureauBtn.className = selectedShipping === 'bureau'
+          ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
+          : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
+        domicileBtn.className = selectedShipping === 'domicile'
+          ? 'p-3 rounded-2xl border-2 border-slate-900 bg-white shadow-sm text-left transition'
+          : 'p-3 rounded-2xl border-2 border-sky-200 bg-white/60 text-left transition';
+        return;
+      }
+
       const bureauAvailable = fees.bureau !== null;
 
       if (!bureauAvailable && selectedShipping === 'bureau') {
         selectedShipping = 'domicile';
       }
-
-      const bureauBtn = document.getElementById('ship-bureau-btn');
-      const domicileBtn = document.getElementById('ship-domicile-btn');
-      const bureauPrice = document.getElementById('ship-bureau-price');
-      const domicilePrice = document.getElementById('ship-domicile-price');
 
       if (bureauPrice) {
         bureauPrice.textContent = bureauAvailable ? formatDA(fees.bureau) : (userLang === 'ar' ? 'غير متوفر' : 'Non disponible');
@@ -1350,8 +1534,9 @@
       const wrapper = document.getElementById('stopdesk-wrapper');
       const notice = document.getElementById('stopdesk-notice');
       const select = document.getElementById('stopdesk-select');
+      const wilaya = getSelectedWilaya();
 
-      if (selectedShipping !== 'bureau') {
+      if (selectedShipping !== 'bureau' || !wilaya) {
         wrapper.classList.add('hidden');
         select.removeAttribute('required');
         return;
@@ -1360,14 +1545,16 @@
       wrapper.classList.remove('hidden');
       select.setAttribute('required', 'required');
 
-      const wIdx = document.getElementById('wilaya-select').value;
-      const wilaya = ALGERIA_DATA[wIdx];
-      if (!wilaya) return;
-
       const selectedCommune = document.getElementById('commune-select').value || '';
-      const normCommune = normalizeText(selectedCommune);
       const allWilayaDesks = getWilayaStopDesks(wilaya);
 
+      if (!selectedCommune) {
+        notice.classList.add('hidden');
+        select.innerHTML = allWilayaDesks.map(d => `<option value="${d.label}">${d.label}</option>`).join('');
+        return;
+      }
+
+      const normCommune = normalizeText(selectedCommune);
       const exactMatches = allWilayaDesks.filter(d => normalizeText(d.commune) === normCommune);
 
       if (exactMatches.length > 0) {
@@ -1385,8 +1572,17 @@
     function updateOrderTotal() {
       if (!activeProduct) return;
       const isDuo = selectedOfferIdx === 1;
-      const itemPrice = isDuo ? Math.round(activeProduct.price * 1.7) : activeProduct.price;
+      const itemPrice = getOfferPrice(activeProduct, selectedOfferIdx);
       const fees = getCurrentWilayaFees();
+
+      if (!fees) {
+        document.getElementById('order-total-price').textContent = formatDA(itemPrice);
+        document.getElementById('order-summary-detail').textContent = isDuo
+          ? `2 pièces (${selectedColor1} T.${selectedSize1} / ${selectedColor2} T.${selectedSize2}) + livraison`
+          : `1 pièce (${selectedColor1}, T.${selectedSize1}) + livraison`;
+        return;
+      }
+
       const shipFee = selectedShipping === 'bureau' && fees.bureau !== null ? fees.bureau : fees.domicile;
       const total = itemPrice + shipFee;
       document.getElementById('order-total-price').textContent = formatDA(total);
@@ -1398,19 +1594,31 @@
 
     function initWilayas() {
       const wilayaSelect = document.getElementById('wilaya-select');
-      wilayaSelect.innerHTML = ALGERIA_DATA.map((w, idx) => `<option value="${idx}">${w.name}</option>`).join('');
+      wilayaSelect.innerHTML =
+        `<option value="" disabled selected>Choisir une wilaya...</option>` +
+        ALGERIA_DATA.map((w, idx) => `<option value="${idx}">${w.name}</option>`).join('');
       onWilayaChange();
     }
 
     function onWilayaChange() {
-      const idx = document.getElementById('wilaya-select').value;
-      const wilaya = ALGERIA_DATA[idx];
-      if (!wilaya) return;
+      const wilaya = getSelectedWilaya();
       const communeSelect = document.getElementById('commune-select');
-      const prev = communeSelect.value;
-      communeSelect.innerHTML = wilaya.communes.map(c => `<option value="${c}">${c}</option>`).join('');
-      if (wilaya.communes.includes(prev)) communeSelect.value = prev;
       const countEl = document.getElementById('commune-count');
+
+      if (!wilaya) {
+        communeSelect.innerHTML = `<option value="" disabled selected>Choisir une commune...</option>`;
+        if (countEl) countEl.textContent = '';
+        updateShippingUI();
+        updateStopDeskOptions();
+        updateOrderTotal();
+        return;
+      }
+
+      const prev = communeSelect.value;
+      communeSelect.innerHTML =
+        `<option value="" disabled selected>Choisir une commune...</option>` +
+        wilaya.communes.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (wilaya.communes.includes(prev)) communeSelect.value = prev;
       if (countEl) countEl.textContent = `${wilaya.communes.length} communes`;
       updateShippingUI();
       updateStopDeskOptions();
@@ -1426,19 +1634,22 @@
       e.preventDefault();
       if (!activeProduct) return;
 
+      const wilayaObj = getSelectedWilaya();
+      if (!wilayaObj) return;
+
       const btn = document.getElementById('order-btn');
+      const btnText = document.getElementById('order-btn-text');
       const fb = document.getElementById('order-feedback');
       btn.disabled = true;
-      btn.textContent = userLang === 'ar' ? 'جاري الإرسال...' : 'Envoi en cours...';
+      btnText.textContent = userLang === 'ar' ? 'جاري الإرسال...' : 'Envoi en cours...';
 
       const isDuo = selectedOfferIdx === 1;
-      const itemPrice = isDuo ? Math.round(activeProduct.price * 1.7) : activeProduct.price;
+      const itemPrice = getOfferPrice(activeProduct, selectedOfferIdx);
       const fees = getCurrentWilayaFees();
       const shipFee = selectedShipping === 'bureau' && fees.bureau !== null ? fees.bureau : fees.domicile;
       const total = itemPrice + shipFee;
 
-      const wIdx = document.getElementById('wilaya-select').value;
-      const wilayaName = (ALGERIA_DATA[wIdx] || {}).name || '';
+      const wilayaName = wilayaObj.name || '';
       const communeName = document.getElementById('commune-select').value || '';
       const stopDeskVal = selectedShipping === 'bureau' ? document.getElementById('stopdesk-select').value : '';
 
@@ -1488,6 +1699,7 @@
         fb.classList.remove('hidden');
 
         document.getElementById('order-form').reset();
+        document.getElementById('wilaya-select').value = '';
         onWilayaChange();
       } catch (err) {
         fb.textContent = userLang === 'ar'
@@ -1497,7 +1709,7 @@
         fb.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = TRANSLATIONS[userLang].btn_order || 'Confirmer la commande';
+        btnText.textContent = TRANSLATIONS[userLang].btn_order || 'Confirmer la commande';
       }
     }
 
